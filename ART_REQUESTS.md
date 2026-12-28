@@ -2,7 +2,7 @@
 
 For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) first for style, then this file for exact measurements. The look is [river_hamlet.png](art/concepts/river_hamlet.png): use it as a style reference, never cut pieces from it.
 
-Images 1 to 3 are **approved and in the game**: size, anchors, seams and scale all fit. Images 4 to 14 are **pending**; the game draws flat labelled shapes in their place.
+Images 1 to 3 and 5 to 8 are **approved and in the game**. Image 4 is in the game but needs **one repaint**. Images 9 to 14 are **pending**; the game draws flat labelled shapes in their place.
 
 ## Rules for every image
 
@@ -19,7 +19,17 @@ How to read the numbers: *anchor* is the pixel that touches the ground at the ob
 
 ## Order of work
 
-1 to 3 are done and set the look. Next: 4 to 8, then stop for a look in the game (walk cycle, tree fade and the two bridge layers need checking together). Then 9 to 14. Match the greens of `meadow.png` and the outline weight of `traveller_walk_02.png`. Leave 1 to 3 unchanged.
+Next: the repaint of 4, then 9 to 14. Leave 1 to 3 and 5 to 8 unchanged. Keep new images matte with a thin umber contour like the concept: no glossy highlights, no strong orange.
+
+### Repaint of image 4, `traveller_walk.png`
+
+Rows, directions, foot positions and alternating steps are right: keep them. Three things to change:
+
+1. **Shoulders and arms.** The far shoulder sits beside the ear and the arms look attached separately. This came from an error in the guide, which is now **corrected: open the new one**. Shoulders sit clearly below the scarf, at the same height as in `traveller_walk_02.png`, and each arm grows naturally out of the sleeve.
+2. **Edges.** They are jagged like pixel art. Paint each figure large, then reduce it with smooth resampling, so contours are as soft as in `traveller_walk_02.png`.
+3. **One painted body per frame.** Draw each pose as a whole figure, not as moved cut-out limbs. Same face, hair, colours and head size as `traveller_walk_02.png`.
+
+Save over the old file with the same name and size.
 
 | # | File | Size | What | Guide |
 |---|---|---|---|---|

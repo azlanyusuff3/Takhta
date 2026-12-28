@@ -5,7 +5,7 @@ import { SPRITES } from '../data/manifest.js';
 import { readClock } from '../core/clock.js';
 import { clamp, lerp } from '../core/math.js';
 import { Ground } from './ground.js';
-import { isArt, sprite } from './assets.js';
+import { isArt, shadow, sprite, trunk } from './assets.js';
 
 const ARCH = 28, SHADOW = { oak_a: 74, oak_b: 80, bramble: 36, rock_large: 38, rock_small: 21, log: 36, cairn: 18, bank_rock: 29, reeds: 0, cattail: 0 };
 export class Renderer {
@@ -40,16 +40,15 @@ export class Renderer {
       const walk = `${a.look}_walk/${a.dir}/`, f = a.moving && (isArt(walk + 0) || !isArt(walk + 4)) ? Math.floor(a.step / .62) % 4 : 4, it = { key, name: walk + f, actor: id, x, y, sx, sy }; items.push(it); if (id === me) hero = it;
     }
     items.sort((p, q) => p.key - q.key);
-    g.fillStyle = 'rgba(52,48,88,.2)'; g.beginPath();
-    for (const i of items) { const r = i.actor ? 17 : SHADOW[i.name]; if (r) { const s = i.actor ? 0 : r * .14; g.moveTo(i.sx + s + r, i.sy); g.ellipse(i.sx + s, i.sy, r, r * .46, 0, 0, 7); } } g.fill();
+    const dark = shadow(); for (const i of items) { const r = i.actor ? 24 : (SHADOW[i.name] || 0) * 1.2; if (r) g.drawImage(dark, i.sx - r + (i.actor ? 0 : r * .1), i.sy - r * .48, r * 2, r * .96); }
     if (extra.target) this.marker(extra.target, time);
     for (const i of items) {
       const q = sprite(i.name, px), S = SPRITES[i.name];
       if (i.slice !== undefined) { const u = TW / 2, cut = isoX(0, 0) + (BRIDGE.w / 2 + BRIDGE.l / 2 - i.slice - 1) * u, a = i.slice === BRIDGE.l - 1 ? q.x : cut, b = i.slice === 0 ? q.x + q.w : cut + u, k = q.sw / q.w; g.drawImage(q.image, q.sx + (a - q.x) * k, q.sy, (b - a) * k, q.sh, i.sx + a, i.sy + q.y, b - a, q.h); continue; }
       if (S.fade) {
-        const hide = hero && hero.key < i.key && Math.abs(hero.sx - i.sx) < 92 && hero.sy < i.sy - 4 && hero.sy > i.sy - S.h - 4, was = this.fades.get(i.id) ?? 1, to = hide ? .3 : 1, a = Math.abs(to - was) < .02 ? to : was + (to - was) * (1 - Math.exp(-dt * 10));
+        const hide = hero && hero.key < i.key && Math.abs(hero.sx - i.sx) < 92 && hero.sy < i.sy - 4 && hero.sy > i.sy - S.h - 4, was = this.fades.get(i.id) ?? 1, to = hide ? .22 : 1, a = Math.abs(to - was) < .02 ? to : was + (to - was) * (1 - Math.exp(-dt * 10));
         if (a !== to) more = true; if (a === 1) this.fades.delete(i.id); else {
-          this.fades.set(i.id, a); const cut = -S.fade - q.y, k = q.sh / q.h; g.globalAlpha = a; g.drawImage(q.image, q.sx, q.sy, q.sw, cut * k, i.sx + q.x, i.sy + q.y, q.w, cut); g.globalAlpha = 1; g.drawImage(q.image, q.sx, q.sy + cut * k, q.sw, q.sh - cut * k, i.sx + q.x, i.sy - S.fade, q.w, q.h - cut); continue;
+          this.fades.set(i.id, a); g.drawImage(trunk(i.name, px), i.sx + q.x, i.sy + q.y, q.w, q.h); g.globalAlpha = a; g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h); g.globalAlpha = 1; continue;
         }
       }
       g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h);
