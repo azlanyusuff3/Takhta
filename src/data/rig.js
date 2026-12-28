@@ -9,6 +9,6 @@ export function pose(dir, frame) {
   // stride: + means left foot in front. The lifted foot passes the standing one.
   const still = frame === 'stand', q = still ? 0 : frame * Math.PI / 2, up = still ? 0 : Math.sin(q), s = still ? 0 : 22 * Math.cos(q), liftL = 13 * Math.max(0, -up), liftR = 13 * Math.max(0, up), bob = 3 * Math.abs(up);
   const leg = (side, f, lift) => ({ hip: p(0, side, 92 + bob), knee: p(f * .5 + (still ? 1 : 4 + 7 * lift / 13), side, 47 + lift * .8), lift, ankle: p(f - 9 * lift / 13, side, 9 + lift), toe: p(f + 11 - 9 * lift / 13, side, 3 + lift * .6) });
-  const arm = (side, f) => ({ shoulder: p(0, side, 131 + bob), elbow: p(f * .4 - 3, side * 1.15, 106 + bob), hand: p(f * .9 + 3, side * 1.15, 82 + bob) });
-  return { neck: p(0, 0, 150 + bob), head: p(2, 0, 171 + bob), headR: 19, pelvis: p(0, 0, 94 + bob), left: { ...leg(-8, s, liftL), ...arm(-16, -s) }, right: { ...leg(8, -s, liftR), ...arm(16, s) }, front: F[1] > 0, forward: F, side: R };
+  const arm = (side, f) => ({ shoulder: p(0, side, 137 + bob), elbow: p(f * .4 - 3, side * 1.2, 111 + bob), hand: p(f * .9 + 3, side * 1.25, 86 + bob) });
+  return { neck: p(0, 0, 150 + bob), head: p(2, 0, 171 + bob), headR: 19, pelvis: p(0, 0, 94 + bob), left: { ...leg(-8, s, liftL), ...arm(-14, -s) }, right: { ...leg(8, -s, liftR), ...arm(14, s) }, front: F[1] > 0, forward: F, side: R };
 }

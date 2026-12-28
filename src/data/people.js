@@ -20,8 +20,8 @@ export const TRAITS = { brawny: 'str', nimble: 'agi', hardy: 'vit', curious: 'mi
 /** live: does something now. The others are chosen now and start working in the batch named. */
 export const TALENTS = { appraisal: { live: true }, storage: { live: true, room: 10 }, whisperer: { batch: 7 }, absorption: { batch: 4 }, crafting: { batch: 7 }, merchant: { batch: 3 }, authority: { batch: 8 }, fusion: { batch: 7 }, language: { batch: 6 }, evolution: { batch: 4 } };
 
-export const SKINS = ['#f6d7bd', '#eec1a0', '#dda780', '#c68c63', '#a56d48', '#7f5136', '#5b3a29', '#a9b7a0'];
-export const HAIRS = ['#33292c', '#5b3b28', '#8a5a34', '#c08a48', '#e3c57c', '#a8432c', '#d9d5d2', '#8f98ad', '#5c7a4a', '#7a5a96'];
+export const SKINS = ['#f7cfab', '#eebb93', '#dda37a', '#c68c63', '#a56d48', '#7f5136', '#5b3a29', '#a9b7a0'];
+export const HAIRS = ['#4b4042', '#5b3b28', '#8a5a34', '#c08a48', '#e3c57c', '#a8432c', '#d9d5d2', '#8f98ad', '#5c7a4a', '#7a5a96'];
 export const EYES = ['#5a3a22', '#7d8c3a', '#3f7a52', '#3b6ea5', '#7d59a6', '#c98a25'];
 export const DYES = ['#4f5b8c', '#8a4a3c', '#4f7350', '#8c6a35', '#6d4d78', '#3f7078', '#4b4a57', '#cdbf9f'];   // the first six can be chosen for a tunic
 export const LOOK = { body: 2, skin: SKINS.length, face: 6, eyes: EYES.length, hair: 8, tint: HAIRS.length, dye: 6 };

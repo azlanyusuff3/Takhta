@@ -15,7 +15,7 @@ const has = id => !!image(id);
 function cell(name, tint) {
   const p = PARTS[name], im = image(p.art); if (!im) return null; const k = READY[p.art].k, [x, y, w, h] = p.rect.map(v => v * k); if (!tint) return { im, x, y, w, h, k };
   const key = name + tint; let c = tinted.get(key);
-  if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, x, y, w, h, 0, 0, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, x, y, w, h, 0, 0, w, h); if (tinted.size > 160) tinted.delete(tinted.keys().next().value); tinted.set(key, c); }
+  if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, x, y, w, h, 0, 0, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = PARTS[name].tint === 'skin' ? .4 : .12; g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, x, y, w, h, 0, 0, w, h); if (tinted.size > 160) tinted.delete(tinted.keys().next().value); tinted.set(key, c); }
   return { im: c, x: 0, y: 0, w, h, k };
 }
 /** Draws part `name` with its joint a on (0, 0) of the current transform. */

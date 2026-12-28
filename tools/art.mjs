@@ -41,7 +41,13 @@ async function process({ a, k, src }) {
       let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (A(X + x, Y + y) > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       const part = a.kind === 'parts' ? a.cells[i] : null, name = part ? `cell ${i + 1} (${part.name})` : n ? `cell ${i + 1}` : 'image'; if (x1 < 0) { if (!part?.empty) warn.push(name + ' is empty'); return; } const m = part ? 3 : n === 256 ? 4 : n ? 24 : 20; if (x0 < m || y0 < m || x1 > w - m || y1 > h - m) warn.push(name + ' is too close to its edge');
       if (part) { if (part.a[0] < x0 - 80 || part.a[0] > x1 + 80 || part.a[1] < y0 - 80 || part.a[1] > y1 + 95) warn.push(name + ' is not near its joint'); } else if (a.id !== 'bridge' && a.id !== 'bridge_02') { const off = y1 - a.anchor[1], ok = a.kind === 'walk' ? 14 : a.kind === 'stand' ? 28 : 45; if (Math.abs(off) > ok) warn.push(`${name} lowest pixel is ${Math.abs(off)} px ${off > 0 ? 'below' : 'above'} the anchor line`); }
-    }); g.putImageData(D, 0, 0);
+    });
+    // parts that the game colours: bring the lit areas up to nearly white, so a skin tone or dye keeps its brightness
+    if (a.kind === 'parts') for (const tint of new Set(a.cells.map(q => q.tint).filter(Boolean))) {
+      const own = a.cells.map((q, i) => q.tint === tint ? boxes[i] : null).filter(Boolean), H2 = new Uint32Array(256); let n2 = 0; const each = f => { for (const [X, Y, w, h] of own) for (let y = Y; y < Y + h; y++) for (let x = X; x < X + w; x++) { const i = (y * W + x) * 4; if (d[i + 3] > 200) f(i); } };
+      each(i => { H2[d[i + 1]]++; n2++; }); let top = 255, sum = 0; while (top > 1 && (sum += H2[top]) < n2 * .12) top--; const gain = Math.min(1.6, Math.max(1, 246 / top)); if (gain > 1.01) each(i => { for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, d[i + j] * gain); });
+    }
+    g.putImageData(D, 0, 0);
   }
   const o = document.createElement('canvas'); o.width = W * k; o.height = H * k; const q = o.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, o.width, o.height); return { url: o.toDataURL('image/webp', .92), warn };
 }

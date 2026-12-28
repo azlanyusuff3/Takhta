@@ -2,7 +2,7 @@
 
 For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) for style, then this file for exact measurements. Batch 01 is finished: leave everything in `art/source/01` unchanged ([its measurements](docs/ART_BATCH_01.md)).
 
-Status: **all 12 images below are pending**. The game works now with rough shapes in their place.
+Status: **Round A (1 to 4) is approved and in the game.** Joints, tinting and walking all fit; leave those four unchanged. **Round B (5 to 12) is pending**, with rough shapes in its place.
 
 ## How people are drawn from now on
 
@@ -26,7 +26,7 @@ A character is no longer one finished picture. The game holds **painted parts on
 
 ## Order of work
 
-**Round A, then stop.** These four make one complete person, and the game switches to them only when all four are there. We check the walk before anything else is painted.
+**Round A · done.**
 
 | # | File | Size | Cells | Guide |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ A character is no longer one finished picture. The game holds **painted parts on
 | 3 | `hair.png` | 1536 × 1024 | 6 × 4 of 256 | [guide](art/templates/02/hair.png) |
 | 4 | `wardrobe.png` | 1536 × 1024 | 6 × 4 of 256 | [guide](art/templates/02/wardrobe.png) |
 
-**Round B**
+**Round B · next.** Match the outline, texture and matte finish of `wardrobe.png`.
 
 | # | File | Size | Cells | Guide |
 |---|---|---|---|---|

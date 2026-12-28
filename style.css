@@ -72,7 +72,7 @@ h1{margin:0;color:var(--paper);font:700 clamp(56px,17vw,88px)/.95 "Alegreya",ser
 .tabs{display:flex;border-bottom:1px solid var(--edge)}.maker .tabs{grid-area:tabs}
 .card .tabs button{flex:1;min-height:44px;min-width:0;padding:4px 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
 .card .tabs button[aria-current]{border-color:var(--teal);font-weight:700}
-.choices{grid-area:body;overflow:auto;min-height:0;display:grid;gap:8px;align-content:start;padding:3px}
+.choices{grid-area:body;grid-auto-rows:max-content;overflow:auto;min-height:0;display:grid;gap:8px;align-content:start;padding:3px}
 .maker footer{grid-area:foot}
 h3{margin:8px 0 0;font:700 20px/1.2 "Alegreya",serif}
 .card .pick{display:grid;text-align:left;align-content:center;line-height:1.25}.pick small{color:var(--soft)}
