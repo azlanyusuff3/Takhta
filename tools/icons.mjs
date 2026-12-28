@@ -1,0 +1,5 @@
+// App icons from art/source/01/app_icon.png, or a plain geometric stand-in until it arrives.
+import { chromium } from './pw.mjs'; import fs from 'node:fs/promises'; import { ROOT } from './serve.mjs';
+const art = await fs.readFile(`${ROOT}/art/source/01/app_icon.png`).then(f => 'data:image/png;base64,' + f.toString('base64'), () => ''), b = await chromium.launch(), p = await b.newPage();
+for (const n of [180, 192, 512]) { const u = await p.evaluate(async ([n, art]) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); if (art) { const i = new Image(); i.src = art; await i.decode(); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, n, n); return c.toDataURL(); } g.scale(n / 512, n / 512); g.fillStyle = '#2f3157'; g.fillRect(0, 0, 512, 512); g.fillStyle = '#e0a63c'; for (const r of [[150, 130, 212, 50], [231, 130, 50, 260], [170, 350, 172, 40]]) g.fillRect(...r); g.fillStyle = '#4fb0ad'; g.beginPath(); g.arc(256, 104, 18, 0, 7); g.fill(); return c.toDataURL(); }, [n, art]); await fs.writeFile(`${ROOT}/assets/icons/icon-${n}.png`, Buffer.from(u.split(',')[1], 'base64')); }
+await b.close();

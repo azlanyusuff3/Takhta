@@ -1,0 +1,51 @@
+// The land as it is now: generated chunks plus the saved edits.
+import { CHUNK, PROPS, BRIDGE, chunkKey, chunkOf, generateChunk, nearestBridge, shore } from './gen.js';
+import { dist } from '../core/math.js';
+
+/** Streams chunks. Only a cache: dropping any chunk at any time is safe. */
+export class Chunks {
+  constructor(seed, limit = 160) { this.seed = seed; this.limit = limit; this.map = new Map(); this.made = 0; }
+  get(cx, cy) {
+    const k = chunkKey(cx, cy); let c = this.map.get(k);
+    if (c) { this.map.delete(k); } else { c = generateChunk(this.seed, cx, cy); this.made++; }
+    this.map.set(k, c);
+    if (this.map.size > this.limit) this.map.delete(this.map.keys().next().value);
+    return c;
+  }
+}
+
+export const editsAt = (w, x, y) => w.edits[chunkKey(chunkOf(x), chunkOf(y))];
+export function editsFor(w, x, y) { const k = chunkKey(chunkOf(x), chunkOf(y)); return w.edits[k] ||= { gone: {}, cairns: {} }; }
+/** Drops an edit record that no longer differs from the generated land. */
+export function tidyEdits(w, x, y) { const k = chunkKey(chunkOf(x), chunkOf(y)), e = w.edits[k]; if (e && !Object.keys(e.gone).length && !Object.keys(e.cairns).length) delete w.edits[k]; }
+
+export class Land {
+  constructor(world, chunks = new Chunks(world.seed)) { this.world = world; this.chunks = chunks; }
+  /** Standing props and cairns in a tile rectangle. */
+  props(x0, y0, x1, y1) {
+    const out = [], w = this.world;
+    for (let cy = chunkOf(y0); cy <= chunkOf(y1); cy++) for (let cx = chunkOf(x0); cx <= chunkOf(x1); cx++) {
+      const e = w.edits[chunkKey(cx, cy)];
+      for (const p of this.chunks.get(cx, cy).props) if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) out.push(e && e.gone[p.id] ? { ...p, gone: true } : p);
+      if (e) for (const id in e.cairns) { const c = e.cairns[id]; if (c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1) out.push(c); }
+    }
+    return out;
+  }
+  /** Can a body of radius r stand here? Water, bridge rails and solid props all block. */
+  free(x, y, r = .22) {
+    const { seed } = this.world, b = nearestBridge(seed, x, y), onSpan = y > b.y0 - r && y < b.y1 + r;
+    if (onSpan && (Math.abs(x - b.x0) < r || Math.abs(x - b.x1) < r)) return false;         // rails
+    const deck = x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1;
+    if (!deck) for (const [ox, oy] of RING) if (shore(seed, x + ox * r, y + oy * r) < .12) {  // .12: feet stay off the lip
+      const px = x + ox * r, py = y + oy * r; if (!(px > b.x0 && px < b.x1 && py > b.y0 && py < b.y1)) return false;
+    }
+    if (!deck) for (const p of this.props(x - 1, y - 1, x + 1, y + 1)) { const R = p.gone ? 0 : (PROPS[p.kind] || CAIRN).r; if (R && dist(x, y, p.x, p.y) < R + r) return false; }
+    return true;
+  }
+  lineFree(ax, ay, bx, by, r = .24) {
+    const n = Math.ceil(dist(ax, ay, bx, by) / .15); for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; if (!this.free(ax + (bx - ax) * t, ay + (by - ay) * t, r)) return false; } return true;
+  }
+  onBridge(x, y) { const b = nearestBridge(this.world.seed, x, y); return x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1 ? b : null; }
+}
+const CAIRN = { r: 0 }, S = .7071067811865476, RING = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [S, S], [S, -S], [-S, S], [-S, -S]];
+export { CHUNK, BRIDGE };

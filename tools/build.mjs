@@ -1,0 +1,12 @@
+// npm run build: writes precache.js (committed, so the repo root runs as it is)
+// and dist/ (only what players need: no source art, tools or docs).
+// `--check` fails if precache.js is out of date.
+import fs from 'node:fs/promises'; import path from 'node:path'; import crypto from 'node:crypto'; import { ROOT } from './serve.mjs';
+const walk = async d => (await Promise.all((await fs.readdir(path.join(ROOT, d), { withFileTypes: true })).map(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]))).flat();
+const files = ['index.html', 'style.css', 'manifest.webmanifest', 'sw.js', ...await walk('src'), ...await walk('assets')].filter(f => !path.basename(f).startsWith('.')).sort();
+const hash = crypto.createHash('sha256'); for (const f of files) hash.update(f).update(await fs.readFile(path.join(ROOT, f)));
+const text = `// Written by npm run build. Do not edit.\nself.TAKHTA_PRECACHE = ${JSON.stringify({ version: hash.digest('hex').slice(0, 12), files: ['./', ...files.filter(f => f !== 'sw.js')] }, null, 1)};\n`, out = path.join(ROOT, 'precache.js');
+if (process.argv.includes('--check')) { if (await fs.readFile(out, 'utf8').catch(() => '') !== text) { console.error('precache.js is out of date: run npm run build'); process.exit(1); } console.log('precache.js is current'); process.exit(); }
+await fs.writeFile(out, text); await fs.rm(path.join(ROOT, 'dist'), { recursive: true, force: true }); let size = 0;
+for (const f of [...files, 'precache.js']) { const to = path.join(ROOT, 'dist', f); await fs.mkdir(path.dirname(to), { recursive: true }); await fs.copyFile(path.join(ROOT, f), to); size += (await fs.stat(to)).size; }
+console.log(files.length + 1, 'files,', (size / 1024).toFixed(0), 'KB in dist/');

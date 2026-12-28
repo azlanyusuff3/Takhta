@@ -1,0 +1,65 @@
+# TAKHTA | Architecture
+
+Plain JavaScript modules, Canvas 2D, IndexedDB and a service worker. No framework, no runtime dependency, no backend. The repo root runs as it is on any static host. Playwright is needed only for tests, templates and art import.
+
+## The rule everything follows
+
+There is **one world**, a plain JSON object ([world.js](../src/world/world.js)). Adventure and Kingdom are two cameras and two sets of controls over that object. There is no kingdom copy and no adventure copy, so nothing has to be synchronised.
+
+```
+touch, mouse, keys      steward, AI (later)
+        |                      |
+      view  ---------->  commands.js  ---> world (JSON) <--- save / load
+                               ^              |
+                        sim: 20 ticks/s       v
+                     events -> systems     renderer (reads only)
+```
+
+1. **Only commands and systems change the world.** Players, stewards and AI use the same [commands](../src/sim/commands.js), which check their own rules.
+2. **Only `Sim.tick()` moves time.** 20 ticks are one second at 1x, 2,400 are a day. Real time enters only through `Pacer`, which drops gaps instead of catching up.
+3. **Systems never touch** the DOM, camera, `Date` or `Math.random`. Random results come from `roll(world, 'stream')`, whose counters are saved.
+4. **Due work is an event.** It leaves the queue in the tick that applies it and the queue is saved, so it happens exactly once: across reloads, view changes and unloaded chunks.
+5. **IDs are never reused.** One counter serves every store.
+6. **Views save cameras, nothing else.** A test proves that switching mid-journey gives the same world as not switching.
+
+## Land
+
+[gen.js](../src/world/gen.js) is a pure function of seed and position. Chunks (16 × 16 tiles) are a cache that can be dropped at any time. Only differences are saved, in `world.edits`. Streams are curves, and collision uses the same curve that is painted. Lanes join the bridges, so both banks are always reachable. The land is flat for now.
+
+## Reading and drawing
+
+The ground is painted once into 512 px squares at a few detail levels and then copied. Objects and actors are sorted by depth each frame; long thin objects (rails now, walls later) are cut into one-tile slices. Art and placeholders go through the same `sprite()` call with bounds from [manifest.js](../src/data/manifest.js). The loop runs at full rate only while something moves, slowly for idle water, and not at all when paused or hidden.
+
+## Saves
+
+`pack` and `unpack` are the only way in and out for slots, backups and files. Order: checksum, migrate, validate every reference, and only then replace. The replaced save becomes the slot's backup in the same transaction. A save that cannot be read is kept aside and can be exported. To change the format, raise `SAVE_VERSION`, add one function to `MIGRATIONS` and keep an old save as a test fixture.
+
+## Where each batch plugs in
+
+| Batch | Adds | Uses what is already here |
+|---|---|---|
+| 01 World and camera | done | |
+| 02 Creation, equipment | item store with one owner per item; layers over the walker | person record, rig hand sockets, `look` on the actor |
+| 03 Village life | buildings, households, schedules, stock kept by the building | people, actors, orders, events for opening hours |
+| 04 Combat | combat system, status | commands, `roll` streams, tick order |
+| 05 Guild | quests, ranks | factions, events for expiry, claims checked in a command |
+| 06 Party, dungeons | rooms as separate land with their own edits | orders with `by`, events for pressure and warnings |
+| 07 Crafting, familiars | recipes, creatures as people with a kind | item owners, events for growth |
+| 08 Kingdom Mode | land claims, building commands, second control set | `views.js`, `land`, commands. The view opens when the player's person owns land |
+| 09 Economy | goods movement, wages, prices | building stock from 03, so a shop has one inventory in both views |
+| 10 Diplomacy | relations, treaties, dated memories | factions, events |
+| 11 RTS, siege | group orders, walls, fog | orders, rail slices for walls, input gestures |
+| 12 Weather | climate system | events, streams for flooding, `light()` already tints by hour |
+| 13 Family | kinship, succession | person and body are separate, so `player.person` can pass to an heir |
+| 14 Endless | regions, save compaction, workers | pure generation, events for distant places |
+
+Stores that exist now but stay empty until their batch: `land`, `factions`. Later stores are added by a migration rather than guessed today.
+
+**Distant places.** Actors near the player run every tick. From Batch 03, a settlement out of range should be advanced by events, with the time it was last settled stored on it, and brought up to date once on approach. The simulation has no DOM access, so it can move into a worker if profiling ever calls for it.
+
+## Borrowed ideas
+
+- **DesaKu:** floating joystick with tap-to-walk, camera easing, slow idle loop, magenta key art.
+- **Gempur (TerokaKu):** saves that are checked and never thrown away, own-cache-only service worker on a shared origin, spare public build without source art.
+
+Code here is new. Neither repository was changed.

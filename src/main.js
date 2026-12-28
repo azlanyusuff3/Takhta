@@ -1,0 +1,117 @@
+import { createWorld, playerActor } from './world/world.js';
+import { Sim } from './sim/sim.js';
+import { command, nearbyAction } from './sim/commands.js';
+import { Pacer, SPEEDS } from './core/clock.js';
+import { Saves, SLOTS, idbStore } from './save/slots.js';
+import { pack, unpack } from './save/schema.js';
+import { VIEWS } from './views/views.js';
+import { Camera } from './render/camera.js';
+import { Renderer } from './render/renderer.js';
+import { loadArt } from './render/assets.js';
+import { Input } from './input/input.js';
+import { UI } from './ui/ui.js';
+import { setLang, t } from './i18n/i18n.js';
+import { VERSION } from './version.js';
+
+const AUTOSAVE = 180;   // seconds of active play
+const OPT = 'takhta.options', LAST = 'takhta.last';
+
+class Game {
+  constructor() {
+    this.version = VERSION; this.playing = false; this.offline = false; this.prev = {}; this.time = 0; this.active = 0; this.target = null; this.raf = 0; this.timer = 0;
+    this.options = { lang: 'ms', saver: false, labels: true, debug: false }; try { const o = JSON.parse(localStorage.getItem(OPT)); for (const k in this.options) if (typeof o?.[k] === typeof this.options[k]) this.options[k] = o[k]; } catch { }
+    setLang(this.options.lang); this.saves = new Saves(idbStore()); this.pacer = new Pacer(); this.cam = new Camera(); this.view = new Renderer(document.getElementById('world'), this.cam); this.ui = new UI(this);
+    this.input = new Input(document.getElementById('world'), { tap: (x, y) => this.tap(x, y), stick: (x, y) => this.steer(x, y), pan: (x, y) => { this.cam.pan(x, y); this.wake(); }, zoom: (k, x, y, now) => { this.cam.zoomBy(k, x, y, now); this.wake(); }, key: c => this.key(c) });
+    addEventListener('keydown', e => { if (e.code === 'Escape' && !e.repeat && (this.ui.stack.length ? this.ui.back() : this.playing && (this.openMenu(), true))) e.preventDefault(); });
+    addEventListener('resize', () => { this.view.resize(); this.wake(); }); document.addEventListener('visibilitychange', () => document.hidden ? this.sleep() : this.wake()); addEventListener('pagehide', () => this.sleep());
+    this.applyOptions();
+  }
+  async start() {
+    await Promise.all([loadArt(), document.fonts.load('500 16px "Alegreya Sans"').catch(() => { })]);
+    await this.recover(); let auto = null; try { auto = await this.saves.read('auto'); } catch { /* listed as damaged under Saves */ }
+    this.show(auto ? auto.world : createWorld()); await this.ui.title(auto && (await this.saves.list())[0].main); this.serviceWorker();
+  }
+  /** Puts a world on screen. Everything derived from the last one is dropped. */
+  show(world) { this.sim = new Sim(world); this.view.setLand(this.sim.land); this.prev = {}; this.target = null; this.pacer.reset(); const v = VIEWS[world.views.mode]; this.cam.restore({ ...world.views.bookmarks[world.views.mode], ...(world.views.bookmarks[world.views.mode].zoom ? {} : { zoom: v.start * (innerWidth < 600 ? .8 : 1) }) }, v.zoom); this.wake(); }
+  play(world) { this.show(world); this.ui.clear(); this.playing = true; this.input.enabled = true; this.active = 0; this.wake(); if (!localStorage.getItem('takhta.hint')) { localStorage.setItem('takhta.hint', '1'); this.ui.toast(t(matchMedia('(pointer: coarse)').matches ? 'hintTouch' : 'hintKeys')); } }
+
+  // ---- loop: full rate while something moves, slow for idle water, stopped when paused or hidden
+  get running() { return this.playing && !this.ui.stack.length && !this.sim.world.clock.paused; }
+  wake() { if (document.hidden || this.raf) return; clearTimeout(this.timer); this.timer = 0; if (!this.lastT) this.lastT = performance.now(); this.raf = requestAnimationFrame(n => this.frame(n)); }
+  sleep() { cancelAnimationFrame(this.raf); clearTimeout(this.timer); this.raf = this.timer = this.lastT = 0; this.pacer.reset(); this.input.release(); if (this.playing) { this.lastWords(); this.autosave(); } }
+  frame(now) {
+    this.raf = 0; const dt = Math.min(Math.max(0, (now - this.lastT) / 1000), 1); this.lastT = now; const { sim } = this, w = sim.world, me = playerActor(w), held = !!sim.steer[me.id];
+    if (this.running) {
+      // Direct steering is always at 1x, so fast time never throws the player into a river.
+      const n = this.pacer.take(dt, held ? 1 : w.clock.speed); for (let i = 0; i < n; i++) { this.prev = {}; for (const id in w.actors) { const a = w.actors[id]; this.prev[id] = { x: a.x, y: a.y }; } sim.tick(); }
+      if (this.target && !me.order) this.target = null; this.time += dt; this.active += dt; if (this.active > AUTOSAVE) this.autosave();
+    }
+    const alpha = this.running ? this.pacer.alpha : 1, p = this.prev[me.id] || me, at = { x: p.x + (me.x - p.x) * alpha, y: p.y + (me.y - p.y) * alpha };
+    const moving = this.cam.step(Math.min(dt, .1), { x: at.x - .45, y: at.y - .45 }), more = this.view.draw(Math.min(dt, .1), this.time, alpha, this.prev, { target: this.target, labels: this.playing });
+    this.action = nearbyAction(sim, me.id); this.ui.hud({ tick: w.clock.tick, paused: w.clock.paused, speed: w.clock.speed, held: held && w.clock.speed > 1, action: this.playing ? this.action : null, follow: this.cam.follow });
+    this.frames = (this.frames || 0) + 1; this.ui.stick(this.input.stick);
+    if (moving || more || this.running && (me.moving || held || w.clock.speed > 2)) { if (this.options.saver) this.later(33); else this.wake(); } else if (this.running) this.later(this.options.saver ? 160 : 66); else this.lastT = 0;
+  }
+  later(ms) { if (!this.timer && !document.hidden) this.timer = setTimeout(() => { this.timer = 0; this.wake(); }, ms - 8); }
+
+  // ---- playing
+  do(type, args = {}) { const r = command(this.sim, type, args); if (!r.ok) this.ui.toast(t('why_' + r.why)); this.wake(); return r; }
+  steer(sx, sy) {
+    if (!this.sim) return; const actor = this.sim.world.player.actor; if (sx === null || !this.playing) { command(this.sim, 'steer', { actor, x: 0, y: 0 }); return; }
+    // screen direction to tile direction; length is kept so a light push walks slowly
+    const l = Math.hypot(sx, sy), u = sx / 2 + sy, v = sy - sx / 2, m = Math.hypot(u, v) || 1; command(this.sim, 'steer', { actor, x: u / m * l, y: v / m * l }); this.cam.follow = true; this.target = null; this.wake();
+  }
+  tap(px, py) { const [x, y] = this.cam.toWorld(px, py), r = this.do('move', { actor: this.sim.world.player.actor, x, y }); if (r.ok) { this.target = r.to; this.cam.follow = true; } }
+  act() { if (this.action) this.do(this.action.type, { ...this.action, actor: this.sim.world.player.actor }); }
+  togglePause() { this.do('pause', { on: !this.sim.world.clock.paused }); this.pacer.reset(); }
+  follow() { this.cam.follow = true; this.wake(); }
+  zoom(k) { this.cam.zoomBy(k); this.wake(); }
+  key(c) {
+    const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (i >= 0) { this.do('speed', { x: SPEEDS[i] }); return true; }
+    const f = { Space: () => this.togglePause(), KeyE: () => this.act(), KeyF: () => this.follow(), Equal: () => this.zoom(1.25), NumpadAdd: () => this.zoom(1.25), Minus: () => this.zoom(.8), NumpadSubtract: () => this.zoom(.8) }[c]; if (f) f(); return !!f;
+  }
+  openMenu() { this.halt(); this.ui.hush(); this.ui.menu(); }
+  halt() { this.input.release(); this.input.enabled = false; this.pacer.reset(); }
+  closed() { if (this.playing) { this.input.enabled = true; this.pacer.reset(); this.lastT = 0; this.wake(); } }
+
+  // ---- worlds and saves
+  remember() { const v = this.sim.world.views; v.bookmarks[v.mode] = this.cam.bookmark(); }
+  /** The page may be killed before a database write ends, so also leave a copy that is written at once. */
+  lastWords() { this.remember(); try { localStorage.setItem(LAST, pack(this.sim.world)); } catch { try { localStorage.removeItem(LAST); } catch { } } }
+  async recover() {
+    try { const text = localStorage.getItem(LAST); if (!text) return; const last = unpack(text); let auto = null; try { auto = await this.saves.read('auto'); } catch { } if (!auto || last.savedAt > auto.savedAt) await this.saves.keep('auto', text); localStorage.removeItem(LAST); } catch (e) { console.warn('No emergency copy used', e); }
+  }
+  async autosave() { this.active = 0; this.remember(); try { await this.saves.write('auto', this.sim.world); } catch (e) { console.error(e); this.ui.toast(t('saveFail')); } }
+  async save(slot) { this.remember(); try { await this.saves.write(slot, this.sim.world); this.ui.back(); this.ui.toast(t('saved')); } catch (e) { console.error(e); this.ui.toast(t('saveFail')); } }
+  /** Leaving a world that lives only in the autosave needs a clear yes. */
+  async mayLeave(nextId) {
+    if (this.playing) await this.autosave(); const list = await this.saves.list(), auto = list[0].main; if (!auto || auto.bad || auto.id === nextId || list.slice(1).some(s => s.main?.id === auto.id)) return true;
+    const a = await this.ui.ask(t('askLeave', { name: auto.name }), t('goOn'), t('saveFirst')); if (a !== 'extra') return a;
+    const free = SLOTS.slice(1).find(s => !list.find(l => l.slot === s).main); if (free) { await this.saves.keep(free, await this.saves.raw('auto')); this.ui.toast(t('saved')); return true; }
+    this.show((await this.saves.read('auto')).world); this.ui.saves('save'); return false;
+  }
+  fail(e) { console.warn(e); this.ui.toast(t('loadFail', { why: t('bad_' + (e.code || 'damaged')).toLowerCase() })); }
+  async load(slot, backup = false) { try { const s = await this.saves.read(slot, backup); if (s && (slot === 'auto' || await this.mayLeave(s.world.id))) this.play(s.world); } catch (e) { this.fail(e); } }
+  async create(o) { const w = createWorld({ ...o, id: crypto.randomUUID?.() || 'w' + Date.now() + Math.random() }); if (!await this.mayLeave(w.id)) return; this.play(w); this.autosave(); }
+  async toTitle() { await this.autosave(); this.playing = false; this.halt(); this.ui.clear(); await this.ui.title((await this.saves.list())[0].main); }
+  download(text, name) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); this.ui.toast(t('exported')); }
+  exportWorld() { this.remember(); const w = this.sim.world; this.download(pack(w), `takhta-${w.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'world'}-${new Date().toISOString().slice(0, 10)}.json`); }
+  async exportRaw(slot) { this.download(await this.saves.raw(slot), `takhta-slot-${slot}-original.json`); }
+  pickFile() { const i = document.getElementById('file'); i.value = ''; i.onchange = async () => { if (!i.files[0]) return; try { const text = await i.files[0].text(), { world } = unpack(text); this.ui.saves('import', { text, world }); } catch (e) { this.fail(e); } }; i.click(); }
+  async keepImport(slot, { text }) { try { const { world } = unpack(text); if (!await this.mayLeave(world.id)) return; await this.saves.keep(slot, pack(world)); this.play(world); this.ui.toast(t('saved')); } catch (e) { e.code ? this.fail(e) : (console.error(e), this.ui.toast(t('saveFail'))); } }
+
+  // ---- options and offline
+  option(k, v) { this.options[k] = v; try { localStorage.setItem(OPT, JSON.stringify(this.options)); } catch { } this.applyOptions(); }
+  applyOptions() { const o = this.options; Object.assign(this.view.opt, { labels: o.labels, debug: o.debug, dpr: o.saver ? 1.25 : 2 }); this.view.resize(); this.wakeIfReady(); }
+  wakeIfReady() { if (this.sim) this.wake(); }
+  async serviceWorker() {
+    if (!('serviceWorker' in navigator)) return; let reloading = false;
+    try {
+      const had = !!navigator.serviceWorker.controller, r = await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)); navigator.serviceWorker.ready.then(() => { this.offline = true; });
+      const offer = s => this.ui.toast(t('newVersion'), [t('update'), async () => { if (this.playing) await this.autosave(); s.postMessage('activate'); }]);
+      if (r.waiting && had) offer(r.waiting); r.addEventListener('updatefound', () => { const s = r.installing; s?.addEventListener('statechange', () => { if (s.state === 'installed' && navigator.serviceWorker.controller) offer(s); }); });
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloading) { reloading = true; location.reload(); } });
+    } catch (e) { console.warn('Offline copy unavailable', e); }
+  }
+}
+const game = new Game(); globalThis.takhta = game; game.start();
