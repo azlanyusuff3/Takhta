@@ -28,7 +28,7 @@ export const PART_SHEETS = [
   { id: 'ancestry_02', size: [1536, 512], cell: 256, cells: both(extra), use: 'Beast, demon and dragon features' },
   { id: 'face', size: [1536, 512], cell: 256, cells: [...FACES.map((f, i) => c('face_' + i, 'head', null, f + ': brows, eyes, nose, mouth')), ...FACES.map((f, i) => c('iris_' + i, 'head', 'eyes', f + ': the two irises only'))], use: 'Faces, front view' },
   { id: 'hair', size: [1536, 1024], cell: 256, cells: HAIR_STYLES.flatMap((s, i) => [c(`hair_${i}/f`, 'hair', HAIR, s + ': front'), { ...c(`hair_${i}/behind`, 'hair', HAIR, s + ': part behind the neck'), empty: true }, c(`hair_${i}/b`, 'hair', HAIR, s + ': from behind')]), use: 'Eight hairstyles' },
-  { id: 'wardrobe', size: [1536, 1024], cell: 256, cells: both(cloth), use: 'Starting clothes' },
+  { id: 'wardrobe', spare: true, size: [1536, 1024], cell: 256, cells: both(cloth), use: 'Starting clothes' },
   { id: 'wardrobe_02', size: [1536, 1024], cell: 512, cells: [...cloakCells('cloak_moss'), ...cloakCells('cloak_teal')], use: 'Two cloaks' },
   { id: 'wardrobe_03', size: [1536, 512], cell: 256, cells: both(gear), use: 'Hood, gloves, travel boots, pack' },
   { id: 'starter_gear_04', size: [1536, 1024], cell: 512, cells: [held('sword', [256, 400], .122, 'rusty sword, point up'), held('dagger', [256, 380], .07, 'dagger, point up'), held('staff', [256, 290], .19, 'ash staff'), held('bow', [256, 256], .14, 'short bow, string to the right'), held('buckler', [256, 256], .078, 'buckler, face'), held('buckler_back', [256, 256], .078, 'buckler, inside with grip')], use: 'Things in the hand' },

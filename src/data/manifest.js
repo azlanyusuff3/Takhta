@@ -19,6 +19,8 @@ export const ART = [
   { id: 'traveller_base', kind: 'reference', size: [1536, 1024], use: 'Front, side and back turnaround. Design reference, not loaded by the game.' },
   { id: 'traveller_walk', kind: 'walk', size: [1024, 1024], cell: 256, anchor: [128, 224], scale: .5, rows: ['SW', 'SE', 'NE', 'NW'], frames: ['left step', 'passing', 'right step', 'passing'], use: 'F traveller, 4 facings x 4 frames' },
   { id: 'traveller_walk_02', kind: 'stand', size: [1024, 1024], cell: 512, anchor: [256, 448], scale: .25, rows: ['SW', 'SE', 'NE', 'NW'], use: 'F traveller standing still, one cell per facing' },
+  { id: 'traveller_f_walk_02', kind: 'stand', batch: 2, size: [1024, 1024], cell: 512, anchor: [256, 448], scale: .25, rows: ['SW', 'SE', 'NE', 'NW'], use: 'Female traveller standing' },
+  { id: 'traveller_f_walk', kind: 'walk', batch: 2, size: [1024, 1024], cell: 256, anchor: [128, 224], scale: .5, rows: ['SW', 'SE', 'NE', 'NW'], frames: ['left step', 'passing', 'right step', 'passing'], use: 'Female traveller walking' },
   // Batch 02. Icons double as the thing lying on the ground.
   ...[['starter_gear', ['sword_rusty', 'buckler', 'pack_canvas', 'potion_red', 'staff_ash', 'bow_short']], ['starter_gear_02', ['tunic_worn', 'trousers_patched', 'boots_worn', 'boots_travel', 'cloak_moss', 'cloak_teal']], ['starter_gear_03', ['hood_leaf', 'gloves_hide', 'ring_brass', 'bread', 'coins', 'dagger']]]
     .map(([id, names]) => ({ id, kind: 'sheet', batch: 2, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(names.map(n => ['icon/' + n, .085, 32])) })),
@@ -32,5 +34,5 @@ for (const a of ART) {
   if (a.kind === 'sheet') a.cells.forEach((c, i) => { SPRITES[c.name] = { art: a.id, rect: [i % 3 * a.cell, Math.floor(i / 3) * a.cell, a.cell, a.cell], anchor: a.anchor, scale: c.scale, h: c.h }; });
   if (a.kind === 'sprite') SPRITES[a.name || a.id] = { art: a.id, rect: [0, 0, ...a.size], anchor: a.anchor, scale: a.scale, h: a.h || 200, fade: a.fade };
   if (a.kind === 'walk') a.rows.forEach((d, r) => a.frames.forEach((_, f) => { SPRITES[`${a.id}/${d}/${f}`] = { art: a.id, rect: [f * a.cell, r * a.cell, a.cell, a.cell], anchor: a.anchor, scale: a.scale, h: 100 }; }));
-  if (a.kind === 'stand') a.rows.forEach((d, i) => { SPRITES[`traveller_walk/${d}/4`] = { art: a.id, rect: [i % 2 * a.cell, (i >> 1) * a.cell, a.cell, a.cell], anchor: a.anchor, scale: a.scale, h: 100 }; });
+  if (a.kind === 'stand') a.rows.forEach((d, i) => { SPRITES[`${a.id.replace('_02', '')}/${d}/4`] = { art: a.id, rect: [i % 2 * a.cell, (i >> 1) * a.cell, a.cell, a.cell], anchor: a.anchor, scale: a.scale, h: 100 }; });
 }

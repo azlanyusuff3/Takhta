@@ -1,7 +1,7 @@
 # Takhta
 An endless fantasy kingdom simulation with adventurers, diplomacy, exploration and real-time strategy.
 
-**Status:** Batch 02 of 14, Creation and equipment. Land, people and starting clothes are painted; weapons, cloaks and icons still use rough shapes.
+**Status:** Batch 02 of 14, Creation and equipment. Its art is in; a female body is still to come.
 
 ## Play
 

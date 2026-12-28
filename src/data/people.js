@@ -20,10 +20,10 @@ export const TRAITS = { brawny: 'str', nimble: 'agi', hardy: 'vit', curious: 'mi
 /** live: does something now. The others are chosen now and start working in the batch named. */
 export const TALENTS = { appraisal: { live: true }, storage: { live: true, room: 10 }, whisperer: { batch: 7 }, absorption: { batch: 4 }, crafting: { batch: 7 }, merchant: { batch: 3 }, authority: { batch: 8 }, fusion: { batch: 7 }, language: { batch: 6 }, evolution: { batch: 4 } };
 
-export const SKINS = ['#f7cfab', '#eebb93', '#dda37a', '#c68c63', '#a56d48', '#7f5136', '#5b3a29', '#a9b7a0'];
+export const SKINS = ['#f8c9a0', '#eebb93', '#dda37a', '#c68c63', '#a56d48', '#7f5136', '#5b3a29', '#a9b7a0'];
 export const HAIRS = ['#4b4042', '#5b3b28', '#8a5a34', '#c08a48', '#e3c57c', '#a8432c', '#d9d5d2', '#8f98ad', '#5c7a4a', '#7a5a96'];
 export const EYES = ['#5a3a22', '#7d8c3a', '#3f7a52', '#3b6ea5', '#7d59a6', '#c98a25'];
-export const DYES = ['#59607f', '#8a4a3c', '#4f7350', '#8c6a35', '#6d4d78', '#3f7078', '#57504f', '#cdbf9f'];   // the first six can be chosen for a tunic
+export const DYES = ['#4d5372', '#8a4a3c', '#4f7350', '#8c6a35', '#6d4d78', '#3f7078', '#57504f', '#cdbf9f'];   // the first six can be chosen for a tunic
 export const LOOK = { body: 2, skin: SKINS.length, face: 6, eyes: EYES.length, hair: 8, tint: HAIRS.length, dye: 6 };
 export const DEFAULT_LOOK = { body: 0, skin: 0, face: 0, eyes: 0, hair: 0, tint: 0, dye: 0 };
 export const DEFAULT_HERO = { name: 'Pengembara', ancestry: 'human', origin: 'adventurer', cls: 'warrior', trait: 'curious', talent: 'appraisal', look: DEFAULT_LOOK };

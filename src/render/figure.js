@@ -1,15 +1,15 @@
-// Puts a person together, layer by layer, and keeps the result until something about them changes.
+// Draws a person: one finished painted body, recoloured, with the head set into the scarf and gear added.
+// The body has no seams, because it is never taken apart. Results are kept until something about them changes.
 import { ANCESTRIES, DYES, EYES, HAIRS, SKINS } from '../data/people.js';
 import { ITEMS } from '../data/items.js';
 import { PARTS } from '../data/parts.js';
 import { pose } from '../data/rig.js';
-import { image, isArt, sprite } from './assets.js';
+import { image, labelsOf } from './assets.js';
 import { READY } from '../data/art-ready.js';
 import { INK, oval, shape } from './placeholders.js';
 
 export const FIGURE = { x: -62, y: -134, w: 124, h: 160 };   // around the feet, in logical pixels
 const LINEN = '#d9ccb0', cache = new Map(), tinted = new Map(), LIMIT = 220;
-const has = id => !!image(id);
 
 /* ---- parts ---- */
 function cell(name, tint) {
@@ -23,8 +23,55 @@ function stamp(g, name, tint) {
   const p = PARTS[name], q = cell(name, tint); if (q) g.drawImage(q.im, q.x, q.y, q.w, q.h, -p.a[0] * p.scale, -p.a[1] * p.scale, p.rect[2] * p.scale, p.rect[3] * p.scale); else rough(g, name, tint);
 }
 
+/* ---- bodies: finished paintings, recoloured ---- */
+const LABEL = { scarf: 1, skin: 2, cuff: 3, tunic: 4, trousers: 5, wraps: 6, boots: 7, vest: 8 }, bodySheets = {};
+/** Pixels, labels and ordinary brightness of each label, read once per sheet. */
+function sheet(id) {
+  return bodySheets[id] ||= (() => {
+    const read = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
+    const pix = read(image(id)), lab = read(labelsOf(id)).data, L = new Uint8Array(lab.length / 4), hist = Array.from({ length: 11 }, () => new Uint32Array(256)); for (let i = 0; i < L.length; i++) { L[i] = Math.round(lab[i * 4] / 20); if (pix.data[i * 4 + 3] > 200) hist[L[i]][lum(pix.data, i * 4) | 0]++; }
+    const usual = hist.map(h => { let n = h.reduce((a, b) => a + b, 0) * .84, k = 0; while (k < 255 && (n -= h[k]) > 0) k++; return Math.max(40, k); }); return { pix, L, usual, bodies: READY[id].bodies };
+  })();
+}
+const lum = (d, i) => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const hasBody = () => labelsOf('traveller_walk') && labelsOf('traveller_walk_02');
+/** One painted body without its head: { canvas, neck, right, left } in rig units. */
+function body(spec, dir, frame, part, dye) {
+  const who = spec.look.body && labelsOf('traveller_f_walk') && labelsOf('traveller_f_walk_02') ? 'traveller_f_walk' : 'traveller_walk', id = frame === 8 ? who + '_02' : who, S = sheet(id), row = ['SW', 'SE', 'NE', 'NW'].indexOf(dir), at = frame === 8 ? row : row * 4 + (frame >> 1), across = frame === 8 ? 2 : 4, n = S.pix.width / across, u = n / 256, B = S.bodies[at];
+  const linen = rgb(LINEN), to = []; to[LABEL.skin] = rgb(SKINS[spec.look.skin]); const boots = part('boots');
+  if (part('torso')) to[LABEL.tunic] = rgb(dye); else for (const k of ['scarf', 'cuff', 'tunic', 'vest']) to[LABEL[k]] = linen;
+  if (!part('legs')) to[LABEL.trousers] = to[LABEL.wraps] = linen; if (!boots) to[LABEL.boots] = linen; if (boots === 'boots_travel') to[LABEL.boots] = to[LABEL.wraps] = rgb('#4d3a33');
+  const glove = part('hands') && rgb('#8a6242'), c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), o = g.createImageData(n, n), d = S.pix.data, X = at % across * n, Y = Math.floor(at / across) * n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const p = (Y + y) * S.pix.width + X + x, i = p * 4, j = (y * n + x) * 4, l = S.L[p]; if (l > 8 || !d[i + 3]) continue; let t = to[l];
+    if (l === LABEL.skin && glove && Math.min(Math.hypot(x / u - B.right[0], y / u - B.right[1]), Math.hypot(x / u - B.left[0], y / u - B.left[1])) < 11) t = glove;
+    if (t) { const k = lum(d, i) / S.usual[l]; for (let q = 0; q < 3; q++) o.data[j + q] = k <= 1 ? t[q] * k : t[q] + (255 - t[q]) * Math.min(.75, (k - 1) * .9); } else for (let q = 0; q < 3; q++) o.data[j + q] = d[i + q]; o.data[j + 3] = d[i + 3];
+  } g.putImageData(o, 0, 0); return { canvas: c, ...B };
+}
+
 /** The whole figure. spec: { ancestry, look, wear: { slot: 'kind' or 'kind:dye' } }. frame: 0 to 7 walking, 8 standing. */
 function compose(g, spec, dir, frame) {
+  if (!hasBody()) return assemble(g, spec, dir, frame);
+  const { look, wear } = spec, A = ANCESTRIES[spec.ancestry], front = dir[0] === 'S', flip = dir[1] === 'E' ? -1 : 1, v = front ? 'f/' : 'b/', m = ([x, y]) => [(x - 128) / 2, (y - 224) / 2], hair = HAIRS[look.tint], skin = SKINS[look.skin];
+  const worn = s => wear[s]?.split(':')[0], part = s => worn(s) && ITEMS[worn(s)].wear, B = body(spec, dir, frame, part, DYES[+(wear.torso?.split(':')[1] ?? 0)]), swing = frame === 8 ? 0 : Math.sin(frame * Math.PI / 2) * .035; g.scale(A.size * (look.body && !labelsOf('traveller_f_walk') ? .95 : 1), A.size);
+  const at = (name, j, tint, turn = 0, k = 1, dy = 0) => { const [x, y] = m(j); g.save(); g.translate(x, y + dy); g.rotate(turn); g.scale(flip * k, k); stamp(g, name, tint); g.restore(); };
+  const onHead = (name, tint) => at(name, B.neck, tint, 0, .79, .7), cloak = part('back'), pack = part('pack'), hood = part('head') === 'hood', ears = () => onHead(v + 'ear_' + A.ears, A.ears === 'beast' ? hair : skin);
+  const paint = () => g.drawImage(B.canvas, -64, -112, 128, 128);
+  /** A thing in the hand, with the painted fingers drawn over its grip. */
+  const hold = (j, h) => { if (!h) return; if (h === 'buckler') return at('held/' + (front ? 'buckler' : 'buckler_back'), j); at('held/' + h, j, undefined, h === 'staff' || h === 'bow' ? flip * -.06 : flip * -2.05); const [x, y] = m(j); g.save(); g.beginPath(); g.arc(x, y, 3.6, 0, 7); g.clip(); paint(); g.restore(); };
+  const main = worn('main') && ITEMS[worn('main')].hold, off = worn('off') && ITEMS[worn('off')].hold, inRight = main === 'bow' ? null : main, inLeft = main === 'bow' ? 'bow' : off, rightNear = dir === 'SE' || dir === 'NE';
+  const far = () => rightNear ? hold(B.left, inLeft) : hold(B.right, inRight), near = () => rightNear ? hold(B.right, inRight) : hold(B.left, inLeft);
+  const head = () => {
+    const [x, y] = m(B.neck); g.save(); g.beginPath(); g.rect(x - 40, y - 60, 80, 52.4); g.ellipse(x, y - 7.6, 8.1, 9.1, 0, 0, 7); g.clip(); onHead(v + 'head', skin); g.restore();
+    if (front) { onHead('face_' + look.face); onHead('iris_' + look.face, EYES[look.eyes]); if (A.beard && !look.body) onHead('f/beard', hair); }
+    ears(); if (front || !hood) onHead(`hair_${look.hair}/${front ? 'f' : 'b'}`, hair); if (hood) onHead(v + 'hood'); if (A.ears === 'elf' || A.ears === 'beast') ears(); if (A.horns) onHead(v + 'horn_' + A.horns);
+  };
+  const tail = () => A.tail && at(v + 'tail_' + A.tail, [128, 134], A.tail === 'beast' ? hair : undefined);
+  if (front) { if (cloak) at(cloak + '/behind', B.neck, undefined, swing); if (pack) at('f/pack', B.neck); tail(); if (!hood) onHead(`hair_${look.hair}/behind`, hair); far(); paint(); if (pack) at('f/straps', B.neck); if (cloak) at(cloak + '/front', B.neck); head(); near(); }
+  else { far(); paint(); near(); tail(); if (cloak) at(cloak + '/back', B.neck, undefined, swing); if (pack) at('b/pack', B.neck); head(); }
+}
+/** Only if the painted bodies cannot be loaded: the figure from separate parts. */
+function assemble(g, spec, dir, frame) {
   const { look, wear } = spec, A = ANCESTRIES[spec.ancestry], P = pose(dir, frame === 8 ? 'stand' : frame / 2), flip = dir.endsWith('E') ? -1 : 1, v = P.front ? 'f/' : 'b/', m = ([x, y]) => [(x - 128) / 2, (y - 224) / 2];
   const sex = look.body ? '_b' : '_a', skin = SKINS[look.skin], hair = HAIRS[look.tint], worn = s => wear[s]?.split(':')[0], dye = s => DYES[+(wear[s]?.split(':')[1] ?? 0)], part = s => worn(s) && ITEMS[worn(s)].wear;
   g.scale(A.size, A.size);
@@ -58,23 +105,11 @@ function compose(g, spec, dir, frame) {
     if (P.front) { onHead('face_' + look.face); onHead('iris_' + look.face, EYES[look.eyes]); if (A.beard && !look.body) onHead('f/beard', hair); }
     ears(); if (P.front || !hood) onHead(`hair_${look.hair}/${P.front ? 'f' : 'b'}`, hair); if (hood) onHead(v + 'hood'); if (A.ears === 'elf' || A.ears === 'beast') ears(); if (A.horns) onHead(v + 'horn_' + A.horns);
   };
-  const painted = usePainted(spec);
   if (P.front) { if (cloak) at(cloak + '/behind', neck, undefined, swing); if (part('pack')) at('f/pack', neck); }
-  if (painted) {   // the approved whole figure stands in until the parts are painted
-    arm(far, false); const q = sprite(`traveller_walk/${dir}/${frame === 8 ? 4 : frame >> 1}`, 3); g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, q.x, q.y, q.w, q.h);
-  } else {
     if (P.front) { tail(); if (!hood) onHead(`hair_${look.hair}/behind`, hair); } arm(far); leg(far); leg(near); trunk(); if (P.front) head();
-  }
-  if (P.front) { if (part('pack')) limb('straps', neck, P.pelvis); if (cloak) at(cloak + '/front', neck); arm(near, !painted); }
-  else { arm(near, !painted); if (!painted) tail(); if (cloak) at(cloak + '/back', neck, undefined, swing); if (part('pack')) at('b/pack', neck); if (!painted) head(); else if (cloak || part('pack')) paintedHead(g, dir, frame); }
+  if (P.front) { if (part('pack')) limb('straps', neck, P.pelvis); if (cloak) at(cloak + '/front', neck); arm(near); }
+  else { arm(near); tail(); if (cloak) at(cloak + '/back', neck, undefined, swing); if (part('pack')) at('b/pack', neck); head(); }
 }
-const PLAIN = JSON.stringify({ body: 0, skin: 0, face: 0, eyes: 0, hair: 0, tint: 0, dye: 0 });
-/** True while the starting traveller, dressed as painted, looks better as the finished picture than as rough parts. */
-export function usePainted({ ancestry, look, wear }) {
-  return !(has('ancestry') && has('hair') && has('wardrobe') && has('face')) && isArt('traveller_walk/SW/0') && isArt('traveller_walk/SW/4') && ancestry === 'human' && JSON.stringify({ body: look.body, skin: look.skin, face: look.face, eyes: look.eyes, hair: look.hair, tint: look.tint, dye: 0 }) === PLAIN && wear.torso === 'tunic_worn:0' && wear.legs === 'trousers_patched' && wear.boots === 'boots_worn' && !wear.head && !wear.hands;
-}
-function paintedHead(g, dir, frame) { const q = sprite(`traveller_walk/${dir}/${frame === 8 ? 4 : frame >> 1}`, 3), k = q.sh / q.h, cut = -q.y - 73; g.drawImage(q.image, q.sx, q.sy, q.sw, cut * k, q.x, q.y, q.w, cut); }
-
 /** A ready picture of the figure, FIGURE.w by FIGURE.h logical pixels. */
 export function figure(spec, dir, frame, px) {
   const q = px <= 1 ? 1 : px <= 2 ? 2 : px <= 3 ? 3 : 4, l = spec.look, key = [spec.ancestry, l.body, l.skin, l.face, l.eyes, l.hair, l.tint, JSON.stringify(spec.wear), dir, frame, q].join(); let c = cache.get(key);

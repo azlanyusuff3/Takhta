@@ -32,7 +32,7 @@ A **person** has a name, ancestry, looks, origin, leaning, temper, talent, rank 
 
 Each **item** has exactly one place, `at`: with a person, worn by a person in a slot, or on the ground. Nothing keeps a second list, so an item cannot be in two places. Moves are all or nothing: if the result does not fit, every item goes back. Shops, chests and corpses (batches 03, 04, 06) become new kinds of place.
 
-[figure.js](../src/render/figure.js) builds a person from painted parts on the skeleton in [rig.js](../src/data/rig.js), eight walking frames and one standing, and keeps finished pictures in a limited cache. The rig accepts any pose, so attacks in Batch 04 need new poses, not new drawings.
+[figure.js](../src/render/figure.js) draws a person from one finished painted body, never from separate limbs. `npm run art` records which pixels are skin, tunic, vest, trousers, wraps or boots, and where the neck and hands are. The game recolours by those labels, sets a painted head into the scarf, and adds cloak, pack and weapon at the recorded points. Finished pictures stay in a limited cache. A new outfit or action is a new pair of sheets. If a sheet cannot load, a rough figure on the skeleton in [rig.js](../src/data/rig.js) takes its place.
 
 ## Reading and drawing
 

@@ -2,14 +2,26 @@
 
 For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) for style, then this file for exact measurements. Batch 01 is finished: leave everything in `art/source/01` unchanged ([its measurements](docs/ART_BATCH_01.md)).
 
-Status: **Round A (1 to 4) is approved and in the game.** Joints, tinting and walking all fit; leave those four unchanged. **Round B (5 to 12) is pending**, with rough shapes in its place.
+Status: **all 12 images are approved and in the game.** Two new ones are requested below.
 
-## How people are drawn from now on
+## Next: the female traveller
 
-A character is no longer one finished picture. The game holds **painted parts on a moving skeleton**: head, hair, torso, upper arm, forearm, thigh, shin, foot, and every piece of clothing in the same positions. Any ancestry can wear any clothes, and one painted part serves walking, and later fighting and casting.
+| File | Size | What | Guide |
+|---|---|---|---|
+| `traveller_f_walk_02.png` | 1024 × 1024 | Standing, 4 facings | [guide](art/templates/02/traveller_f_walk_02.png) |
+| `traveller_f_walk.png` | 1024 × 1024 | Walk, 4 facings × 4 frames | [guide](art/templates/02/traveller_f_walk.png) |
 
-- Each part is painted **twice**: seen from the front, body turned to the lower left (`f/`, same view as SW), and from behind, turned to the upper left (`b/`, same view as NW). The game mirrors both for the other two directions.
-- Style, outline weight and light must match the approved [traveller_walk_02.png](art/source/01/traveller_walk_02.png). The finished person should look like him. [traveller_base.png](art/source/01/traveller_base.png) shows his clothes in detail.
+A complete painted woman, made exactly like the approved [traveller_walk_02.png](art/source/01/traveller_walk_02.png) and [traveller_walk.png](art/source/01/traveller_walk.png): same layout, scale, foot positions, steps, outline and **the same clothes in the same colours**, cut for her. Adult, five heads tall, slightly narrower shoulders. Short dark hair that stays above the scarf. Save in `art/source/02/`. Paint the standing sheet first and use her for every walking frame.
+
+The game recolours these paintings by colour, so keep each material clearly apart: warm light **skin**, slate **blue tunic**, brown **vest**, charcoal **trousers**, cream **cuffs and wraps**, brown **boots**, and a bright rust-red **scarf** all the way around the neck, with no hair over it. The painted head is replaced in the game; the scarf hides the join.
+
+In all passing frames the lifted foot stays low, about ankle height.
+
+## How people are drawn
+
+A person is one **finished painted figure**, never assembled from limbs: that was tried, and the joints showed. The game recolours skin, tunic, trousers and boots, sets the chosen head into the scarf, and adds cloak, pack and weapon. From now on **a new outfit is a new pair of complete sheets** (standing and walking) like the two above. The limb and clothing parts in `ancestry.png` and `wardrobe.png` are kept only as a reserve.
+
+The sections below record the finished images.
 
 ## Rules for every image
 
@@ -35,7 +47,7 @@ A character is no longer one finished picture. The game holds **painted parts on
 | 3 | `hair.png` | 1536 × 1024 | 6 × 4 of 256 | [guide](art/templates/02/hair.png) |
 | 4 | `wardrobe.png` | 1536 × 1024 | 6 × 4 of 256 | [guide](art/templates/02/wardrobe.png) |
 
-**Round B · next.** Match the outline, texture and matte finish of `wardrobe.png`.
+**Round B · done.** Match the outline, texture and matte finish of `wardrobe.png`.
 
 Learned from Round A, for every garment from now on: **do not show the inside of a sleeve, cuff, armhole or boot at the end where another part continues.** Paint the end closed and plain; the next part covers it. Dark openings at the joints make a figure look taken apart. The boot foot (`tboot_foot`) has no collar of its own: its top runs straight into the shaft. Seen from behind (`b/`), a foot shows the **heel**, with the toes pointing up and to the left.
 
