@@ -7,6 +7,9 @@ const files = ['index.html', 'style.css', 'manifest.webmanifest', 'sw.js', ...aw
 const hash = crypto.createHash('sha256'); for (const f of files) hash.update(f).update(await fs.readFile(path.join(ROOT, f)));
 const text = `// Written by npm run build. Do not edit.\nself.TAKHTA_PRECACHE = ${JSON.stringify({ version: hash.digest('hex').slice(0, 12), files: ['./', ...files.filter(f => f !== 'sw.js')] }, null, 1)};\n`, out = path.join(ROOT, 'precache.js');
 if (process.argv.includes('--check')) { if (await fs.readFile(out, 'utf8').catch(() => '') !== text) { console.error('precache.js is out of date: run npm run build'); process.exit(1); } console.log('precache.js is current'); process.exit(); }
+// Every release that changes the game must carry its own number, so a player can tell which one they have.
+const v = (await fs.readFile(path.join(ROOT, 'src/version.js'), 'utf8')).match(/'([\d.]+)'/)[1], { execSync } = await import('node:child_process');
+try { const was = f => execSync('git show HEAD:' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); if (was('src/version.js').includes(`'${v}'`) && was('precache.js') !== text) console.warn(`NOTE: the game changed but is still ${v}. Raise src/version.js before pushing.`); } catch { }
 await fs.writeFile(out, text); await fs.rm(path.join(ROOT, 'dist'), { recursive: true, force: true }); let size = 0;
 for (const f of [...files, 'precache.js']) { const to = path.join(ROOT, 'dist', f); await fs.mkdir(path.dirname(to), { recursive: true }); await fs.copyFile(path.join(ROOT, f), to); size += (await fs.stat(to)).size; }
 console.log(files.length + 1, 'files,', (size / 1024).toFixed(0), 'KB in dist/');

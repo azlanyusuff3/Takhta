@@ -126,7 +126,7 @@ class Game {
     try {
       await this.reg.update(); const s = this.reg.installing;
       if (s) await new Promise((ok, bad) => { const see = () => s.state === 'installed' || s.state === 'activated' ? ok() : s.state === 'redundant' && bad(new Error('install failed')); s.addEventListener('statechange', see); see(); });
-      if (this.reg.waiting) return await this.activate(this.reg.waiting); this.ui.toast(t('latest'));
+      if (this.reg.waiting) return await this.activate(this.reg.waiting); this.ui.toast(`${t('latest')} (${VERSION})`);
     } catch (e) { console.warn('Version check failed', e); this.ui.toast(t('checkFail')); }
     this.updating = false;
   }

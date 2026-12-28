@@ -41,7 +41,7 @@ export class UI {
   title(auto) {
     const g = this.game; return this.open(async () => [h('h1', {}, 'TAKHTA'), h('p', { className: 'tag' }, t('tagline')),
       auto && btn([h('b', {}, t('continue')), h('small', {}, `${auto.name} · ${t('day', { n: auto.day })}`)], () => g.load('auto'), 'main'),
-      btn(t('newWorld'), () => this.create(), auto ? '' : 'main'), btn(t('load'), () => this.saves('open')), btn(t('import'), () => g.pickFile()), btn(t('settings'), () => this.settings())], { closable: false, title: true });
+      btn(t('newWorld'), () => this.create(), auto ? '' : 'main'), btn(t('load'), () => this.saves('open')), btn(t('import'), () => g.pickFile()), btn(t('settings'), () => this.settings()), h('p', { className: 'ver' }, t('version', { v: g.version }))], { closable: false, title: true });
   }
   menu() {
     const g = this.game, w = g.sim.world; return this.open(() => [this.head(w.name), h('p', { className: 'meta' }, `${t('day', { n: readClock(w.clock.tick).day })} · ${t('seed')} `, h('code', {}, w.seedText)),
