@@ -1,12 +1,11 @@
 // Temporary geometry, drawn from the manifest bounds so real art drops in at the
 // same size and anchor. Flat shapes on purpose: final art comes from ChatGPT.
-import { pose } from '../data/rig.js';
 import { BRIDGE } from '../world/gen.js';
 import { isoX, isoY } from './iso.js';
 
-const INK = '#4a3527';
-const shape = (g, pts, fill, line = 1.5) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = INK; g.stroke(); } };
-const oval = (g, x, y, rx, ry, fill, line = 1.5) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = INK; g.stroke(); } };
+export const INK = '#4a3527';
+export const shape = (g, pts, fill, line = 1.5) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = INK; g.stroke(); } };
+export const oval = (g, x, y, rx, ry, fill, line = 1.5) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = INK; g.stroke(); } };
 const blades = (g, n, w, h, col) => { g.strokeStyle = col; g.lineWidth = 2.4; g.lineCap = 'round'; for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) - .5 : 0; g.beginPath(); g.moveTo(t * w * .4, 0); g.lineTo(t * w, -h * (1 - Math.abs(t) * .5)); g.stroke(); } };
 const rock = (g, r, h) => { shape(g, [[-r, 0], [-r * .8, -h * .6], [-r * .1, -h], [r * .7, -h * .7], [r, -2], [r * .4, r * .28], [-r * .5, r * .28]], '#a39c93'); shape(g, [[-r * .8, -h * .6], [-r * .1, -h], [r * .7, -h * .7], [r * .1, -h * .45]], '#c4bdb0', 0); };
 const flower = (g, col) => { blades(g, 5, 26, 20, '#7e9a3c'); for (const [x, y] of [[-10, -18], [0, -25], [10, -17], [4, -13]]) { oval(g, x, y, 4, 3.4, col, 1); oval(g, x, y, 1.3, 1.2, '#d99a2b', 0); } };
@@ -44,16 +43,16 @@ DRAW.bridge = g => {
 };
 DRAW.bridge_02 = g => rail(g, 1);
 
-function walker(g, dir, frame) {
-  const p = pose(dir, frame), m = ([x, y]) => [(x - 128) / 2, (y - 224) / 2];
-  const limb = (a, b, w, col) => { for (const [c, x] of [[INK, 1.6], [col, 0]]) { g.beginPath(); g.moveTo(...m(a)); g.lineTo(...m(b)); g.lineWidth = w + x; g.lineCap = 'round'; g.strokeStyle = c; g.stroke(); } };
-  const side = s => { limb(s.hip, s.knee, 8, '#4b4a57'); limb(s.knee, s.ankle, 7, '#cdb896'); limb(s.ankle, s.toe, 6.4, '#7a5136'); }, arm = s => { limb(s.shoulder, s.elbow, 6.4, '#4f5b8c'); limb(s.elbow, s.hand, 5, '#e3b48d'); };
-  const far = p.side[1] > 0 ? p.left : p.right, near = far === p.left ? p.right : p.left;
-  arm(far); side(far); side(near); limb(p.neck, p.pelvis, 19, '#4f5b8c'); limb(p.neck, p.neck, 13, '#a4482f');
-  const [hx, hy] = m(p.head); oval(g, hx, hy, 9.6, 10.4, p.front ? '#e8bd97' : '#3a3036', 1.6);
-  if (p.front) { g.beginPath(); g.ellipse(hx, hy - 2.4, 10, 8.6, 0, Math.PI, 0); g.fillStyle = '#3a3036'; g.fill(); const k = p.forward[0] * 3; oval(g, hx + k - 3, hy + 2, 1.1, 1.6, INK, 0); oval(g, hx + k + 3, hy + 2, 1.1, 1.6, INK, 0); }
-  arm(near);
-}
+const ICON = {
+  sword_rusty: g => { g.rotate(.7); shape(g, [[-3, -8], [-3, -34], [0, -40], [3, -34], [3, -8]], '#b9b2a4'); shape(g, [[-8, -8], [8, -8], [8, -5], [-8, -5]], '#a07a3c', 1); shape(g, [[-2, -5], [2, -5], [2, 4], [-2, 4]], '#6b4630', 1); },
+  dagger: g => { g.rotate(.7); shape(g, [[-3, -8], [0, -26], [3, -8]], '#c4c0b8'); shape(g, [[-6, -8], [6, -8], [6, -5], [-6, -5]], '#a07a3c', 1); shape(g, [[-2, -5], [2, -5], [2, 3], [-2, 3]], '#4a3527', 1); },
+  staff_ash: g => { g.rotate(.5); shape(g, [[-2, 2], [-2, -40], [2, -40], [2, 2]], '#a57d52'); oval(g, 0, -42, 5, 5, '#7ab8b4'); }, bow_short: g => { g.lineWidth = 4; g.strokeStyle = '#8a5a34'; g.beginPath(); g.arc(14, -18, 22, 2, 4.3); g.stroke(); g.lineWidth = 1; g.beginPath(); g.moveTo(5, 2); g.lineTo(5, -38); g.stroke(); },
+  buckler: g => { oval(g, 0, -15, 16, 15, '#8a7a6a'); oval(g, 0, -15, 5, 5, '#c79a4a'); }, pack_canvas: g => { shape(g, [[-14, 0], [-13, -26], [13, -26], [14, 0]], '#9a7a50'); oval(g, 0, -29, 16, 6, '#cbb58e'); }, potion_red: g => { oval(g, 0, -11, 11, 11, '#c8473f'); shape(g, [[-4, -20], [-4, -30], [4, -30], [4, -20]], '#e6ddcb'); },
+  tunic_worn: g => shape(g, [[-16, -30], [-6, -36], [6, -36], [16, -30], [12, -20], [10, 0], [-10, 0], [-12, -20]], '#7c6a58'), trousers_patched: g => shape(g, [[-10, -34], [10, -34], [12, 0], [3, 0], [0, -22], [-3, 0], [-12, 0]], '#4b4a57'),
+  boots_worn: g => shape(g, [[-6, -26], [6, -26], [6, -10], [16, -4], [16, 0], [-6, 0]], '#7a5136'), boots_travel: g => shape(g, [[-7, -36], [6, -36], [6, -10], [17, -5], [17, 0], [-7, 0]], '#3f3230'), cloak_moss: g => shape(g, [[-5, -36], [5, -36], [18, 0], [0, 4], [-18, 0]], '#6f8f45'), cloak_teal: g => shape(g, [[-5, -36], [5, -36], [18, 0], [0, 4], [-18, 0]], '#2f7a7c'),
+  hood_leaf: g => { oval(g, 0, -14, 14, 15, '#6f8f45'); oval(g, 0, -10, 8, 10, '#3d5230'); }, gloves_hide: g => shape(g, [[-9, 0], [-10, -14], [-12, -24], [-2, -28], [8, -26], [9, -12], [8, 0]], '#8a6242'), ring_brass: g => { g.beginPath(); g.ellipse(0, -10, 9, 9, 0, 0, 7); g.lineWidth = 4; g.strokeStyle = '#c79a3a'; g.stroke(); }, bread: g => oval(g, 0, -9, 16, 9, '#c98f4e'), coins: g => { for (const [x, y] of [[-6, -4], [6, -3], [0, -9]]) oval(g, x, y, 7, 4.4, '#e0b04a', 1.2); },
+};
+for (const k in ICON) DRAW['icon/' + k] = ICON[k];
 /** Draws a named sprite with its anchor at 0, 0, in logical pixels. */
-export function drawPlaceholder(g, name) { g.lineJoin = 'round'; if (name.startsWith('traveller_walk/')) { const [, d, f] = name.split('/'); walker(g, d, +f); } else DRAW[name](g); }
-export const hasPlaceholder = name => name.startsWith('traveller_walk/') || name in DRAW;
+export function drawPlaceholder(g, name) { g.lineJoin = 'round'; DRAW[name]?.(g); }
+export const hasPlaceholder = name => name in DRAW;

@@ -33,7 +33,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 #lens{position:absolute;right:var(--r);top:calc(var(--t) + 62px);display:grid;gap:8px}
 #lens button{border-radius:50%;box-shadow:0 2px 0 #3a2c2240}
 #follow{background:var(--teal)!important;color:var(--paper)}
-#hud #act{position:absolute;right:var(--r);bottom:var(--b);height:56px;padding:0 24px;border-radius:28px;background:var(--teal);color:#fff;font-weight:700;font-size:18px;box-shadow:0 3px 0 #123f42}
+#hud #bag{position:absolute;left:var(--l);bottom:var(--b);width:56px;height:56px;border-radius:50%;box-shadow:0 2px 0 #3a2c2240}
+#hud #act{position:absolute;right:var(--r);bottom:var(--b);max-width:calc(100vw - 110px);height:56px;padding:0 24px;border-radius:28px;background:var(--teal);color:#fff;font-weight:700;font-size:18px;box-shadow:0 3px 0 #123f42}
 #act:active{transform:translateY(2px);box-shadow:0 1px 0 #123f42!important}
 #stick{position:absolute;width:104px;height:104px;margin:-52px;border-radius:50%;background:#3a2c2238;border:2px solid #fbf4e3a0}
 #stick i{position:absolute;left:28px;top:28px;width:44px;height:44px;border-radius:50%;background:var(--paper)}
@@ -63,6 +64,51 @@ input,select{width:100%;min-width:0;height:50px;padding:0 12px;border:1px solid 
 h1{margin:0;color:var(--paper);font:700 clamp(56px,17vw,88px)/.95 "Alegreya",serif;letter-spacing:.02em;text-shadow:0 3px 0 #2f3157}
 .tag{margin:0 0 14px;color:var(--paper);font-size:20px;text-shadow:0 1px 3px #2f3157}
 @media (max-width:600px){#panel.title{background:linear-gradient(#2f315730,#2f3157c0);place-items:end center;padding-left:var(--l);padding-bottom:calc(var(--b) + 12px)}.title .card{width:100%;max-width:400px}}
+/* character creator */
+#panel.wide{background:#2f3157c0}
+#panel.wide .card{width:min(100%,860px);height:min(100%,680px);grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:14px 16px 16px}
+.maker{display:grid;min-height:0;gap:10px;grid-template:"stage tabs" auto "stage body" minmax(0,1fr) "stage foot" auto / 300px 1fr}
+.stage{grid-area:stage;display:grid;place-items:end center;padding-bottom:22px;border-radius:12px;background:#cbd59a center bottom/cover;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--edge)}.maker .tabs{grid-area:tabs}
+.card .tabs button{flex:1;min-height:44px;min-width:0;padding:4px 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
+.card .tabs button[aria-current]{border-color:var(--teal);font-weight:700}
+.choices{grid-area:body;overflow:auto;min-height:0;display:grid;gap:8px;align-content:start;padding:3px}
+.maker footer{grid-area:foot}
+h3{margin:8px 0 0;font:700 20px/1.2 "Alegreya",serif}
+.card .pick{display:grid;text-align:left;align-content:center;line-height:1.25}.pick small{color:var(--soft)}
+.card [aria-pressed=true]{outline:3px solid var(--teal);outline-offset:-2px;background:#e6f0e8}
+.card button:disabled{opacity:.6;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;font-weight:700}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;padding:4px 2px}
+.card .swatches button{width:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid #3a2c2250}
+.card .swatches [aria-pressed=true]{outline:3px solid var(--teal);outline-offset:2px;border-color:var(--paper)}
+.step{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}.step legend{float:left;width:100%}
+.card .step button{width:48px;padding:0;font-size:24px}
+.card .doll{border:0;background:none;padding:0;min-height:0;display:block;justify-self:center}.doll canvas{display:block}
+#panel.sheet header{position:sticky;top:-18px;margin-top:-18px;padding-top:14px;background:var(--paper);z-index:1}
+/* bag: a sheet beside or below the road, which stays in view */
+#panel.sheet{background:none;place-items:stretch end;pointer-events:none}
+#panel.sheet .card{pointer-events:auto;width:min(100%,410px);align-content:start;overflow:auto;gap:8px}
+.stats{display:flex;flex-wrap:wrap;gap:2px 16px}.bad{margin:0;color:#a5341f;font-weight:700}
+.bagpage{display:grid;gap:10px}
+.paper{display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-radius:12px;background:#eadfbf;padding:6px}
+.slotcol{display:grid;gap:4px}
+.card .cell{position:relative;width:52px;min-height:52px;height:52px;padding:0;display:grid;place-items:center;overflow:hidden}
+.paper .cell{min-height:44px;height:44px}.cell canvas{max-width:100%;max-height:100%}
+.cell small{font-size:11px;line-height:1.05;color:var(--soft);padding:2px}.cell b{position:absolute;right:4px;bottom:0;font-size:14px}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,52px);gap:6px;min-height:52px}
+.detail{min-height:92px;margin:0;position:sticky;bottom:-18px;background:var(--paper);padding-bottom:10px;border-top:1px solid var(--edge);padding-top:8px}
+div.detail{display:flex;gap:10px;justify-content:space-between;align-items:center}.detail>div:first-child{display:grid;line-height:1.25}.detail small{color:var(--soft)}
+.detail .do{gap:6px}.card .detail button{min-height:44px}
+.about{display:grid;gap:3px}.about small,dt small{color:var(--soft);display:block}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0}dd{margin:0;font:700 24px/1.4 "Alegreya",serif}
+@media (max-width:700px){
+  #panel.wide{padding:0}#panel.wide .card{width:100%;height:100dvh;border-radius:0;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:var(--b)}
+  .maker{grid-template:"stage" auto "tabs" auto "body" minmax(0,1fr) "foot" auto / 1fr}.stage{padding-bottom:4px}
+  #panel.sheet{place-items:end stretch;padding:0}#panel.sheet .card{width:100%;max-height:74dvh;border-radius:16px 16px 0 0;padding-bottom:var(--b)}
+}
+@media (max-height:480px) and (min-width:560px){.maker{grid-template-columns:200px 1fr}#panel.wide{padding:0}#panel.wide .card{width:100%;height:100%;border-radius:0}}
 #toast{position:fixed;left:50%;bottom:calc(var(--b) + 72px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 28px);padding:11px 18px;border-radius:12px;background:var(--night);color:var(--paper);z-index:5}
 #toast button{min-height:40px;border:0;border-radius:8px;padding:0 14px;background:var(--gold);color:var(--ink);font-weight:700}
 @media (max-height:480px){#lens{grid-auto-flow:column}.card{width:min(100%,560px)}h1{font-size:52px}#panel.title .card{grid-template-columns:1fr 1fr;width:min(100%,520px);max-width:none}.title h1,.tag{grid-column:1/-1}}

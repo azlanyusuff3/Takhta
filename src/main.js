@@ -36,7 +36,7 @@ class Game {
   play(world) { this.show(world); this.ui.clear(); this.playing = true; this.input.enabled = true; this.active = 0; this.wake(); if (!localStorage.getItem('takhta.hint')) { localStorage.setItem('takhta.hint', '1'); this.ui.toast(t(matchMedia('(pointer: coarse)').matches ? 'hintTouch' : 'hintKeys')); } }
 
   // ---- loop: full rate while something moves, slow for idle water, stopped when paused or hidden
-  get running() { return this.playing && !this.ui.stack.length && !this.sim.world.clock.paused; }
+  get running() { const top = this.ui.stack.at(-1); return this.playing && (!top || top.live) && !this.sim.world.clock.paused; }
   wake() { if (document.hidden || this.raf) return; clearTimeout(this.timer); this.timer = 0; if (!this.lastT) this.lastT = performance.now(); this.raf = requestAnimationFrame(n => this.frame(n)); }
   sleep() { cancelAnimationFrame(this.raf); clearTimeout(this.timer); this.raf = this.timer = this.lastT = 0; this.pacer.reset(); this.input.release(); if (this.playing) { this.lastWords(); this.autosave(); } }
   frame(now) {
@@ -47,7 +47,9 @@ class Game {
       if (this.target && !me.order) this.target = null; this.time += dt; this.active += dt; if (this.active > AUTOSAVE) this.autosave();
     }
     const alpha = this.running ? this.pacer.alpha : 1, p = this.prev[me.id] || me, at = { x: p.x + (me.x - p.x) * alpha, y: p.y + (me.y - p.y) * alpha };
-    const moving = this.cam.step(Math.min(dt, .1), { x: at.x - .45, y: at.y - .45 }), more = this.view.draw(Math.min(dt, .1), this.time, alpha, this.prev, { target: this.target, labels: this.playing });
+    // with the bag open, the traveller moves to the part of the screen that is still free
+    const sheet = this.ui.stack.at(-1)?.live, side = innerWidth > 700, sx = sheet && side ? 205 / this.cam.zoom / 128 : 0, sy = sheet && !side ? innerHeight * .3 / this.cam.zoom / 64 : 0;
+    const moving = this.cam.step(Math.min(dt, .1), { x: at.x - .45 + sx + sy, y: at.y - .45 - sx + sy }), more = this.view.draw(Math.min(dt, .1), this.time, alpha, this.prev, { target: this.target, labels: this.playing });
     this.action = nearbyAction(sim, me.id); this.ui.hud({ tick: w.clock.tick, paused: w.clock.paused, speed: w.clock.speed, held: held && w.clock.speed > 1, action: this.playing ? this.action : null, follow: this.cam.follow });
     this.frames = (this.frames || 0) + 1; this.ui.stick(this.input.stick);
     if (moving || more || this.running && (me.moving || held || w.clock.speed > 2)) { if (this.options.saver) this.later(33); else this.wake(); } else if (this.running) this.later(this.options.saver ? 160 : 66); else this.lastT = 0;
@@ -62,14 +64,15 @@ class Game {
     const l = Math.hypot(sx, sy), u = sx / 2 + sy, v = sy - sx / 2, m = Math.hypot(u, v) || 1; command(this.sim, 'steer', { actor, x: u / m * l, y: v / m * l }); this.cam.follow = true; this.target = null; this.wake();
   }
   tap(px, py) { const [x, y] = this.cam.toWorld(px, py), r = this.do('move', { actor: this.sim.world.player.actor, x, y }); if (r.ok) { this.target = r.to; this.cam.follow = true; } }
-  act() { if (this.action) this.do(this.action.type, { ...this.action, actor: this.sim.world.player.actor }); }
+  act() { if (!this.action) return; const r = this.do(this.action.type, { ...this.action, actor: this.sim.world.player.actor }); if (r.gold) this.ui.toast(t('gotGold', { n: r.gold })); }
   togglePause() { this.do('pause', { on: !this.sim.world.clock.paused }); this.pacer.reset(); }
   follow() { this.cam.follow = true; this.wake(); }
   zoom(k) { this.cam.zoomBy(k); this.wake(); }
   key(c) {
     const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (i >= 0) { this.do('speed', { x: SPEEDS[i] }); return true; }
-    const f = { Space: () => this.togglePause(), KeyE: () => this.act(), KeyF: () => this.follow(), Equal: () => this.zoom(1.25), NumpadAdd: () => this.zoom(1.25), Minus: () => this.zoom(.8), NumpadSubtract: () => this.zoom(.8) }[c]; if (f) f(); return !!f;
+    const f = { Space: () => this.togglePause(), KeyE: () => this.act(), KeyI: () => this.openBag(), KeyF: () => this.follow(), Equal: () => this.zoom(1.25), NumpadAdd: () => this.zoom(1.25), Minus: () => this.zoom(.8), NumpadSubtract: () => this.zoom(.8) }[c]; if (f) f(); return !!f;
   }
+  openBag() { this.input.release(); this.input.enabled = false; this.ui.hush(); this.ui.bag(); }
   openMenu() { this.halt(); this.ui.hush(); this.ui.menu(); }
   halt() { this.input.release(); this.input.enabled = false; this.pacer.reset(); }
   closed() { if (this.playing) { this.input.enabled = true; this.pacer.reset(); this.lastT = 0; this.wake(); } }

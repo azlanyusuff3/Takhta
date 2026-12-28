@@ -5,12 +5,16 @@ import { SPRITES } from '../data/manifest.js';
 import { readClock } from '../core/clock.js';
 import { clamp, lerp } from '../core/math.js';
 import { Ground } from './ground.js';
+import { figure, FIGURE } from './figure.js';
+import { wearOf } from '../sim/person.js';
 import { isArt, shadow, sprite, trunk } from './assets.js';
 
 const ARCH = 28, SHADOW = { oak_a: 74, oak_b: 80, bramble: 36, rock_large: 38, rock_small: 21, log: 36, cairn: 18, bank_rock: 29, reeds: 0, cattail: 0 };
 export class Renderer {
   constructor(canvas, camera) { this.cv = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.cam = camera; this.fades = new Map(); this.opt = { labels: true, debug: false, dpr: 2 }; this.stats = { ms: 0, items: 0 }; this.resize(); }
   setLand(land) { this.land = land; this.ground = new Ground(land); this.fades.clear(); }
+  /** Who and what to draw for a person; worked out again only when it may have changed. */
+  spec(w, person) { const p = w.people[person]; return { ancestry: p.ancestry, look: p.look, wear: wearOf(w, person) }; }
   resize() { const d = this.dpr = Math.min(devicePixelRatio || 1, this.opt.dpr), W = innerWidth, H = innerHeight; this.cv.width = Math.round(W * d); this.cv.height = Math.round(H * d); this.cam.size(W, H); }
   /** Returns true if it needs another frame soon (ground still loading, or a canopy still fading). */
   draw(dt, time, alpha, prev, extra) {
@@ -36,13 +40,14 @@ export class Renderer {
       const t = b ? (y - b.y0) / BRIDGE.l : 0, sx = isoX(x, y), sy = isoY(x, y) - (b ? ARCH * 4 * t * (1 - t) : 0);
       // a long thin rail has no single depth: decide by which side of it the body stands on
       for (const r of rails) if (Math.abs(x - r.X) < 1.6 && y > r.y0 - 1.6 && y < r.y1 + 1.6) key = x < r.X ? Math.min(key, r.key - .001) : Math.max(key, r.key + .001);
-      // until the walk sheet is painted, the painted standing figure glides instead of turning into a placeholder
-      const walk = `${a.look}_walk/${a.dir}/`, f = a.moving && (isArt(walk + 0) || !isArt(walk + 4)) ? Math.floor(a.step / .62) % 4 : 4, it = { key, name: walk + f, actor: id, x, y, sx, sy }; items.push(it); if (id === me) hero = it;
+const it = { key, actor: id, name: 'actor', spec: this.spec(w, a.person), dir: a.dir, frame: a.moving ? Math.floor(a.step / .31) % 8 : 8, x, y, sx, sy }; items.push(it); if (id === me) hero = it;
     }
+    for (const i of Object.values(w.items)) if (i.at.person === undefined && i.at.x > x0 && i.at.x < x1 && i.at.y > y0 && i.at.y < y1) items.push({ key: i.at.x + i.at.y - .2, name: 'icon/' + i.kind, id: i.id, x: i.at.x, y: i.at.y, sx: isoX(i.at.x, i.at.y), sy: isoY(i.at.x, i.at.y) });
     items.sort((p, q) => p.key - q.key);
-    const dark = shadow(); for (const i of items) { const r = i.actor ? 24 : (SHADOW[i.name] || 0) * 1.2; if (r) g.drawImage(dark, i.sx - r + (i.actor ? 0 : r * .1), i.sy - r * .48, r * 2, r * .96); }
+    const dark = shadow(); for (const i of items) { const r = i.actor ? 24 : (SHADOW[i.name] || (i.name.startsWith('icon/') ? 14 : 0)) * 1.2; if (r) g.drawImage(dark, i.sx - r + (i.actor ? 0 : r * .1), i.sy - r * .48, r * 2, r * .96); }
     if (extra.target) this.marker(extra.target, time);
     for (const i of items) {
+      if (i.actor) { g.drawImage(figure(i.spec, i.dir, i.frame, px), i.sx + FIGURE.x, i.sy + FIGURE.y, FIGURE.w, FIGURE.h); continue; }
       const q = sprite(i.name, px), S = SPRITES[i.name];
       if (i.slice !== undefined) { const u = TW / 2, cut = isoX(0, 0) + (BRIDGE.w / 2 + BRIDGE.l / 2 - i.slice - 1) * u, a = i.slice === BRIDGE.l - 1 ? q.x : cut, b = i.slice === 0 ? q.x + q.w : cut + u, k = q.sw / q.w; g.drawImage(q.image, q.sx + (a - q.x) * k, q.sy, (b - a) * k, q.sh, i.sx + a, i.sy + q.y, b - a, q.h); continue; }
       if (S.fade) {
@@ -78,7 +83,7 @@ export class Renderer {
   labels(items, hero, z) {
     const g = this.g, seen = new Set(), used = []; g.font = `600 ${10 / z}px "Alegreya Sans", sans-serif`; g.textAlign = 'center';
     for (const i of [...items].sort((a, b) => Math.abs(a.x - hero.x) + Math.abs(a.y - hero.y) - Math.abs(b.x - hero.x) - Math.abs(b.y - hero.y))) {
-      const S = SPRITES[i.name], n = `${S.art} · ${i.actor ? 'traveller' : i.name}`; if (seen.has(n) || isArt(i.name) || Math.abs(i.x - hero.x) + Math.abs(i.y - hero.y) > 7) continue;
+      const S = SPRITES[i.name], n = S && `${S.art} · ${i.name}`; if (i.actor || seen.has(n) || isArt(i.name) || Math.abs(i.x - hero.x) + Math.abs(i.y - hero.y) > 7) continue;
       const y = i.sy + 15 / z, w = g.measureText(n).width / 2 + 4 / z; if (used.some(u => Math.abs(u[0] - i.sx) < u[2] + w && Math.abs(u[1] - y) < 14 / z)) continue; seen.add(n); used.push([i.sx, y, w]); g.fillStyle = 'rgba(253,246,228,.82)'; g.fillRect(i.sx - w, y - 10 / z, w * 2, 13 / z); g.fillStyle = '#4a3527'; g.fillText(n, i.sx, y);
     }
   }

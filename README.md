@@ -1,7 +1,7 @@
 # Takhta
 An endless fantasy kingdom simulation with adventurers, diplomacy, exploration and real-time strategy.
 
-**Status:** Batch 01 of 14, World and camera. Its art is complete.
+**Status:** Batch 02 of 14, Creation and equipment. The land is painted; people and gear still use rough shapes while their art is being made.
 
 ## Play
 
@@ -13,7 +13,8 @@ An endless fantasy kingdom simulation with adventurers, diplomacy, exploration a
 | Zoom | Pinch, + and − | Wheel, + and − |
 | Look around | Drag two fingers together | Drag with the right button |
 | Back to character | Round target button | F |
-| Action | Green button | E |
+| Action, pick up | Green button | E |
+| Bag and character | Bag button | I |
 | Pause, speed | Top right | Space, 1 to 4 |
 | Menu | Top right | Esc |
 | Get the newest version | Menu, *Semak versi baharu* | same |

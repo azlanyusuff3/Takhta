@@ -9,7 +9,8 @@ export const SYSTEMS = [movement];
 
 /** Runs one world. The only thing that advances world.clock.tick. */
 export class Sim {
-  constructor(world) { this.world = world; this.land = new Land(world); this.steer = {}; this.news = []; }
+  constructor(world) { this.world = world; this.land = new Land(world); this.steer = {}; this.pace = {};   // pace: remembered until belongings change
+    this.news = []; }
   tick() {
     this.world.clock.tick++;
     runDue(this.world, this);

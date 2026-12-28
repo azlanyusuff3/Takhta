@@ -1,6 +1,35 @@
 # TAKHTA | Progress
 
-Save version: 1 (no migrations yet). Next: Batch 02, Creation and equipment.
+Save version: 2. Version 1 saves open automatically (tested with a real one in `tests/fixtures`). Next: Batch 03, Village life.
+
+## Batch 02 · Creation and equipment · playable, art pending
+
+| Criterion | State | Checked by |
+|---|---|---|
+| Creator: 7 ancestries, body, skin, hair, face, eyes, clothes, class, trait, talent, name | Done | Browser, by touch; all 77 ancestry and class pairs in `npm test` |
+| F adventurer start | Done | Weapon by class, 12 coins, bread |
+| Other origins | Shown, closed | Each names the batch that opens it |
+| Inventory, gold, attributes, 10 slots, inspection | Done | `npm test` and browser |
+| Pick up, drop | Done | Reload after a drop: nothing doubled or lost |
+| Live paper doll, gear on the moving avatar | Done | Browser |
+| Swap sword, cloak and boots while moving | Done | The path walked is identical with and without 240 swaps |
+| Face, skin and feet preserved | Done | Face compared pixel for pixel; the person record does not change |
+| Invalid slots rejected | Done | Commands and damaged saves |
+| No duplication | Done | 1,000 random moves with 20 reloads |
+| Runtime art | **Pending** | 12 images in [ART_REQUESTS.md](ART_REQUESTS.md) |
+
+**Works now:** Strength (carrying), Agility (pace), Appraisal (exact worth), Spatial Storage (10 more spaces). **Chosen now, works later:** the other attributes and eight talents; the game says which batch. Food and potions have no use yet.
+
+### Decisions
+
+- Time runs while the bag is open, so gear can be changed on a journey. Pause first to stop it.
+- Lost belongings lie along the first stretch of road, because there are no shops before Batch 03. An old save gets some near the player once.
+- The default traveller keeps his finished Batch 01 picture until the four Round A sheets are in. Other looks, or a change of tunic, trousers or boots, show rough shapes until then.
+
+### Not tested
+
+- Painted parts: the import and tinting were tested with the rough shapes saved as images, which came out the same
+- Everything listed under Batch 01 that needs a real phone
 
 ## Batch 01 · World and camera · complete
 
@@ -22,7 +51,7 @@ Save version: 1 (no migrations yet). Next: Batch 02, Creation and equipment.
 | Shared stores for people, land, factions, orders | Done | Checked on every save and load |
 | Runtime art | Done | All 14 images imported and viewed in the game; see [ART_REQUESTS.md](ART_REQUESTS.md) |
 
-World edits a player can make now: cut back a bramble (it regrows after 3 to 5 days) and stack or collect a cairn. Neither gives an item, because inventory starts in Batch 02.
+World edits a player can make now: cut back a bramble (it regrows after 3 to 5 days) and stack or collect a cairn.
 
 ### Decisions
 

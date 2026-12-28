@@ -26,6 +26,14 @@ touch, mouse, keys      steward, AI (later)
 
 [gen.js](../src/world/gen.js) is a pure function of seed and position. Chunks (16 × 16 tiles) are a cache that can be dropped at any time. Only differences are saved, in `world.edits`. Streams are curves, and collision uses the same curve that is painted. Lanes join the bridges, so both banks are always reachable. The land is flat for now.
 
+## People and belongings
+
+A **person** has a name, ancestry, looks, origin, leaning, temper, talent, rank and gold. An **actor** is only a body on the map. Attributes, weight and pace are worked out by [person.js](../src/sim/person.js) and never stored.
+
+Each **item** has exactly one place, `at`: with a person, worn by a person in a slot, or on the ground. Nothing keeps a second list, so an item cannot be in two places. Moves are all or nothing: if the result does not fit, every item goes back. Shops, chests and corpses (batches 03, 04, 06) become new kinds of place.
+
+[figure.js](../src/render/figure.js) builds a person from painted parts on the skeleton in [rig.js](../src/data/rig.js), eight walking frames and one standing, and keeps finished pictures in a limited cache. The rig accepts any pose, so attacks in Batch 04 need new poses, not new drawings.
+
 ## Reading and drawing
 
 The ground is painted once into 512 px squares at a few detail levels and then copied. Objects and actors are sorted by depth each frame; long thin objects (rails now, walls later) are cut into one-tile slices. Art and placeholders go through the same `sprite()` call with bounds from [manifest.js](../src/data/manifest.js). The loop runs at full rate only while something moves, slowly for idle water, and not at all when paused or hidden.
@@ -39,7 +47,7 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 | Batch | Adds | Uses what is already here |
 |---|---|---|
 | 01 World and camera | done | |
-| 02 Creation, equipment | item store with one owner per item; layers over the walker | person record, rig hand sockets, `look` on the actor |
+| 02 Creation, equipment | done | |
 | 03 Village life | buildings, households, schedules, stock kept by the building | people, actors, orders, events for opening hours |
 | 04 Combat | combat system, status | commands, `roll` streams, tick order |
 | 05 Guild | quests, ranks | factions, events for expiry, claims checked in a command |

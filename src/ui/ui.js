@@ -1,24 +1,19 @@
 import { LANGS, setLang, t } from '../i18n/i18n.js';
+import { btn, h } from './dom.js';
+import { openCreator } from './creator.js';
+import { openBag } from './bag.js';
 import { SPEEDS, readClock } from '../core/clock.js';
 
 const $ = id => document.getElementById(id);
-/** Small element builder. Text only ever goes in as text, so names cannot inject markup. */
-export function h(tag, props = {}, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list') e[k] = v; else if (v !== undefined) e.setAttribute(k, v);
-  e.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false)); return e;
-}
-const btn = (label, onclick, cls = '') => h('button', { type: 'button', className: cls, onclick }, label);
-
 export class UI {
   constructor(game) { this.game = game; this.stack = []; this.last = {}; this.bind(); }
   bind() {
     const g = this.game;
     $('pause').onclick = () => g.togglePause(); $('speed').onclick = () => { const s = g.sim.world.clock.speed; g.do('speed', { x: SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length] }); };
-    $('menu').onclick = () => g.openMenu(); $('act').onclick = () => g.act(); $('follow').onclick = () => g.follow(); $('zin').onclick = () => g.zoom(1.25); $('zout').onclick = () => g.zoom(.8);
+    $('menu').onclick = () => g.openMenu(); $('act').onclick = () => g.act(); $('bag').onclick = () => g.openBag(); $('follow').onclick = () => g.follow(); $('zin').onclick = () => g.zoom(1.25); $('zout').onclick = () => g.zoom(.8);
     this.relabel();
   }
-  relabel() { for (const [id, k] of [['menu', 'menu'], ['follow', 'follow'], ['zin', 'zoomIn'], ['zout', 'zoomOut'], ['world', 'map']]) $(id).setAttribute('aria-label', t(k)); $('paused').textContent = t('paused'); this.last = {}; }
+  relabel() { for (const [id, k] of [['menu', 'menu'], ['bag', 'bag'], ['follow', 'follow'], ['zin', 'zoomIn'], ['zout', 'zoomOut'], ['world', 'map']]) $(id).setAttribute('aria-label', t(k)); $('paused').textContent = t('paused'); this.last = {}; }
   /** Writes to the page only when something visible changed. */
   hud(s) {
     const set = (k, v, f) => { if (this.last[k] !== v) { this.last[k] = v; f(v); } }, c = readClock(s.tick), z = n => String(n).padStart(2, '0');
@@ -26,18 +21,18 @@ export class UI {
     set('hand', Math.round(c.t * 360 / 3) * 3, v => $('sun').style.transform = `rotate(${v}deg)`);
     set('paused', s.paused, v => { $('pause').dataset.on = v; $('pause').setAttribute('aria-label', t(v ? 'play' : 'pause')); $('paused').hidden = !v; });
     set('speed', s.speed + (s.held ? 'h' : ''), () => { $('speed').textContent = (s.held ? 1 : s.speed) + '×'; $('speed').classList.toggle('held', s.held); $('speed').setAttribute('aria-label', t('speed', { n: s.speed })); });
-    set('act', s.action ? s.action.type : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + v); }); set('follow', s.follow, v => $('follow').hidden = v);
+    set('act', s.action ? s.action.type + (s.action.kind || '') : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + s.action.type, { i: s.action.kind ? t('it_' + s.action.kind).toLowerCase() : '' }); }); set('follow', s.follow, v => $('follow').hidden = v);
   }
   stick(s) { const e = $('stick'); e.hidden = !s; if (s) { e.style.left = s.x + 'px'; e.style.top = s.y + 'px'; e.firstElementChild.style.transform = `translate(${s.dx * 34}px, ${s.dy * 34}px)`; } }
   hush() { const e = $('toast'); if (!e.querySelector('button')) e.hidden = true; }
   toast(text, action) { const e = $('toast'); clearTimeout(this.tt); e.replaceChildren(h('span', {}, text), ...(action ? [btn(action[0], action[1])] : [])); e.hidden = false; if (!action) this.tt = setTimeout(() => e.hidden = true, 3200); }
 
   // Panels: a stack, so Back and Escape always return to the previous one.
-  open(draw, { closable = true, title = false } = {}) { this.stack.push({ draw, closable, title, from: document.activeElement }); return this.paint(); }
+  open(draw, { closable = true, title = false, kind = '', live = false } = {}) { this.stack.push({ draw, closable, title, kind, live, from: document.activeElement }); return this.paint(); }
   async paint() {
     const top = this.stack.at(-1), box = $('panel'); $('hud').inert = !!top; $('hud').classList.toggle('away', !!this.stack.find(s => s.title)); if (!top) { box.hidden = true; box.replaceChildren(); return; }
     const kids = await top.draw(); if (this.stack.at(-1) !== top) return;
-    box.className = top.title ? 'title' : ''; box.replaceChildren(h('div', { className: 'card', role: 'dialog', 'aria-modal': 'true', tabIndex: -1 }, kids)); box.hidden = false; box.firstElementChild.focus({ preventScroll: true });
+    box.className = top.title ? 'title' : top.kind; box.replaceChildren(h('div', { className: 'card', role: 'dialog', 'aria-modal': 'true', tabIndex: -1 }, kids)); box.hidden = false; box.firstElementChild.focus({ preventScroll: true });
   }
   back() { const top = this.stack.at(-1); if (!top || !top.closable) return false; this.stack.pop(); top.onback?.(); this.paint(); if (!this.stack.length) this.game.closed(); else top.from?.isConnected && top.from.focus(); return true; }
   clear() { this.stack = []; this.paint(); }
@@ -52,12 +47,8 @@ export class UI {
     const g = this.game, w = g.sim.world; return this.open(() => [this.head(w.name), h('p', { className: 'meta' }, `${t('day', { n: readClock(w.clock.tick).day })} · ${t('seed')} `, h('code', {}, w.seedText)),
       btn(t('resume'), () => this.back(), 'main'), h('div', { className: 'two' }, btn(t('saveGame'), () => this.saves('save')), btn(t('load'), () => this.saves('open')), btn(t('export'), () => g.exportWorld()), btn(t('import'), () => g.pickFile())), btn(t('settings'), () => this.settings()), btn(t('refresh'), () => g.checkVersion()), btn(t('toTitle'), () => g.toTitle())]);
   }
-  create() {
-    const dice = () => Math.random().toString(36).slice(2, 8), f = { name: '', player: '', seed: dice() };
-    const field = (k, label, ph, help, more) => h('label', {}, h('span', {}, label), h('div', { className: 'row' }, h('input', { value: f[k], placeholder: ph, maxLength: k === 'player' ? 24 : 40, autocomplete: 'off', oninput: e => f[k] = e.target.value }), more), help && h('small', {}, help));
-    return this.open(() => [this.head(t('newWorld')), h('form', { onsubmit: e => { e.preventDefault(); this.game.create({ name: f.name.trim() || t('defWorld'), playerName: f.player.trim() || t('defPlayer'), seed: f.seed.trim() || dice() }); } },
-      field('name', t('worldName'), t('defWorld')), field('player', t('playerName'), t('defPlayer')), field('seed', t('seed'), '', t('seedHelp'), btn(t('dice'), () => { f.seed = dice(); this.paint(); })), h('button', { className: 'main' }, t('begin')))]);
-  }
+  create() { return openCreator(this); }
+  bag() { return openBag(this); }
   /** mode: open, save, or import (text waiting to be put in a slot). */
   saves(mode, pending) {
     const g = this.game; return this.open(async () => {

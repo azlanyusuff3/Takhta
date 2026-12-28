@@ -2,6 +2,7 @@
 // the renderer, the placeholders, the importer (tools/art.mjs) and the
 // templates (tools/templates.mjs). Pixel values are for the SOURCE image.
 // `scale` = logical map pixels per source pixel. Terrain diamond = 128 x 64 logical.
+import { PART_SHEETS } from './parts.js';
 const cells = (names, extra = {}) => names.map(([name, scale, h]) => ({ name, scale, h, ...extra }));
 
 export const ART = [
@@ -18,6 +19,11 @@ export const ART = [
   { id: 'traveller_base', kind: 'reference', size: [1536, 1024], use: 'Front, side and back turnaround. Design reference, not loaded by the game.' },
   { id: 'traveller_walk', kind: 'walk', size: [1024, 1024], cell: 256, anchor: [128, 224], scale: .5, rows: ['SW', 'SE', 'NE', 'NW'], frames: ['left step', 'passing', 'right step', 'passing'], use: 'F traveller, 4 facings x 4 frames' },
   { id: 'traveller_walk_02', kind: 'stand', size: [1024, 1024], cell: 512, anchor: [256, 448], scale: .25, rows: ['SW', 'SE', 'NE', 'NW'], use: 'F traveller standing still, one cell per facing' },
+  // Batch 02. Icons double as the thing lying on the ground.
+  ...[['starter_gear', ['sword_rusty', 'buckler', 'pack_canvas', 'potion_red', 'staff_ash', 'bow_short']], ['starter_gear_02', ['tunic_worn', 'trousers_patched', 'boots_worn', 'boots_travel', 'cloak_moss', 'cloak_teal']], ['starter_gear_03', ['hood_leaf', 'gloves_hide', 'ring_brass', 'bread', 'coins', 'dagger']]]
+    .map(([id, names]) => ({ id, kind: 'sheet', batch: 2, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(names.map(n => ['icon/' + n, .085, 32])) })),
+  ...PART_SHEETS.map(s => ({ kind: 'parts', batch: 2, ...s })),
+  { id: 'creator_ui', kind: 'picture', batch: 2, size: [1024, 1536], use: 'Backdrop of the character creator' },
 ];
 
 /** Every drawable by name: source rectangle, anchor and logical bounds. */

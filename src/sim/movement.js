@@ -1,5 +1,6 @@
 import { DT } from '../core/clock.js';
 import { dist } from '../core/math.js';
+import { pace } from './person.js';
 
 export const WALK = 2.6;          // tiles per second
 // cos and sin of 0, 25, 50 and 75 degrees, written out so every browser agrees
@@ -27,15 +28,16 @@ export function finishOrder(w, a) { if (a.order) { delete w.orders[a.order]; a.o
 
 export function movement(w, sim) {
   for (const id in w.actors) {
-    const a = w.actors[id], s = sim.steer[id]; let went = 0;
-    if (s) { if (a.order) finishOrder(w, a); went = moveBody(sim.land, a, s.x * WALK * DT, s.y * WALK * DT); }
-    else if (a.order) went = follow(w, sim, a, w.orders[a.order]);
+    const a = w.actors[id], s = sim.steer[id]; let went = 0; if (!s && !a.order) { a.moving = false; a.step = 0; continue; }
+    const v = WALK * DT * (sim.pace[a.person] ??= pace(w, a.person));
+    if (s) { if (a.order) finishOrder(w, a); went = moveBody(sim.land, a, s.x * v, s.y * v); }
+    else if (a.order) went = follow(w, sim, a, w.orders[a.order], v);
     a.moving = went > .004; a.step = a.moving ? a.step + went : 0;
   }
 }
-function follow(w, sim, a, o) {
+function follow(w, sim, a, o, v) {
   if (o.kind !== 'move') return 0;
-  let left = WALK * DT, went = 0;
+  let left = v, went = 0;
   while (left > 1e-6 && o.i < o.path.length) {
     const [tx, ty] = o.path[o.i], d = dist(a.x, a.y, tx, ty);
     if (d < .02) { o.i++; continue; }

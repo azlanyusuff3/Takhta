@@ -1,13 +1,15 @@
-import { seedOf } from '../core/rng.js';
+import { hash, seedOf } from '../core/rng.js';
 import { START_TICK } from '../core/clock.js';
 import { spawnPoint } from './gen.js';
+import { Land } from './land.js';
+import { CLASSES, DEFAULT_HERO, ORIGINS } from '../data/people.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** The one authoritative world. Plain JSON only: no classes, functions, DOM or
  *  images, and nothing here depends on which view is open. Adventure and
  *  Kingdom both read this object and change it only through sim/commands.js. */
-export function createWorld({ name = 'Takhta', seed = 'takhta', playerName = 'Pengembara', id = 'w-' + seed } = {}) {
+export function createWorld({ name = 'Takhta', seed = 'takhta', hero = {}, id = 'w-' + seed } = {}) {
   const w = {
     v: SAVE_VERSION,
     id: String(id),            // tells two worlds apart, even with the same name and seed
@@ -18,6 +20,7 @@ export function createWorld({ name = 'Takhta', seed = 'takhta', playerName = 'Pe
     player: { person: '', actor: '' },
     people: {},                // who someone is: survives travel, death, change of view
     actors: {},                // a body in the world; points to its person
+    items: {},                 // every object, each with exactly one place
     land: {},                  // claims and deeds (batch 08)
     factions: {},              // realms, guilds, parties (batches 05, 06, 10)
     orders: {},                // what an actor has been told to do, by whom
@@ -25,13 +28,21 @@ export function createWorld({ name = 'Takhta', seed = 'takhta', playerName = 'Pe
     edits: {},                 // differences from the generated land, by chunk key
     views: { mode: 'adventure', bookmarks: { adventure: { x: 0, y: 0, zoom: 0, follow: true }, kingdom: null } },
   };
-  const s = spawnPoint(w.seed), person = newId(w, 'p'), actor = newId(w, 'a');
-  w.people[person] = { id: person, name: String(playerName).slice(0, 24), actor };
-  w.actors[actor] = { id: actor, person, look: 'traveller', x: s.x, y: s.y, dir: 'NE', step: 0, moving: false, order: null };
+  const o = { ...DEFAULT_HERO, ...hero }, s = spawnPoint(w.seed), person = newId(w, 'p'), actor = newId(w, 'a');
+  w.people[person] = { id: person, name: String(o.name).slice(0, 24), actor, ancestry: o.ancestry, origin: o.origin, cls: o.cls, trait: o.trait, talent: o.talent, look: { ...o.look }, rank: 'F', gold: ORIGINS[o.origin].gold };
+  w.actors[actor] = { id: actor, person, x: s.x, y: s.y, dir: 'NE', step: 0, moving: false, order: null };
   w.player = { person, actor };
   Object.assign(w.views.bookmarks.adventure, { x: s.x, y: s.y });
-  return w;
+  const kit = CLASSES[o.cls];
+  for (const [kind, slot, dye] of [['tunic_worn', 'torso', o.look.dye], ['trousers_patched', 'legs'], ['boots_worn', 'boots'], [kit.main, 'main'], ...(kit.off ? [[kit.off, 'off']] : [])]) addItem(w, kind, { person, slot }, 1, dye);
+  addItem(w, 'bread', { person }, 2); scatter(w, s, FINDS); return w;
 }
+/** Lost belongings along the first stretch of road, until there are shops. */
+const FINDS = ['boots_travel', 'cloak_moss', 'pack_canvas', 'buckler', 'hood_leaf', 'gloves_hide', 'cloak_teal', 'ring_brass', 'potion_red', 'coins'];
+export function scatter(w, near, kinds) {
+  const land = new Land(w); kinds.forEach((kind, i) => { for (let t = 0; t < 60; t++) { const x = near.x + (hash(w.seed, i, t, 71) - .5) * (9 + i * 1.6), y = near.y + (hash(w.seed, i, t, 72) - .35) * (8 + i * 1.3); if (land.free(x, y, .4) && !land.onBridge(x, y)) { addItem(w, kind, { x, y }, kind === 'coins' ? 7 : 1); return; } } });
+}
+export function addItem(w, kind, at, n = 1, dye) { const id = newId(w, 'i'); w.items[id] = { id, kind, n, at }; if (dye !== undefined) w.items[id].dye = dye; return id; }
 /** IDs are never reused, in any store. */
 export const newId = (w, prefix) => prefix + w.nextId++;
 export const playerActor = w => w.actors[w.player.actor];

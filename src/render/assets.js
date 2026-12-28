@@ -10,6 +10,7 @@ export async function loadArt() {
     try { await i.decode(); images[a.id] = i; } catch { console.warn('Art not loaded, using placeholder:', a.id); }
   }));
 }
+export const image = id => images[id];
 export const isArt = name => !!images[SPRITES[name]?.art];
 export const texture = id => images[id] && { image: images[id], scale: ART.find(a => a.id === id).scale / READY[id].k };
 
