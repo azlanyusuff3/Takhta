@@ -1,5 +1,5 @@
 export default {
-  mk_ancestry: 'Origin', mk_look: 'Looks', mk_path: 'Path', mk_gift: 'Gifts', mk_name: 'Name', next: 'Next', prev: 'Back', random: 'Random', turn: 'Turn the figure',
+  mk_ancestry: 'Origin', mk_look: 'Looks', mk_path: 'Path', mk_gift: 'Gifts', mk_name: 'Name', next: 'Next', prev: 'Back', random: 'Random', turn: 'Drag to turn the figure',
   who: 'Who are you?', lookHead: 'Looks', origin: 'The life you start', cls: 'Leaning', clsHelp: 'Your first weapon and one attribute point. Every profession stays open.', trait: 'Temper', talent: 'Special talent',
   body: 'Body', body_0: 'Male', body_1: 'Female', skin: 'Skin', hair: 'Hair', tint: 'Hair colour', face: 'Face', eyes: 'Eyes', dye: 'Tunic colour', pickN: '{k} {n}', opens: 'Opens in Batch {n}', works: 'Starts working in Batch {n}', worksNow: 'Works now',
   an_human: 'Human', an_human_d: 'Quick to learn, at home anywhere', an_elf: 'Elf', an_elf_d: 'Long lived, close to magic and archery', an_dwarf: 'Dwarf', an_dwarf_d: 'Hardy, made for smithing and defence', an_beastkin: 'Beastkin', an_beastkin_d: 'Fast, with a tracker\'s ears and nose', an_demonkin: 'Demonkin', an_demonkin_d: 'Shadow magic and fierce offence', an_dragonkin: 'Dragonkin', an_dragonkin_d: 'Deep mana, hard to bring down', an_half_elf: 'Half-Elf', an_half_elf_d: 'Versatile magic, a gift for talks',

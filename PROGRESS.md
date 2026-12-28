@@ -26,6 +26,9 @@ Save version: 2. Version 1 saves open automatically (tested with a real one in `
 - Lost belongings lie along the first stretch of road, because there are no shops before Batch 03. An old save gets some near the player once.
 - People are 3D models built in code and photographed into 2D pictures. Painted limbs, whole painted bodies and pasted clothes were tried first; joints showed, or each new garment needed every pose painted again. Saves are unaffected.
 
+- The figure turns 360 degrees in the bag and the creator (0.4.1): drag it sideways, tap it, or use the arrow keys.
+- **For Batch 04 (asked by Azlan, 28 December 2026):** everybody can fight, residents included, with every weapon and class. Each hold (sword, dagger, staff, bow, shield, bare hands) and each class ability needs its own pose in `model.js`.
+
 ### Not tested
 
 - Everything listed under Batch 01 that needs a real phone

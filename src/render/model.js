@@ -180,8 +180,8 @@ export function studio() {
   scene = new T.Scene(); const sun = new T.DirectionalLight(0xfff1d6, 2.5), rim = new T.DirectionalLight(0xbfe0ff, .55); sun.position.set(-3, 6, 4.2); sun.target.position.set(0, .9, 0); rim.position.set(4, 3, -3); sun.castShadow = true; sun.shadow.mapSize.set(768, 768); sun.shadow.bias = -.0008; sun.shadow.normalBias = .02; sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.8, bottom: -1.8, near: .1, far: 20 }); scene.add(sun, sun.target, rim, new T.HemisphereLight(0xfff3df, 0x8d7a66, 1.75));
   cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 40); cam.position.set(0, Math.sin(TILT) * 12, Math.cos(TILT) * 12); cam.lookAt(0, 0, 0); return true;
 }
-/** Draws the model into g. box: { x, y, w, h } around the feet in map pixels, unit: map pixels per model unit, q: picture pixels per map pixel. */
+/** Draws the model into g. dir: a facing, or any angle. box: { x, y, w, h } around the feet in map pixels, unit: map pixels per model unit, q: picture pixels per map pixel. */
 export function photograph(g, P, dir, box, unit, q) {
   if (R.getContext().isContextLost()) return false; const k = q > 2 ? q : q * 2, W = Math.round(box.w * k), H = Math.round(box.h * k), S = Math.max(size, W, H); if (S > size) R.setSize(size = S, S, false);
-  Object.assign(cam, { left: box.x / unit, right: (box.x + box.w) / unit, top: -box.y / unit, bottom: -(box.y + box.h) / unit }); cam.updateProjectionMatrix(); R.setViewport(0, 0, W, H); P.root.rotation.y = TURN[dir]; scene.add(P.root); R.render(scene, cam); scene.remove(P.root); g.drawImage(R.domElement, 0, size - H, W, H, 0, 0, box.w * q, box.h * q); return true;
+  Object.assign(cam, { left: box.x / unit, right: (box.x + box.w) / unit, top: -box.y / unit, bottom: -(box.y + box.h) / unit }); cam.updateProjectionMatrix(); R.setViewport(0, 0, W, H); P.root.rotation.y = TURN[dir] ?? dir; scene.add(P.root); R.render(scene, cam); scene.remove(P.root); g.drawImage(R.domElement, 0, size - H, W, H, 0, 0, box.w * q, box.h * q); return true;
 }
