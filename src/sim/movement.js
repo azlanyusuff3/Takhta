@@ -1,6 +1,8 @@
 import { DT } from '../core/clock.js';
 import { dist } from '../core/math.js';
 import { pace } from './person.js';
+import { cross, onSill } from './places.js';
+import { getUp } from './village.js';
 
 export const WALK = 2.6;          // tiles per second
 // cos and sin of 0, 25, 50 and 75 degrees, written out so every browser agrees
@@ -29,9 +31,11 @@ export function finishOrder(w, a) { if (a.order) { delete w.orders[a.order]; a.o
 export function movement(w, sim) {
   for (const id in w.actors) {
     const a = w.actors[id], s = sim.steer[id]; let went = 0; if (!s && !a.order) { a.moving = false; a.step = 0; continue; }
+    if (a.pose) getUp(w, a, sim);
     const v = WALK * DT * (sim.pace[a.person] ??= pace(w, a.person));
     if (s) { if (a.order) finishOrder(w, a); went = moveBody(sim.land, a, s.x * v, s.y * v); }
     else if (a.order) went = follow(w, sim, a, w.orders[a.order], v);
+    const h = went && sim.land.inside(a.x, a.y); if (h && onSill(h, a)) { const o = w.orders[a.order]; if (s || !o || o.goal !== undefined || o.i >= o.path.length - 1) { cross(w, a, h, false); continue; } }
     a.moving = went > .004; a.step = a.moving ? a.step + went : 0;
   }
 }
@@ -45,6 +49,6 @@ function follow(w, sim, a, o, v) {
     if (g < m * .5 && ++o.stuck > 30) { finishOrder(w, a); return went; }
     if (g < m * .95) break;
   }
-  if (o.i >= o.path.length) finishOrder(w, a);
+  if (o.i >= o.path.length) { finishOrder(w, a); const h = o.door && sim.land.house(o.door); if (h && dist(a.x, a.y, ...h.door) < .6) { cross(w, a, h, true); return 0; } }
   return went;
 }

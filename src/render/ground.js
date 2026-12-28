@@ -1,6 +1,7 @@
 // Ground is painted once into square screen-space tiles, then only copied.
 import { isoX, isoY, tileBounds } from './iso.js';
 import { PROPS, bandsIn, bridgeAt, laneX, streamAt } from '../world/gen.js';
+import { hamletOf } from '../world/hamlet.js';
 import { noise2 } from '../core/rng.js';
 import { sprite, texture } from './assets.js';
 
@@ -44,6 +45,7 @@ export class Ground {
       for (let y = Math.max(a, Math.floor(y0) - 3); y <= Math.min(b, y1 + 3); y += .5) pts.push([laneX(seed, k, j, y), y, 1, 0]);
       if (pts.length < 2) continue; ribbon(pts, .92); g.fillStyle = 'rgba(168,140,82,.42)'; g.fill(); ribbon(pts, .72); g.fillStyle = paint('meadow_02', '#d9bd8b'); g.fill();
     }
+    { const t = hamletOf(seed); if (this.land.houses.length && x1 > t.x0 && x0 < t.x1 && y1 > t.y0 && y0 < t.y1) for (const [w, col] of [[.92, 'rgba(168,140,82,.42)'], [.74, paint('meadow_02', '#d9bd8b')]]) for (const p of t.paths) { ribbon([[p.x0 - .3, p.y, 0, 1], [p.x1 + .3, p.y, 0, 1]], w * .85); g.fillStyle = col; g.fill(); } }
     for (const k of bands) {
       const pts = []; for (let x = Math.floor(x0) - 2; x <= x1 + 2; x += .1) { const r = streamAt(seed, k, x); pts.push([x, r.y, 0, 1, r.h]); }
       const strip = more => { g.beginPath(); pts.forEach(([x, y, , , h], i) => g[i ? 'lineTo' : 'moveTo'](isoX(x, y - h - more), isoY(x, y - h - more))); for (let i = pts.length; i--;) { const [x, y, , , h] = pts[i]; g.lineTo(isoX(x, y + h + more), isoY(x, y + h + more)); } g.closePath(); };

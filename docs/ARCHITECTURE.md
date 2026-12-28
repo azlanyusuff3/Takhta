@@ -32,7 +32,17 @@ A **person** has a name, ancestry, looks, origin, leaning, temper, talent, rank 
 
 Each **item** has exactly one place, `at`: with a person, worn by a person in a slot, or on the ground. Nothing keeps a second list, so an item cannot be in two places. Moves are all or nothing: if the result does not fit, every item goes back. Shops, chests and corpses (batches 03, 04, 06) become new kinds of place.
 
-A person is one jointed 3D model, built in code by [model.js](../src/render/model.js) from ancestry, looks and worn items. Clothes hang on the same joints as the body, so they follow every pose and direction. [figure.js](../src/render/figure.js) photographs the model from the map's camera angle into a picture, and keeps it in a limited cache; the map itself stays 2D. A new garment or weapon is one more shape in `build` or `holding`, and a new action is a new `pose`. The 3D library is a trimmed copy of three.js in `src/vendor` (MIT), stored for offline use. Without WebGL, or while the system has taken it away, plain figures are drawn and nothing is cached. Before crowds arrive in Batch 03, pictures should be prepared a few at a time.
+A person is one jointed 3D model, built in code by [model.js](../src/render/model.js) from ancestry, looks and worn items. Clothes hang on the same joints as the body, so they follow every pose and direction. [figure.js](../src/render/figure.js) photographs the model from the map's camera angle into a picture, and keeps it in a limited cache; the map itself stays 2D. A new garment or weapon is one more shape in `build` or `holding`, and a new action is a new `pose`. The 3D library is a trimmed copy of three.js in `src/vendor` (MIT), stored for offline use. Without WebGL, or while the system has taken it away, plain figures are drawn and nothing is cached. 
+
+## Villages
+
+[hamlet.js](../src/world/hamlet.js) places the first hamlet as a pure function of the seed; [settle.js](../src/world/settle.js) turns it into saved `places` and people, once. What a building, room or resident is made of lives in [village.js](../src/data/village.js).
+
+- **Rooms** are strips of the same tile plane far beyond the walkable land (`ROOM_Y`). Bodies, paths, dropped things and saves therefore need no second kind of location. A door is one function, `cross`, and leaving always uses the position of the same building.
+- **Routines** ([routine.js](../src/sim/routine.js)) derive from the clock alone. Near the player residents walk; more than 60 tiles away they are simply put where the hour wants them, so nothing has to be caught up.
+- **Stock** is items whose place is a building. A shop has one inventory in every view. **Tasks** hold the agreed pay until the work is finished, or give it back.
+- Sleep and shifts are a `pose` with an end tick. The game merely runs its ordinary ticks faster until then.
+- At most one new picture of another person is made per frame, so a crowd never stops the game.
 
 ## Reading and drawing
 
@@ -48,7 +58,7 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 |---|---|---|
 | 01 World and camera | done | |
 | 02 Creation, equipment | done | |
-| 03 Village life | buildings, households, schedules, stock kept by the building | people, actors, orders, events for opening hours |
+| 03 Village life | done | |
 | 04 Combat | combat system, status | commands, `roll` streams, tick order |
 | 05 Guild | quests, ranks | factions, events for expiry, claims checked in a command |
 | 06 Party, dungeons | rooms as separate land with their own edits | orders with `by`, events for pressure and warnings |
@@ -61,7 +71,7 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 | 13 Family | kinship, succession | person and body are separate, so `player.person` can pass to an heir |
 | 14 Endless | regions, save compaction, workers | pure generation, events for distant places |
 
-Stores that exist now but stay empty until their batch: `land`, `factions`. Later stores are added by a migration rather than guessed today.
+Stores that exist now but stay empty until their batch: `land`, `factions`. `places` and `tasks` came with save version 3. Later stores are added by a migration rather than guessed today.
 
 **Distant places.** Actors near the player run every tick. From Batch 03, a settlement out of range should be advanced by events, with the time it was last settled stored on it, and brought up to date once on approach. The simulation has no DOM access, so it can move into a worker if profiling ever calls for it.
 

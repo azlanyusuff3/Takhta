@@ -2,6 +2,9 @@ import { SAVE_VERSION, checksum } from '../world/world.js';
 import { SPEEDS } from '../core/clock.js';
 import { HANDLERS } from '../sim/events.js';
 import '../sim/nature.js';
+import '../sim/village.js';
+import { BUILDINGS, RESIDENT, WORK } from '../data/village.js';
+import { settle, makeRoom } from '../world/settle.js';
 import { ITEMS, SLOTS } from '../data/items.js';
 import { ANCESTRIES, CLASSES, DYES, LOOK, ORIGINS, TALENTS, TRAITS } from '../data/people.js';
 import { addItem, scatter } from '../world/world.js';
@@ -15,6 +18,8 @@ export const MIGRATIONS = {
     const person = w.player.person; addItem(w, 'tunic_worn', { person, slot: 'torso' }, 1, 0); addItem(w, 'trousers_patched', { person, slot: 'legs' }); addItem(w, 'boots_worn', { person, slot: 'boots' }); addItem(w, 'sword_rusty', { person, slot: 'main' }); addItem(w, 'bread', { person }, 2);
     scatter(w, w.actors[w.player.actor], ['boots_travel', 'cloak_moss', 'pack_canvas', 'buckler', 'hood_leaf', 'gloves_hide']); return w;
   },
+  /** Batch 03: the hamlet and its people move in. Whoever stands where a wall now is steps aside. */
+  2(w) { w.places = {}; w.tasks = {}; for (const a of Object.values(w.actors)) a.pose = null; Object.assign(w.people[w.player.person], { known: {}, did: {} }); settle(w); makeRoom(w); return w; },
 };
 export class SaveError extends Error { constructor(code, detail = '') { super(code + (detail ? ': ' + detail : '')); this.code = code; } }
 
@@ -35,16 +40,23 @@ export function problem(w) {
   if (!Number.isInteger(w.seed) || w.seed < 0 || typeof w.seedText !== 'string' || typeof w.name !== 'string') return 'seed';
   if (!isObj(w.clock) || !tick(w.clock.tick) || !SPEEDS.includes(w.clock.speed) || typeof w.clock.paused !== 'boolean') return 'clock';
   if (!Number.isInteger(w.nextId) || w.nextId < 1) return 'nextId';
-  for (const k of ['rolls', 'people', 'actors', 'items', 'land', 'factions', 'orders', 'edits', 'player', 'views']) if (!isObj(w[k])) return k;
+  for (const k of ['rolls', 'people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders', 'edits', 'player', 'views']) if (!isObj(w[k])) return k;
   if (!Object.values(w.rolls).every(tick)) return 'rolls';
   const ids = new Set(), use = id => { const n = +String(id).slice(1); if (ids.has(id) || !Number.isInteger(n) || n < 1 || n >= w.nextId) return false; ids.add(id); return true; };
-  for (const store of ['people', 'actors', 'items', 'land', 'factions', 'orders']) for (const id in w[store]) if (!isObj(w[store][id]) || w[store][id].id !== id || !use(id)) return `${store} ${id}`;
+  for (const store of ['people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders']) for (const id in w[store]) if (!isObj(w[store][id]) || w[store][id].id !== id || !use(id)) return `${store} ${id}`;
   for (const p of Object.values(w.people)) if (typeof p.name !== 'string' || p.actor && !w.actors[p.actor] || !known(ANCESTRIES, p.ancestry) || !known(ORIGINS, p.origin) || !known(CLASSES, p.cls) || !known(TRAITS, p.trait) || !known(TALENTS, p.talent) || !isObj(p.look) || !Object.keys(LOOK).every(k => tick(p.look[k]) && p.look[k] < LOOK[k]) || !tick(p.gold) || !['F', 'E', 'D', 'C', 'B', 'A', 'S'].includes(p.rank)) return `person ${p.id}`;
   for (const a of Object.values(w.actors)) if (!pos(a) || !w.people[a.person] || !['SW', 'SE', 'NE', 'NW'].includes(a.dir) || !num(a.step) || a.order && w.orders[a.order]?.actor !== a.id) return `actor ${a.id}`;
-  for (const o of Object.values(w.orders)) if (w.actors[o.actor]?.order !== o.id || o.kind !== 'move' || !Array.isArray(o.path) || !o.path.every(p => Array.isArray(p) && p.length === 2 && p.every(num)) || !tick(o.i) || !tick(o.stuck)) return `order ${o.id}`;
+  for (const o of Object.values(w.orders)) if (w.actors[o.actor]?.order !== o.id || o.kind !== 'move' || !Array.isArray(o.path) || !o.path.every(p => Array.isArray(p) && p.length === 2 && p.every(num)) || !tick(o.i) || !tick(o.stuck) || o.goal !== undefined && typeof o.goal !== 'string' || o.door !== undefined && !known(w.places, o.door)) return `order ${o.id}`;
+  const has = (o, k) => known(o, k), act = ['sit', 'sleep', 'work'];
+  const slots = new Set(); for (const h of Object.values(w.places)) { const K = known(BUILDINGS, h.kind) && BUILDINGS[h.kind]; if (!K || typeof h.key !== 'string' || !pos(h) || !tick(h.slot) || slots.has(h.slot) || h.w !== K.size[0] || h.d !== K.size[1] || !tick(h.gold) || h.keeper !== undefined && !has(w.people, h.keeper)) return `place ${h.id}`; slots.add(h.slot); }
+  for (const p of Object.values(w.people)) { const L = p.lodge; if (p.who !== undefined && !has(RESIDENT, p.who) || p.home !== undefined && !(has(w.places, p.home) && tick(p.bed)) || L !== undefined && !(isObj(L) && has(w.places, L.place) && tick(L.bed) && num(L.until))) return `person ${p.id}`; }
+  { const p = w.people[w.player.person]; if (!p || !isObj(p.known) || !Object.keys(p.known).every(k => has(w.people, k)) || !isObj(p.did) || !Object.entries(p.did).every(([k, v]) => has(WORK, k) && tick(v))) return 'player'; }
+  for (const t of Object.values(w.tasks)) if (!has(WORK, t.kind) || !has(w.people, t.giver) || !has(w.people, t.by) || !tick(t.pay) || t.kind === 'deliver' && !(has(w.people, t.to) && has(w.items, t.item)) || t.kind === 'clear' && !(tick(t.need) && tick(t.done))) return `task ${t.id}`;
+  for (const a of Object.values(w.actors)) { const q = a.pose; if (q !== null && !(isObj(q) && act.includes(q.act) && pos(q) && (q.until === undefined || tick(q.until)) && (q.task === undefined || has(w.tasks, q.task)))) return `actor ${a.id}`; }
   const worn = new Set(), two = new Set(), off = new Set();
   for (const i of Object.values(w.items)) {
     const K = known(ITEMS, i.kind) && ITEMS[i.kind], at = i.at; if (!K || !isObj(at) || !Number.isInteger(i.n) || i.n < 1 || i.n > (K.stack || 1) || i.dye !== undefined && !(tick(i.dye) && i.dye < DYES.length)) return `item ${i.id}`;
+    if (at.place !== undefined) { if (!known(w.places, at.place) || Object.keys(at).length > 1 || i.kind === 'coins') return `item ${i.id}`; continue; }
     if (at.person === undefined) { if (!pos(at) || at.slot !== undefined) return `item ${i.id}`; continue; }
     if (!known(w.people, at.person) || at.x !== undefined || i.kind === 'coins') return `item ${i.id}`;
     if (at.slot !== undefined) { const key = at.person + at.slot; if (!SLOTS.includes(at.slot) || at.slot !== K.slot || worn.has(key)) return `item ${i.id}`; worn.add(key); if (K.two) two.add(at.person); if (at.slot === 'off') off.add(at.person); }

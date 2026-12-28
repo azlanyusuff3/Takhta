@@ -30,7 +30,7 @@ test('tap across the stream: every seed finds the bridge and never gets wet', ()
     assert.ok(sim.land.free(a.x, a.y), t + ' spawn free');
     const r = command(sim, 'move', { actor: a.id, x: b.x + 6, y: b.y0 - 5 }); assert.ok(r.ok);
     let onDeck = false; for (let i = 0; i < 1200 && a.order; i++) { sim.tick(); assert.equal(wet(w.seed, a), false); if (sim.land.onBridge(a.x, a.y)) onDeck = true; }
-    assert.equal(a.order, null, t + ' arrived'); assert.ok(onDeck, t + ' used the bridge'); assert.ok(a.y < b.y0, t + ' is across'); assert.equal(Object.keys(w.orders).length, 0);
+    assert.equal(a.order, null, t + ' arrived'); assert.ok(onDeck, t + ' used the bridge'); assert.ok(a.y < b.y0, t + ' is across'); assert.ok(!Object.values(w.orders).some(o => o.actor === a.id));
   }
 });
 test('random steering for ten minutes per seed never enters water or a solid', () => {
@@ -66,12 +66,12 @@ test('a cut bramble opens the way, survives leaving, and regrows exactly once wh
   assert.deepEqual(nearbyAction(s, a.id), { type: 'clear', prop: p.id });
   assert.ok(command(s, 'clear', { actor: a.id, prop: p.id }).ok); assert.ok(s.land.free(p.x, p.y)); assert.equal(command(s, 'clear', { actor: a.id, prop: p.id }).ok, false);
   a.x += 400; for (let i = 0; i < 300; i++) s.land.chunks.get(i, 99); a.x -= 400; assert.ok(s.land.free(p.x, p.y), 'still cut after its chunk was dropped');
-  a.x += 400; assert.equal(w.events.length, 1); s.run(DAY_TICKS * 5 + 10);
-  assert.equal(w.events.length, 0); assert.deepEqual(w.edits, {}); assert.equal(s.land.free(p.x, p.y), false);
+  a.x += 400; const regrow = () => w.events.filter(e => e.type === 'regrow').length; assert.equal(regrow(), 1); s.run(DAY_TICKS * 5 + 10);
+  assert.equal(regrow(), 0); assert.deepEqual(w.edits, {}); assert.equal(s.land.free(p.x, p.y), false);
 });
 test('a bramble never regrows on top of someone', () => {
   const { w, s, a, p } = atBramble('hedge'); command(s, 'clear', { actor: a.id, prop: p.id }); a.x = p.x; a.y = p.y;
-  s.run(DAY_TICKS * 6); assert.ok(s.land.free(a.x, a.y)); assert.equal(w.events.length, 1);
+  s.run(DAY_TICKS * 6); assert.ok(s.land.free(a.x, a.y)); assert.equal(w.events.filter(e => e.type === 'regrow').length, 1);
   a.x += 3; s.run(DAY_TICKS / 24 + 2); assert.equal(s.land.free(p.x, p.y), false);
 });
 test('cairns: place, collect, and only within reach', () => {
@@ -85,7 +85,7 @@ test('pace: speeds scale ticks, pause gives none, a long background gap is dropp
   assert.equal(p.take(5, 0), 0); assert.ok(p.take(3600, 1) <= TPS / 4 + 1); assert.equal(DAY_TICKS / TPS, 120); assert.deepEqual(readClock(DAY_TICKS), { day: 2, hour: 0, minute: 0, t: 0 });
 });
 test('events fire in order, once, including ones queued by a handler', () => {
-  const w = createWorld(); schedule(w, 30, 'b'); schedule(w, 10, 'a'); schedule(w, 30, 'c'); assert.deepEqual(w.events.map(e => e.type), ['a', 'b', 'c']);
+  const w = createWorld(); schedule(w, 30, 'b'); schedule(w, 10, 'a'); schedule(w, 30, 'c'); assert.deepEqual(w.events.map(e => e.type), ['a', 'b', 'c', 'morning']);
 });
 test('views: Kingdom is closed without land; switching mid-journey changes nothing but the camera', () => {
   const cam = { b: { x: 1, y: 2, zoom: 1, follow: true }, bookmark() { return this.b; }, restore(b) { this.b = b; } };

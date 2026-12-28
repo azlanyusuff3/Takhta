@@ -1,6 +1,41 @@
 # TAKHTA | Progress
 
-Save version: 2. Version 1 saves open automatically (tested with a real one in `tests/fixtures`). Next: Batch 03, Village life.
+Save version: 3. Versions 1 and 2 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 04, Combat and classes.
+
+## Batch 03 · Village life · playable, building art pending
+
+| Criterion | State | Checked by |
+|---|---|---|
+| River hamlet: 3 homes, inn, shop, smithy, guild exterior | Done | 150 seeds: dry ground, clear lane, open doors, every spot reachable |
+| Enterable interiors | Done | 6 rooms. The guild stays closed until Batch 05 and says so |
+| 9 named residents: households, beds, work, opening hours, dialogue | Done | A week in 3 worlds: nobody stuck, keepers at the counter in opening hours |
+| Follow the smith from home to work | Done | On foot all the way, out of his door and into his own |
+| Local stock, buy and sell | Done | Buy the last pack, sleep, reload: stock and coins persist |
+| Lodging | Done | Rent at the inn, sleep until morning; the same result with a reload in the middle |
+| Door returns to the right street | Done | `npm test` and touch |
+| Paid work | Done | Delivery (Mira), brambles (Oswin), the anvil (Borin); once a day each, paid once |
+| Commoner | Done | Own bed in the third cottage, plain clothes, 5 coins, no weapon |
+| Older saves | Done | Gain the hamlet once; whoever stands where a wall now is steps aside |
+| Art | 9 images requested | [ART_REQUESTS.md](ART_REQUESTS.md). Simple shapes until then |
+
+**Works now:** Charisma and Merchant's Eye change prices; Merchant's Eye also shows true worth. New things: linen shirt, linen dress, leather apron, hammer, parcel.
+
+### Decisions
+
+- Coins only move: purse, till, or set aside for agreed work. The exceptions are a few coins each morning from unseen customers and as wages, until Batch 09 brings a real economy.
+- Morning deliveries top shelves up slowly, paid from the till. Bread is free to bake for now.
+- Rooms lie in the same coordinates as the land, far away, so walking, saving and dropped things work the same inside.
+- Conversation stops time. The bag does not.
+- Nobody needs food or sleep yet. Household needs belong to Batch 09.
+- Residents are adults. Children come with families in Batch 13.
+
+### Manual route
+
+New world with any seed. Follow the lane down from the start: the shop is right of it, the inn left. Tap a house to go in, tap a person to talk. Smith: leaves home at 06:36, at the anvil from about 07:30.
+
+### Not tested
+
+- A real phone. In particular, walking through the hamlet while several residents are drawn for the first time
 
 ## Batch 02 · Creation and equipment · complete
 

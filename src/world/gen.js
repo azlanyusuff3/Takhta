@@ -2,6 +2,7 @@
 // Tile units. +x runs down-right on screen, +y runs down-left.
 import { hash, noise1, noise2 } from '../core/rng.js';
 import { lerp, smooth, dist } from '../core/math.js';
+import { hamletGround } from './hamlet.js';
 
 export const CHUNK = 16;
 const BAND = 48;     // distance between streams
@@ -38,7 +39,7 @@ export function laneDistance(seed, x, y) {
   return Math.abs(x - laneX(seed, k, j, y));
 }
 
-export function spawnPoint(seed) { const b = bridgeAt(seed, 0, 0), y = b.y1 + 3.5; return { x: laneX(seed, 0, 0, y), y }; }
+export function spawnPoint(seed) { const b = bridgeAt(seed, 0, 0), y = b.y1 + 3.5; return { x: laneX(seed, 0, 0, y), y, x0: b.x, y0: b.y1 }; }
 
 /** kind: solid radius (0 = walk through), clear = the player can cut it back. */
 export const PROPS = {
@@ -54,13 +55,14 @@ function propAt(seed, tx, ty, spawn) {
   const make = kind => ({ id: `n:${tx}:${ty}`, kind, x, y });
   const b = nearestBridge(seed, x, y);
   if (x > b.x0 - .8 && x < b.x1 + .8 && y > b.y0 - 1.2 && y < b.y1 + 1.2) return null;
+  if (dist(x, y, spawn.x0 + 3, spawn.y0 + 1.3) < 1) return null;   // the fishing spot
   if (d < -.55) return h < .05 ? make('lily') : null;
   if (d < .35) return null;
   if (d < 1.4) return h < .16 ? make('reeds') : h < .26 ? make('cattail') : h < .4 ? make('bank_rock') : h < .5 ? make('pebbles') : h < .53 ? make('driftwood') : null;
-  const lane = laneDistance(seed, x, y);
+  const lane = laneDistance(seed, x, y), town = hamletGround(seed, x, y); if (town === 'none') return null;
   if (lane < 1) return null;
   if (lane < 1.5) return h < .2 ? make(pick(['tuft', 'flower_white', 'clover'], h2)) : null;
-  const wood = noise2(seed, x / 11, y / 11, 5), clearing = dist(x, y, spawn.x, spawn.y) < 3;
+  const wood = noise2(seed, x / 11, y / 11, 5), clearing = !!town || dist(x, y, spawn.x, spawn.y) < 3;
   if (!clearing) {
     const tree = wood > .56 ? .26 : .03;
     if (h < tree) return make(h2 < .6 ? 'oak_a' : 'oak_b');

@@ -1,11 +1,13 @@
 import { Land } from '../world/land.js';
 import { runDue } from './events.js';
 import { movement } from './movement.js';
+import { routine } from './routine.js';
+import { rest } from './village.js';
 import './nature.js';
 
 /** Systems run in this order on every tick. Later batches add theirs here
  *  (schedules, combat, economy...). None may touch the DOM, camera or real time. */
-export const SYSTEMS = [movement];
+export const SYSTEMS = [routine, movement, rest];
 
 /** Runs one world. The only thing that advances world.clock.tick. */
 export class Sim {

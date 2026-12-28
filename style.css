@@ -86,7 +86,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;font-weight:70
 .card .swatches [aria-pressed=true]{outline:3px solid var(--teal);outline-offset:2px;border-color:var(--paper)}
 .step{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}.step legend{float:left;width:100%}
 .card .step button{width:48px;padding:0;font-size:24px}
-.card .doll,.card .doll:hover{border:0;background:none;padding:0;min-height:0;display:block;justify-self:center}.doll canvas{display:block}.card .doll{position:relative;margin-bottom:18px;touch-action:pan-y;cursor:grab}.doll::after{content:"\27F2  360\00B0";position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:13px;color:var(--soft);background:#fbf4e3b0;border-radius:9px;padding:0 8px;pointer-events:none}
+.card .doll,.card .doll:hover{border:0;background:none;padding:0;min-height:0;display:block;justify-self:center}.doll canvas{display:block}.card .doll{position:relative;touch-action:pan-y;cursor:grab}.doll::after{content:"\27F2  360\00B0";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:13px;color:var(--soft);background:#fbf4e3b0;border-radius:9px;padding:0 8px;pointer-events:none}
 #panel.sheet header{position:sticky;top:-18px;margin-top:-18px;padding-top:14px;background:var(--paper);z-index:1}
 /* bag: a sheet beside or below the road, which stays in view */
 #panel.sheet{background:none;place-items:stretch end;pointer-events:none}
@@ -107,9 +107,15 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0}dd{margin:0
 @media (max-width:700px){
   #panel.wide{padding:0}#panel.wide .card{width:100%;height:100dvh;border-radius:0;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:var(--b)}
   .maker{grid-template:"stage" auto "tabs" auto "body" minmax(0,1fr) "foot" auto / 1fr}.stage{padding-bottom:4px}
-  #panel.sheet{place-items:end stretch;padding:0}#panel.sheet .card{width:100%;max-height:74dvh;border-radius:16px 16px 0 0;padding-bottom:var(--b)}
+  #panel.sheet{place-items:end stretch;padding:0}#panel.sheet .card{width:100%;max-height:86dvh;border-radius:16px 16px 0 0;padding-bottom:var(--b)}
 }
 @media (max-height:480px) and (min-width:560px){.maker{grid-template-columns:200px 1fr}#panel.wide{padding:0}#panel.wide .card{width:100%;height:100%;border-radius:0}}
 #toast{position:fixed;left:50%;bottom:calc(var(--b) + 72px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 28px);padding:11px 18px;border-radius:12px;background:var(--night);color:var(--paper);z-index:5}
 #toast button{min-height:40px;border:0;border-radius:8px;padding:0 14px;background:var(--gold);color:var(--ink);font-weight:700}
 @media (max-height:480px){#lens{grid-auto-flow:column}.card{width:min(100%,560px)}h1{font-size:52px}#panel.title .card{grid-template-columns:1fr 1fr;width:min(100%,520px);max-width:none}.title h1,.tag,.ver{grid-column:1/-1}}
+
+/* village: rest, talk and trade */
+#rest{position:fixed;inset:0;display:grid;place-items:center;background:#1d1f3bb8;color:var(--paper);font:700 28px "Alegreya",serif;pointer-events:none;animation:dusk .5s}@keyframes dusk{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#rest{animation:none}}
+.say{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}.say p{margin:0;font-size:18px}.bust{border-radius:12px;background:#e9dfc0}
+.goods{list-style:none;margin:0;padding:0}.goods li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--edge)}.goods li>div{display:grid}.goods small{color:var(--soft);line-height:1.2}.task{border-left:3px solid var(--gold);padding-left:10px}

@@ -89,7 +89,7 @@ export function build(spec) {
   const { look, wear } = spec, A = ANCESTRIES[spec.ancestry], girl = look.body === 1, w = girl ? .9 : 1, worn = s => wear[s]?.split(':')[0], part = s => worn(s) && ITEMS[worn(s)].wear;
   const top = part('torso'), legs = part('legs'), boots = part('boots'), tall = boots === 'boots_travel', cape = part('back'), hood = part('head') === 'hood', glove = part('hands');
   const skin = paint(SKINS[look.skin], 1), hc = HAIRS[look.tint], hair = paint(hc, 1), hair2 = paint(new T.Color(num(hc)).multiplyScalar(1.45).lerp(new T.Color(0xffe2b8), .015).getHex(), 1), tunic = paint(top ? DYES[+(wear.torso.split(':')[1] ?? 0)] : LINEN, !top), pants = paint(legs ? 0x5a4d55 : LINEN, !legs), leather = paint(0x7a4a2b), hide = paint(0x9c7146), gold = paint(0xdfa648, 1), wrap = paint(0xe6d3b0), dark = paint(0x3a241c, 1), shoe = paint(tall ? 0x5a3827 : 0x8d5430);
-  const root = new T.Group(), hip = joint(root, 0, .66), body = joint(hip), P = { root, hip, body, legs: [], arms: [], upright: [] }, half = Math.PI / 2; root.scale.set(A.size * (girl ? .97 : 1) * (A.beard ? 1.14 : 1), A.size * (girl ? .97 : 1), A.size * (A.beard ? 1.14 : 1));
+  const root = new T.Group(), hip = joint(root, 0, .66), body = joint(hip), P = { root, hip, body, legs: [], arms: [], upright: [], stride: top === 'dress' ? .4 : .66 }, half = Math.PI / 2; root.scale.set(A.size * (girl ? .97 : 1) * (A.beard ? 1.14 : 1), A.size * (girl ? .97 : 1), A.size * (A.beard ? 1.14 : 1));
 
   for (const s of [-1, 1]) {
     const thigh = joint(hip, s * .105 * (girl ? .95 : 1)), shin = joint(thigh, 0, -.27), foot = joint(shin, 0, -.27); P.legs.push([thigh, shin, foot]);
@@ -103,7 +103,12 @@ export function build(spec) {
 
   const wide = pts => pts.map(q => [+(q[0] * w).toFixed(4), q[1]]);
   add(body, turned(wide([[.255, -.13], [.232, -.05], [.19, .06], [.196, .2], [.2, .33], [.15, .43], [.075, .475], [.001, .48]])), tunic, undefined, undefined, [1.02, 1, .82]); add(body, tube(.06, .07, .14), skin, [0, .47, 0]);
-  if (top) {
+  if (top && top !== 'tunic') {
+    add(body, ring(.105, .024), paint(0xf2e6cb), [0, .455, .005], [half + .12, 0, 0], [1.1, 1, .9]); if (top !== 'dress') add(body, tube(.214 * w, .222 * w, .05), leather, [0, .04, 0], undefined, [1.02, 1, .86]);
+    if (top === 'dress') { add(body, turned([[.188, .09], [.215, .02], [.275, -.14], [.345, -.36], [.352, -.4], [.3, -.385], [.001, -.3]]), tunic, undefined, undefined, [1.02, 1, .96]); add(body, ring(.342, .016), paint(0xf2e6cb), [0, -.375, 0], [half, 0, 0], [1.02, .96, 1], false); add(body, tube(.2 * w, .206 * w, .05), paint(0xf2e6cb), [0, .075, 0], undefined, [1.02, 1, .88]); }
+    if (top === 'apron') { const front = (key, pts, wide) => once(key, () => new T.LatheGeometry(new T.SplineCurve(pts.map(q => new T.Vector2(...q))).getPoints(14), 20, -wide, wide * 2)), hideA = paint(0x7d5233, 0, 1); add(body, front('bib', [[.262, -.2], [.248, -.06], [.216, .06], [.214, .2], [.218, .34]], .95), hideA, undefined, undefined, [1.04, 1, .9]); add(hip, front('skirt', [[.29, -.34], [.268, -.18], [.255, -.08]], 1.15), hideA, undefined, undefined, [1.04, 1, .95]); for (const s of [-1, 1]) add(body, slab(.03, .2, .02, .006), leather, [s * .1, .4, .13], [-.5, 0, s * -.2]); add(body, slab(.1, .07, .02, .008), paint(0x6a4329), [.02, .17, .2], [-.05, 0, 0]); }
+  }
+  if (top === 'tunic') {
     add(body, ring(.25 * w, .013), gold, [0, -.118, 0], [half, 0, 0], [1.02, .82, 1], false); add(body, turned(wide([[.247, -.075], [.228, -.01], [.202, .06], [.207, .2], [.212, .32], [.165, .42], [.001, .44]])), paint(0x86552f), undefined, undefined, [1.02, 1, .84]);
     add(body, tube(.212 * w, .217 * w, .055), leather, [0, .055, 0], undefined, [1.02, 1, .86]); add(body, slab(.085, .07, .03, .01), gold, [0, .055, .18 * w + .004]); add(body, slab(.045, .034, .034, .006), leather, [0, .055, .184 * w + .004], undefined, undefined, false); add(body, slab(.012, .3, .02, .004), dark, [0, .25, .176 * w], [-.04, 0, 0], undefined, false);
     add(body, slab(.12, .11, .08, .02), leather, [.19 * w, -.02, .1], [0, .9, 0]); add(body, slab(.125, .055, .09, .02), hide, [.192 * w, .02, .102], [0, .9, 0]); add(body, ball(.012), gold, [.232 * w, 0, .13], undefined, undefined, false);
@@ -140,6 +145,7 @@ export function build(spec) {
 function holding(P, main, off) {
   const [right, left] = P.arms.map(a => a[2]), leather = paint(0x6b4630), gold = paint(0xb98a45, 1), iron = paint(0xc6c3b8, 1); P.hold = [main && main !== 'bow', off || main === 'bow'];
   if (main === 'sword' || main === 'dagger') { const l = main === 'sword' ? .62 : .3, g = joint(right, 0, 0, .01); g.rotation.set(1.95, 0, -.18); add(g, tube(.018, .02, .17), leather); add(g, ball(.03), gold, [0, -.1, 0]); add(g, slab(main === 'sword' ? .2 : .13, .035, .04, .012), gold, [0, .09, 0]); add(g, once('blade' + l, () => { const b = new T.Shape(); b.moveTo(-.036, 0); b.lineTo(-.03, l - .1); b.lineTo(0, l); b.lineTo(.03, l - .1); b.lineTo(.036, 0); const q = new T.ExtrudeGeometry(b, { depth: .006, bevelSize: .006, bevelThickness: .01, bevelSegments: 2 }); q.translate(0, 0, -.003); return q; }), iron, [0, .105, 0]); add(g, slab(.012, l - .18, .03, .004), paint(0x9a9489, 1), [0, .105 + l * .4, 0], undefined, undefined, false); if (main === 'sword') for (const [x, y] of [[.018, .3], [-.016, .5]]) add(g, ball(.014), paint(0xa8643a, 1), [x, y, .01], undefined, [1, 1.6, .5], false); }
+  if (main === 'hammer') { const g = joint(right, 0, 0, .01); g.rotation.set(1.95, 0, -.1); add(g, tube(.018, .02, .42), paint(0x9a7048), [0, .1, 0]); add(g, slab(.09, .09, .2, .016), paint(0x8d8f92, 1), [0, .32, 0]); }
   if (main === 'staff') { const g = joint(right, 0, 0, .02); P.upright.push([g, 0]); add(g, tube(.022, .026, 1.5), paint(0xa57d52), [0, .22, 0]); add(g, ring(.055, .016), gold, [0, .95, 0], [Math.PI / 2, 0, 0]); add(g, ball(.075), paint(0x5fc4c0, 1), [0, 1.03, 0], undefined, [.85, 1.2, .85]); }
   if (main === 'bow') { const g = joint(left, 0, 0, .02); P.upright.push([g, 1]); add(g, once('bow', () => { const q = new T.TorusGeometry(.52, .02, 8, 36, 2); q.rotateZ(-1); q.translate(-.52, 0, 0); q.rotateY(-Math.PI / 2); return q; }), paint(0x8a5a34)); add(g, tube(.004, .004, .87), paint(0xf0e6cc, 1), [0, 0, -.24], undefined, undefined, false); add(g, tube(.028, .028, .14), leather); }
   if (off === 'buckler') { const g = joint(P.arms[1][1], .075, -.07); g.rotation.y = Math.PI / 2; add(g, turned([[.001, .06], [.1, .05], [.19, .02], [.2, -.01], [.001, -.012]]), paint(0x95603a), undefined, [Math.PI / 2, 0, 0]); add(g, ring(.195, .02), iron); add(g, ball(.055), gold, [0, 0, .05]); }
@@ -161,13 +167,16 @@ function drape(C, b, walk) {
   C.rim.forEach(([o, n], i) => { A.fromBufferAttribute(p, o); B.fromBufferAttribute(p, n).sub(A).normalize(); h.setXYZ(i * 2, A.x + B.x * .006, A.y + B.y * .006, A.z + B.z * .006); h.setXYZ(i * 2 + 1, A.x - B.x * .014, A.y - B.y * .014, A.z - B.z * .014); });
   p.needsUpdate = h.needsUpdate = true; C.sheet.computeVertexNormals(); C.sheet.computeBoundingSphere(); C.hem.computeBoundingSphere();
 }
-/** t: 0 to 1 through two steps. */
-export function pose(P, t, walk, blink) {
-  const b = t * Math.PI * 2, sin = Math.sin; P.setFace(!!blink); P.hip.position.y = .66 + (walk ? Math.abs(Math.cos(b)) * .03 - .02 : 0);
-  P.legs.forEach(([thigh, shin, foot], i) => { const q = b + (i ? Math.PI : 0), k = walk ? Math.max(0, Math.cos(q)) * .95 + .08 : .02; thigh.rotation.set(walk ? -sin(q) * .66 : 0, 0, (i ? 1 : -1) * .03); shin.rotation.x = k; foot.rotation.x = walk ? -thigh.rotation.x - k + (sin(q) > 0 ? -.25 : -.55) * sin(q) : 0; });
+/** act: 'walk', 'stand', 'sit', 'sleep' or 'work'. t: 0 to 1 through two steps, or one stroke of work. */
+export function pose(P, act, t = 0, blink = false) {
+  const walk = act === 'walk', b = t * Math.PI * 2, sin = Math.sin; P.setFace(blink || act === 'sleep'); P.hip.rotation.set(0, 0, 0); P.hip.position.z = 0; P.hip.position.y = .66 + (walk ? Math.abs(Math.cos(b)) * .03 - .02 : 0);
+  P.legs.forEach(([thigh, shin, foot], i) => { const q = b + (i ? Math.PI : 0), k = walk ? Math.max(0, Math.cos(q)) * .95 + .08 : .02; thigh.rotation.set(walk ? -sin(q) * P.stride : 0, 0, (i ? 1 : -1) * .03); shin.rotation.x = k; foot.rotation.x = walk ? -thigh.rotation.x - k + (sin(q) > 0 ? -.25 : -.55) * sin(q) : 0; });
   P.arms.forEach(([upper, fore], i) => { const q = b + (i ? 0 : Math.PI), held = P.hold[i], k = held ? .35 : 1; upper.rotation.set((walk ? -sin(q) * .7 * k : 0) - (held ? .15 : 0), 0, (i ? 1 : -1) * (P.cloth ? .25 : .17)); fore.rotation.x = -(walk ? .35 + .25 * Math.max(0, sin(q)) * k : .18) - (held ? .25 : 0); });
+  if (act === 'sit') { P.hip.position.y = .5; for (const [thigh, shin, foot] of P.legs) { thigh.rotation.x = -1.45; shin.rotation.x = 1.4; foot.rotation.x = .05; } P.arms.forEach(([upper, fore], i) => { upper.rotation.x = -.75; fore.rotation.x = -.8; }); }
+  if (act === 'sleep') { P.hip.rotation.x = -Math.PI / 2; P.hip.position.y = .3; P.hip.position.z = .1; P.arms.forEach(([upper, fore], i) => { upper.rotation.set(-.35, 0, (i ? 1 : -1) * .12); fore.rotation.set(-1.1, 0, 0); }); }
+  if (act === 'work') { const up = t < .6 ? Math.sin(t / .6 * Math.PI / 2) : 1 - ((t - .6) / .4) ** 2, [[ur, fr], [ul, fl]] = P.arms; ur.rotation.set(-.55 - 1.9 * up, 0, -.4); fr.rotation.x = -.55 - .5 * up; ul.rotation.set(-.7, 0, .12); fl.rotation.x = -.7; }
   for (const [g, i] of P.upright) g.rotation.set(-P.arms[i][0].rotation.x - P.arms[i][1].rotation.x, 0, -P.arms[i][0].rotation.z);
-  P.body.rotation.set(walk ? .06 : 0, walk ? sin(b) * .1 : 0, 0); P.head.rotation.set(-.15, walk ? -sin(b) * .07 : 0, walk ? sin(b) * .02 : 0); if (P.tail) P.tail.rotation.x = walk ? .5 + sin(b * 2) * .12 : 0; if (P.wag) P.wag.rotation.y = walk ? sin(b) * .25 : .12; if (P.cloth) drape(P.cloth, b, walk);
+  P.body.rotation.set(walk ? .06 : act === 'work' ? .22 - .2 * Math.sin(Math.min(1, t / .6) * Math.PI) : 0, walk ? sin(b) * .1 : 0, 0); P.head.rotation.set(act === 'sleep' ? -.05 : -.15, walk ? -sin(b) * .07 : 0, walk ? sin(b) * .02 : 0); if (P.tail) P.tail.rotation.x = walk ? .5 + sin(b * 2) * .12 : 0; if (P.wag) P.wag.rotation.y = walk ? sin(b) * .25 : .12; if (P.cloth) drape(P.cloth, b, walk);
 }
 /** Only the cloth is made for one person; everything else is shared. */
 export const discard = P => { P.cloth?.sheet.dispose(); P.cloth?.hem.dispose(); };

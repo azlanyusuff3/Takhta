@@ -5,29 +5,49 @@ import { SPRITES } from '../data/manifest.js';
 import { readClock } from '../core/clock.js';
 import { clamp, lerp } from '../core/math.js';
 import { Ground } from './ground.js';
-import { figure, FIGURE, BLINK, STAND, walkFrame } from './figure.js';
+import { figure, ready, FIGURE, BLINK, SIT, SLEEP, STAND, STROKES, WORK, walkFrame } from './figure.js';
+import { FURNITURE, RESIDENT } from '../data/village.js';
+import { onGround } from '../data/items.js';
+import { ROOM_Y } from '../world/land.js';
 import { wearOf } from '../sim/person.js';
-import { isArt, shadow, sprite, trunk } from './assets.js';
+import { isArt, shadow, sprite, texture, trunk } from './assets.js';
 
 const ARCH = 28, SHADOW = { oak_a: 74, oak_b: 80, bramble: 36, rock_large: 38, rock_small: 21, log: 36, cairn: 18, bank_rock: 29, reeds: 0, cattail: 0 };
 export class Renderer {
-  constructor(canvas, camera) { this.cv = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.cam = camera; this.fades = new Map(); this.opt = { labels: true, debug: false, dpr: 2 }; this.stats = { ms: 0, items: 0 }; this.resize(); }
-  setLand(land) { this.land = land; this.ground = new Ground(land); this.fades.clear(); }
+  constructor(canvas, camera) { this.cv = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.cam = camera; this.fades = new Map(); this.last = new Map(); this.opt = { labels: true, debug: false, dpr: 2 }; this.stats = { ms: 0, items: 0 }; this.resize(); }
+  setLand(land) { this.land = land; this.ground = new Ground(land); this.fades.clear(); this.last.clear(); }
   /** Who and what to draw for a person; worked out again only when it may have changed. */
-  spec(w, person) { const p = w.people[person]; return { ancestry: p.ancestry, look: p.look, wear: wearOf(w, person) }; }
+  spec(w, person, act) {
+    const p = w.people[person], wear = wearOf(w, person); if (act === 'work') wear.main = RESIDENT[p.who]?.tool || 'hammer'; if (act === 'sleep') for (const k of ['main', 'off', 'back', 'pack', 'head']) delete wear[k]; if (act === 'sit' || act === 'work') { delete wear.off; if (act === 'sit') delete wear.main; }
+    return { ancestry: p.ancestry, look: p.look, wear };
+  }
+  /** What to draw for one body at (sx, sy). */
+  body(w, a, time, at) {
+    const act = a.pose?.act, n = +a.id.slice(1), frame = a.moving ? walkFrame(a.step) : act === 'sleep' ? SLEEP : act === 'sit' ? SIT : act === 'work' ? WORK + Math.floor(time * 5.5 + n) % (STROKES + 2) % STROKES : (time + n * 1.7) % 4.2 < .14 ? BLINK : STAND;
+    return { actor: a.id, name: 'actor', spec: this.spec(w, a.person, act), dir: act === 'sleep' ? 'SW' : a.dir, frame, ...at };
+  }
+  /** New pictures of other people are made one per frame; until then their last one stays. */
+  person(i, px, me) {
+    const g = this.g; let v = [i.spec, i.dir, i.frame, px]; if (i.actor !== me && !ready(...v)) { const l = this.last.get(i.actor); if (this.budget < 1 && l && ready(l[0], l[1], l[2], px)) { v = [l[0], l[1], l[2], px]; this.more = true; } else this.budget--; }
+    this.last.set(i.actor, v); g.drawImage(figure(...v), i.sx + FIGURE.x, i.sy + FIGURE.y, FIGURE.w, FIGURE.h);
+  }
   resize() { const d = this.dpr = Math.min(devicePixelRatio || 1, this.opt.dpr), W = innerWidth, H = innerHeight; this.cv.width = Math.round(W * d); this.cv.height = Math.round(H * d); this.cam.size(W, H); }
   /** Returns true if it needs another frame soon (ground still loading, or a canopy still fading). */
   draw(dt, time, alpha, prev, extra) {
     const t0 = performance.now(), { g, cam, land } = this, w = land.world, z = cam.zoom, px = z * this.dpr, ox = isoX(cam.x, cam.y), oy = isoY(cam.x, cam.y);
     const view = [ox - cam.W / 2 / z, oy - cam.H / 2 / z, ox + cam.W / 2 / z, oy + cam.H / 2 / z];
+    this.budget = 1; this.more = false; const hall = land.inside(w.actors[w.player.actor].x, w.actors[w.player.actor].y); if (hall) return this.room(hall, w, time, alpha, prev, extra, t0);
     const base = () => g.setTransform(px, 0, 0, px, this.cv.width / 2 - ox * px, this.cv.height / 2 - oy * px);
     base(); g.imageSmoothingQuality = 'high'; let more = this.ground.draw(g, view, px, extra.bakeAll ? 999 : 2);
     if (z > .3) this.water(view, time);
 
     const [x0, y0, x1, y1] = tileBounds(view[0] - 120, view[1] - 40, view[2] + 120, view[3] + 270);
     const seen = (sx, sy, r, up) => sx > view[0] - r && sx < view[2] + r && sy > view[1] - 40 && sy < view[3] + up;
-    const items = [], me = w.player.actor; let hero = null;
-    for (const p of land.props(x0, y0, x1, y1)) { if (PROPS[p.kind]?.flat) continue; const sx = isoX(p.x, p.y), sy = isoY(p.x, p.y); if (seen(sx, sy, 130, 270)) items.push({ key: p.x + p.y - (p.gone ? .3 : 0), name: p.gone ? 'bramble_cut' : p.kind, id: p.id, x: p.x, y: p.y, sx, sy }); }
+    const items = [], me = w.player.actor; let hero = null; const houses = land.houses.filter(h => h.x1 > x0 && h.x0 < x1 && h.y1 > y0 && h.y0 < y1);
+    for (const h of houses) { h.key = (h.x0 + h.x1 + h.y0 + h.y1) / 2; const x = (h.x0 + h.x1) / 2, y = (h.y0 + h.y1) / 2; items.push({ key: h.key, name: h.place.kind, house: h, id: h.id, x, y, sx: isoX(x, y), sy: isoY(x, y) }); }
+    /** A wide building has no single depth either: compare with its nearest corner. */
+    const sorted = (key, x, y) => { for (const h of houses) if (x > h.x0 - 3 && x < h.x1 + 3 && y > h.y0 - 3 && y < h.y1 + 3) key = x >= h.x1 || y >= h.y1 ? Math.max(key, h.key + .001) : Math.min(key, h.key - .001); return key; };
+    for (const p of land.props(x0, y0, x1, y1)) { if (PROPS[p.kind]?.flat) continue; const sx = isoX(p.x, p.y), sy = isoY(p.x, p.y); if (seen(sx, sy, 130, 270)) items.push({ key: sorted(p.x + p.y - (p.gone ? .3 : 0), p.x, p.y), name: p.gone ? 'bramble_cut' : p.kind, id: p.id, x: p.x, y: p.y, sx, sy }); }
     // bridges: the deck goes down first, rails are cut into one-tile slices and sorted with everybody else
     const rails = [];
     for (const k of bandsIn(y0, y1)) for (let j = Math.floor(x0 / 40); j <= Math.floor(x1 / 40); j++) {
@@ -36,20 +56,21 @@ export class Renderer {
       for (let i = 0; i < BRIDGE.l; i++) { const y = b.y0 + i; rails.push({ X: b.x1, y0: y, y1: y + 1, key: b.x1 + y + .5 }); items.push({ key: b.x1 + y + .5, name: 'bridge_02', slice: i, sx, sy, x: b.x1, y: y + .5 }); }
     }
     for (const id in w.actors) {
-      const a = w.actors[id], p = prev[id] || a, x = lerp(p.x, a.x, alpha), y = lerp(p.y, a.y, alpha), b = land.onBridge(x, y); let key = x + y;
+      const a = w.actors[id]; if (a.y > ROOM_Y - 8 || a.x < x0 || a.x > x1 || a.y < y0 || a.y > y1) continue; const p = prev[id] && Math.abs(prev[id].y - a.y) + Math.abs(prev[id].x - a.x) < 4 ? prev[id] : a, x = lerp(p.x, a.x, alpha), y = lerp(p.y, a.y, alpha), b = land.onBridge(x, y); let key = x + y;
       const t = b ? (y - b.y0) / BRIDGE.l : 0, sx = isoX(x, y), sy = isoY(x, y) - (b ? ARCH * 4 * t * (1 - t) : 0);
       // a long thin rail has no single depth: decide by which side of it the body stands on
       for (const r of rails) if (Math.abs(x - r.X) < 1.6 && y > r.y0 - 1.6 && y < r.y1 + 1.6) key = x < r.X ? Math.min(key, r.key - .001) : Math.max(key, r.key + .001);
-const it = { key, actor: id, name: 'actor', spec: this.spec(w, a.person), dir: a.dir, frame: a.moving ? walkFrame(a.step) : (time + 1.7 * sx) % 4.2 < .14 ? BLINK : STAND, x, y, sx, sy }; items.push(it); if (id === me) hero = it;
+const it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy }); items.push(it); if (id === me) hero = it;
     }
-    for (const i of Object.values(w.items)) if (i.at.person === undefined && i.at.x > x0 && i.at.x < x1 && i.at.y > y0 && i.at.y < y1) items.push({ key: i.at.x + i.at.y - .2, name: 'icon/' + i.kind, id: i.id, x: i.at.x, y: i.at.y, sx: isoX(i.at.x, i.at.y), sy: isoY(i.at.x, i.at.y) });
+    for (const i of Object.values(w.items)) if (onGround(i) && i.at.x > x0 && i.at.x < x1 && i.at.y > y0 && i.at.y < y1) items.push({ key: sorted(i.at.x + i.at.y - .2, i.at.x, i.at.y), name: 'icon/' + i.kind, id: i.id, x: i.at.x, y: i.at.y, sx: isoX(i.at.x, i.at.y), sy: isoY(i.at.x, i.at.y) });
     items.sort((p, q) => p.key - q.key);
     const dark = shadow(); for (const i of items) { const r = i.actor ? 24 : (SHADOW[i.name] || (i.name.startsWith('icon/') ? 14 : 0)) * 1.2; if (r) g.drawImage(dark, i.sx - r + (i.actor ? 0 : r * .1), i.sy - r * .48, r * 2, r * .96); }
     if (extra.target) this.marker(extra.target, time);
     for (const i of items) {
-      if (i.actor) { g.drawImage(figure(i.spec, i.dir, i.frame, px), i.sx + FIGURE.x, i.sy + FIGURE.y, FIGURE.w, FIGURE.h); continue; }
+      if (i.actor) { this.person(i, px, me); continue; }
       const q = sprite(i.name, px), S = SPRITES[i.name];
       if (i.slice !== undefined) { const u = TW / 2, cut = isoX(0, 0) + (BRIDGE.w / 2 + BRIDGE.l / 2 - i.slice - 1) * u, a = i.slice === BRIDGE.l - 1 ? q.x : cut, b = i.slice === 0 ? q.x + q.w : cut + u, k = q.sw / q.w; g.drawImage(q.image, q.sx + (a - q.x) * k, q.sy, (b - a) * k, q.sh, i.sx + a, i.sy + q.y, b - a, q.h); continue; }
+      if (i.house) { const h = i.house, hide = hero && hero.key < i.key && hero.sx > isoX(h.x0, h.y1) - 20 && hero.sx < isoX(h.x1, h.y0) + 20 && hero.sy > i.sy - S.h - 10, was = this.fades.get(i.id) ?? 1, to = hide ? .3 : 1, a = Math.abs(to - was) < .02 ? to : was + (to - was) * (1 - Math.exp(-dt * 10)); if (a !== to) more = true; if (a === 1) this.fades.delete(i.id); else this.fades.set(i.id, a); g.globalAlpha = a; g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h); g.globalAlpha = 1; continue; }
       if (S.fade) {
         const hide = hero && hero.key < i.key && Math.abs(hero.sx - i.sx) < 92 && hero.sy < i.sy - 4 && hero.sy > i.sy - S.h - 4, was = this.fades.get(i.id) ?? 1, to = hide ? .22 : 1, a = Math.abs(to - was) < .02 ? to : was + (to - was) * (1 - Math.exp(-dt * 10));
         if (a !== to) more = true; if (a === 1) this.fades.delete(i.id); else {
@@ -61,7 +82,31 @@ const it = { key, actor: id, name: 'actor', spec: this.spec(w, a.person), dir: a
     this.light(w.clock.tick); base();
     if (this.opt.labels && extra.labels && hero) this.labels(items, hero, z);
     if (this.opt.debug) this.debug(x0, y0, x1, y1, z);
-    this.stats = { ms: performance.now() - t0, items: items.length, tiles: this.ground.map.size, chunks: land.chunks.map.size }; return more;
+    this.stats = { ms: performance.now() - t0, items: items.length, tiles: this.ground.map.size, chunks: land.chunks.map.size }; return more || this.more;
+  }
+  /** A room, seen with its two near walls taken away. Drawn around its own corner, so numbers stay small. */
+  room(h, w, time, alpha, prev, extra, t0) {
+    const { g, cam } = this, z = cam.zoom, px = z * this.dpr, [W, D] = h.kind.room, cx = cam.x - h.ox, cy = cam.y - h.oy, ox = isoX(cx, cy), oy = isoY(cx, cy), me = w.player.actor, at = (x, y, up = 0) => [isoX(x, y), isoY(x, y) - up], poly = (pts, col) => { g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(...p))); g.closePath(); g.fillStyle = col; g.fill(); }, H = 158;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2b221e'; g.fillRect(0, 0, this.cv.width, this.cv.height); g.setTransform(px, 0, 0, px, this.cv.width / 2 - ox * px, this.cv.height / 2 - oy * px); g.imageSmoothingQuality = 'high'; g.lineJoin = 'round';
+    const line = (pts, col, l) => { g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(...p))); g.strokeStyle = col; g.lineWidth = l; g.stroke(); };
+    poly([[0, 0], [W, 0], [W, D], [0, D]], '#b98f62'); const f = texture('interiors'); if (f) { const p = g.createPattern(f.image, 'repeat'); p.setTransform(new DOMMatrix().scale(f.scale)); poly([[0, 0], [W, 0], [W, D], [0, D]], p); } else for (let i = 0; i < W * 2; i++) { if (i % 2) poly([[i / 2, 0], [i / 2 + .5, 0], [i / 2 + .5, D], [i / 2, D]], 'rgba(110,70,40,.13)'); line([[i / 2, 0], [i / 2, D]], 'rgba(74,48,32,.35)', 1.2); }
+    poly([[0, 0], [W, 0], [W, 0, H], [0, 0, H]], '#e8dabb'); poly([[0, 0], [0, D], [0, D, H], [0, 0, H]], '#d3c19c'); poly([[0, 0], [W, 0], [W, 0, 20], [0, 0, 20]], '#8f6442'); poly([[0, 0], [0, D], [0, D, 20], [0, 0, 20]], '#7d5638');
+    for (const q of [[[0, 0], [0, 0, H]], [[W, 0], [W, 0, H]], [[0, D], [0, D, H]], [[0, 0, H], [W, 0, H]], [[0, 0, H], [0, D, H]]]) { line(q, '#4a3527', 11); line(q, '#7a5238', 8); }
+    const hour = readClock(w.clock.tick).t * 24, day = clamp(Math.min((hour - 5.5) / 2, (19.5 - hour) / 2), 0, 1), glass = `rgb(${52 + 150 * day | 0},${62 + 158 * day | 0},${104 + 116 * day | 0})`; for (let y = 1.2; y < D - .8; y += 2.2) { poly([[0, y, 62], [0, y + .8, 62], [0, y + .8, 118], [0, y, 118]], glass); for (const q of [[[0, y, 62], [0, y + .8, 62], [0, y + .8, 118], [0, y, 118], [0, y, 62]], [[0, y + .4, 62], [0, y + .4, 118]]]) line(q, '#6b4630', 4); }
+    const d = h.kind.door; poly([[d - .6, D - .7], [d + .6, D - .7], [d + .6, D], [d - .6, D]], '#1f6f73'); line([[d - .5, D - .6], [d + .5, D - .6], [d + .5, D - .08], [d - .5, D - .08], [d - .5, D - .6]], '#e0c58a', 2.5); line([[0, D], [d - .6, D]], '#4a3527', 7); line([[d + .6, D], [W, D], [W, 0]], '#4a3527', 7);
+    const items = [], solid = h.kind.furniture.map(([k, x, y]) => ({ k, x0: x, y0: y, x1: x + FURNITURE[k].w, y1: y + FURNITURE[k].d })).map(b => ({ ...b, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, key: b.x0 / 2 + b.x1 / 2 + b.y0 / 2 + b.y1 / 2 })), free = (key, x, y) => { for (const b of solid) if (x > b.x0 - 1.5 && x < b.x1 + 1.5 && y > b.y0 - 1.5 && y < b.y1 + 1.5) key = x >= b.x1 - .05 || y >= b.y1 - .05 ? Math.max(key, b.key + .001) : x <= b.x0 + .05 || y <= b.y0 + .05 ? Math.min(key, b.key - .001) : Math.max(key, b.key + .001); return key; };
+    for (const b of solid) items.push({ key: b.key, name: b.k, sx: isoX(b.x, b.y), sy: isoY(b.x, b.y) });
+    for (const id in w.actors) {
+      const a = w.actors[id]; if (this.land.inside(a.x, a.y) !== h) continue; const p = prev[id] && Math.abs(prev[id].y - a.y) < 2 && Math.abs(prev[id].x - a.x) < 2 ? prev[id] : a, q = a.pose, x = (q ? q.x : lerp(p.x, a.x, alpha)) - h.ox, y = (q ? q.y : lerp(p.y, a.y, alpha)) - h.oy, up = q?.act === 'sleep' ? 22 : q?.act === 'sit' ? 4 : 0, bed = q?.act === 'sleep' && solid.find(b => b.k === 'bed' && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1), key = bed ? bed.key + .002 : free(x + y, x, y);
+      items.push(this.body(w, a, time, { key, x, y, sx: isoX(x, y), sy: isoY(x, y) - up })); if (bed) items.push({ key: key + .001, name: 'blanket', sx: isoX(bed.x, bed.y), sy: isoY(bed.x, bed.y) });
+    }
+    for (const i of Object.values(w.items)) if (onGround(i) && this.land.inside(i.at.x, i.at.y) === h) { const x = i.at.x - h.ox, y = i.at.y - h.oy; items.push({ key: free(x + y - .2, x, y), name: 'icon/' + i.kind, sx: isoX(x, y), sy: isoY(x, y) }); }
+    items.sort((p, q) => p.key - q.key); const dark = shadow(); for (const i of items) if (i.actor && i.frame !== SLEEP) g.drawImage(dark, i.sx - 24, i.sy - 11.5, 48, 23);
+    if (extra.target) this.marker([extra.target[0] - h.ox, extra.target[1] - h.oy], time);
+    for (const i of items) { if (i.actor) { this.person(i, px, me); continue; } const q = sprite(i.name, px); g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h); }
+    // evenings are lit by lamps, so rooms never get as dark as the road
+    g.setTransform(1, 0, 0, 1, 0, 0); if (day < 1) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(255,196,130,${(1 - day) * .45})`; g.fillRect(0, 0, this.cv.width, this.cv.height); g.globalCompositeOperation = 'source-over'; }
+    this.stats = { ms: performance.now() - t0, items: items.length, tiles: 0, chunks: 0 }; return this.more;
   }
   water(view, time) {
     const g = this.g, seed = this.land.world.seed, [x0, y0, x1, y1] = tileBounds(...view); g.beginPath();

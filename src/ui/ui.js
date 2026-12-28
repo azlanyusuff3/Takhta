@@ -2,6 +2,7 @@ import { LANGS, setLang, t } from '../i18n/i18n.js';
 import { btn, h } from './dom.js';
 import { openCreator } from './creator.js';
 import { openBag } from './bag.js';
+import { openTalk } from './talk.js';
 import { SPEEDS, readClock } from '../core/clock.js';
 
 const $ = id => document.getElementById(id);
@@ -21,7 +22,7 @@ export class UI {
     set('hand', Math.round(c.t * 360 / 3) * 3, v => $('sun').style.transform = `rotate(${v}deg)`);
     set('paused', s.paused, v => { $('pause').dataset.on = v; $('pause').setAttribute('aria-label', t(v ? 'play' : 'pause')); $('paused').hidden = !v; });
     set('speed', s.speed + (s.held ? 'h' : ''), () => { $('speed').textContent = (s.held ? 1 : s.speed) + '×'; $('speed').classList.toggle('held', s.held); $('speed').setAttribute('aria-label', t('speed', { n: s.speed })); });
-    set('act', s.action ? s.action.type + (s.action.kind || '') : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + s.action.type, { i: s.action.kind ? t('it_' + s.action.kind).toLowerCase() : '' }); }); set('follow', s.follow, v => $('follow').hidden = v);
+    { const a = s.action, i = a && (a.kind ? t('it_' + a.kind).toLowerCase() : a.name ? t('pl_' + a.name) : a.who ? this.game.sim.world.people[a.who].name : ''); set('act', a ? a.type + i : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + a.type, { i }); }); } set('rest', s.rest || '', v => { $('rest').hidden = !v; if (v) $('rest').textContent = t(v === 'work' ? 'working' : 'sleeping'); }); set('follow', s.follow, v => $('follow').hidden = v);
   }
   stick(s) { const e = $('stick'); e.hidden = !s; if (s) { e.style.left = s.x + 'px'; e.style.top = s.y + 'px'; e.firstElementChild.style.transform = `translate(${s.dx * 34}px, ${s.dy * 34}px)`; } }
   hush() { const e = $('toast'); if (!e.querySelector('button')) e.hidden = true; }
@@ -49,6 +50,7 @@ export class UI {
   }
   create() { return openCreator(this); }
   bag() { return openBag(this); }
+  talk(who, first) { return openTalk(this, who, first); }
   /** mode: open, save, or import (text waiting to be put in a slot). */
   saves(mode, pending) {
     const g = this.game; return this.open(async () => {

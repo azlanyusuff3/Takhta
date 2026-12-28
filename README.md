@@ -1,7 +1,7 @@
 # Takhta
 An endless fantasy kingdom simulation with adventurers, diplomacy, exploration and real-time strategy.
 
-**Status:** Batch 02 of 14, Creation and equipment. People are 3D models built in code.
+**Status:** Batch 03 of 14, Village life. Playable; the buildings still use simple shapes until their art is in.
 
 ## Play
 

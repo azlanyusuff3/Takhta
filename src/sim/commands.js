@@ -9,7 +9,9 @@ import { editsAt, editsFor, tidyEdits } from '../world/land.js';
 import { schedule } from './events.js';
 import { finishOrder } from './movement.js';
 import { regrowIn } from './nature.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, onGround } from '../data/items.js';
+import { VILLAGE, TALK, countCleared, offers } from './village.js';
+import { bedFor, onSill, shut, spotOf } from './places.js';
 import { load, wornBy } from './person.js';
 
 export const REACH = 1.5;
@@ -36,11 +38,11 @@ const COMMANDS = {
     const w = sim.world, a = w.actors[actor]; if (!a) return no('no_actor');
     const p = sim.land.props(a.x - 2, a.y - 2, a.x + 2, a.y + 2).find(q => q.id === prop);
     if (!p || p.gone || !PROPS[p.kind]?.clear) return no('nothing'); if (dist(a.x, a.y, p.x, p.y) > REACH) return no('far');
-    editsFor(w, p.x, p.y).gone[p.id] = schedule(w, regrowIn(w), 'regrow', { prop: p.id, x: p.x, y: p.y }); return yes();
+    editsFor(w, p.x, p.y).gone[p.id] = schedule(w, regrowIn(w), 'regrow', { prop: p.id, x: p.x, y: p.y }); countCleared(w, a.person); return yes();
   },
   cairn(sim, { actor }) {
     const w = sim.world, a = w.actors[actor]; if (!a) return no('no_actor');
-    if (sim.land.onBridge(a.x, a.y)) return no('bridge');
+    if (sim.land.inside(a.x, a.y)) return no('indoors'); if (sim.land.onBridge(a.x, a.y)) return no('bridge');
     const id = newId(w, 'c'); editsFor(w, a.x, a.y).cairns[id] = { id, kind: 'cairn', x: a.x, y: a.y, tick: w.clock.tick }; return yes({ id });
   },
   uncairn(sim, { actor, id }) {
@@ -59,16 +61,17 @@ const COMMANDS = {
   unequip(sim, { actor, item }) { const w = sim.world, a = w.actors[actor], i = own(w, a, item); if (!i || !i.at.slot) return no('not_yours'); return change(sim, a.person, () => { i.at = { person: a.person }; }); },
   drop(sim, { actor, item }) {
     const w = sim.world, a = w.actors[actor], i = own(w, a, item); if (!i) return no('not_yours');
-    const n = Object.values(w.items).filter(o => o.at.person === undefined && dist(o.at.x, o.at.y, a.x, a.y) < .7).length, [ox, oy] = [[0, 0], [.4, 0], [0, .4], [-.4, 0], [0, -.4], [.4, .4], [-.4, -.4], [.4, -.4], [-.4, .4]][n % 9], ok = sim.land.free(a.x + ox, a.y + oy);
+    const n = Object.values(w.items).filter(o => onGround(o) && dist(o.at.x, o.at.y, a.x, a.y) < .7).length, [ox, oy] = [[0, 0], [.4, 0], [0, .4], [-.4, 0], [0, -.4], [.4, .4], [-.4, -.4], [.4, -.4], [-.4, .4]][n % 9], ok = sim.land.free(a.x + ox, a.y + oy);
     return change(sim, a.person, () => { i.at = { x: a.x + (ok ? ox : 0), y: a.y + (ok ? oy : 0) }; });
   },
   pickup(sim, { actor, item }) {
-    const w = sim.world, a = w.actors[actor], i = Object.hasOwn(w.items, item) && w.items[item]; if (!a) return no('no_actor'); if (!i || i.at.person !== undefined) return no('gone'); if (dist(a.x, a.y, i.at.x, i.at.y) > REACH) return no('far');
+    const w = sim.world, a = w.actors[actor], i = Object.hasOwn(w.items, item) && w.items[item]; if (!a) return no('no_actor'); if (!i || !onGround(i)) return no('gone'); if (dist(a.x, a.y, i.at.x, i.at.y) > REACH) return no('far');
     if (i.kind === 'coins') { w.people[a.person].gold += i.n; delete w.items[item]; return yes({ gold: i.n }); }
     const max = ITEMS[i.kind].stack, onto = max && Object.values(w.items).find(o => o.at.person === a.person && !o.at.slot && o.kind === i.kind && o.n + i.n <= max);
     if (onto) { onto.n += i.n; delete w.items[item]; delete sim.pace[a.person]; return yes(); }
     return change(sim, a.person, () => { i.at = { person: a.person }; });
   },
+  ...VILLAGE,
   pause(sim, { on }) { sim.world.clock.paused = !!on; return yes(); },
   speed(sim, { x }) { if (!SPEEDS.includes(x)) return no('speed'); Object.assign(sim.world.clock, { speed: x, paused: false }); return yes(); },
 };
@@ -84,8 +87,12 @@ export function command(sim, type, args = {}) { const f = Object.hasOwn(COMMANDS
 /** What the action button would do here. */
 export function nearbyAction(sim, actor) {
   const a = sim.world.actors[actor]; if (!a) return null; let best = null, bd = 1.1;
-  for (const i of Object.values(sim.world.items)) if (i.at.person === undefined) { const d = dist(a.x, a.y, i.at.x, i.at.y); if (d < bd) { bd = d; best = { type: 'pickup', item: i.id, kind: i.kind }; } }
-  if (best) return best; bd = REACH;
+  for (const i of Object.values(sim.world.items)) if (onGround(i)) { const d = dist(a.x, a.y, i.at.x, i.at.y); if (d < bd) { bd = d; best = { type: 'pickup', item: i.id, kind: i.kind }; } }
+  if (best) return best; const w = sim.world, room = sim.land.inside(a.x, a.y); if (a.pose) return null; bd = TALK;
+  if (room) { const b = bedFor(w, room, a.person); if (b >= 0) { const s = spotOf(sim.land, room, 'bed' + b); if (dist(a.x, a.y, s.x, s.y) < 1) return { type: 'sleep' }; } }
+  for (const o of Object.values(w.actors)) if (o !== a && o.pose?.act !== 'sleep') { const d = dist(a.x, a.y, o.x, o.y); if (d < bd) { bd = d; best = { type: 'talk', who: o.person }; } }
+  if (!room) for (const h of sim.land.houses) { const d = dist(a.x, a.y, ...h.door) * 1.2; if (d < Math.min(bd, 1.3)) { bd = d; best = { type: 'enter', place: h.id, name: h.place.kind }; } }
+  if (best) return best; if (room) return dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3 ? { type: 'leave' } : null; bd = REACH;
   for (const p of sim.land.props(a.x - 2, a.y - 2, a.x + 2, a.y + 2)) {
     const type = p.kind === 'cairn' ? 'uncairn' : PROPS[p.kind].clear && !p.gone ? 'clear' : null, d = dist(a.x, a.y, p.x, p.y);
     if (type && d <= bd) { bd = d; best = type === 'clear' ? { type, prop: p.id } : { type, id: p.id }; }

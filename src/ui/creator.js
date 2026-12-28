@@ -6,7 +6,7 @@ import { btn, h, refill } from './dom.js';
 
 const TABS = ['ancestry', 'look', 'path', 'gift', 'name'], any = l => l[Math.floor(Math.random() * l.length)], dice = () => Math.random().toString(36).slice(2, 8);
 /** The figure as it will stand on its first morning. */
-const first = f => ({ ancestry: f.ancestry, look: f.look, wear: { torso: 'tunic_worn:' + f.look.dye, legs: 'trousers_patched', boots: 'boots_worn', main: CLASSES[f.cls].main, ...(CLASSES[f.cls].off ? { off: CLASSES[f.cls].off } : {}) } });
+const first = f => ({ ancestry: f.ancestry, look: f.look, wear: { torso: (f.origin === 'commoner' ? 'shirt_linen:' : 'tunic_worn:') + f.look.dye, legs: 'trousers_patched', boots: 'boots_worn', ...(f.origin === 'commoner' ? {} : { main: CLASSES[f.cls].main, ...(CLASSES[f.cls].off ? { off: CLASSES[f.cls].off } : {}) }) } });
 
 export function openCreator(ui) {
   const f = { ...DEFAULT_HERO, name: '', look: { ...DEFAULT_LOOK }, world: '', seed: dice() }; let tab = 0;
