@@ -2,7 +2,7 @@
 
 Save version: 1 (no migrations yet). Next: Batch 02, Creation and equipment.
 
-## Batch 01 · World and camera · playable, art pending
+## Batch 01 · World and camera · complete
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -17,9 +17,10 @@ Save version: 1 (no migrations yet). Next: Batch 02, Creation and equipment.
 | Seed, edits, actor IDs, positions, camera, time persist | Done | Saved mid-journey, continues identically for 9,000 ticks |
 | Autosave (3 active minutes, on hide), 5 slots, backups | Done | Includes a sudden close with database writes blocked |
 | Export, import into a fresh profile | Done | Identical content; tampered file refused |
+| Check for a new version from the menu | Done | Updates, keeps the world, reports when offline |
 | Offline reload | Done | Server stopped and network off |
 | Shared stores for people, land, factions, orders | Done | Checked on every save and load |
-| Runtime art | **8 of 14** | In: traveller, grass, oaks, bridge. The walk sheet needs one repaint (shoulders, jagged edges). Rest in [ART_REQUESTS.md](ART_REQUESTS.md) |
+| Runtime art | Done | All 14 images imported and viewed in the game; see [ART_REQUESTS.md](ART_REQUESTS.md) |
 
 World edits a player can make now: cut back a bramble (it regrows after 3 to 5 days) and stack or collect a cairn. Neither gives an item, because inventory starts in Batch 02.
 
@@ -41,7 +42,6 @@ Drawing work per frame while walking: median about 0.4 ms, slowest about 9 ms. W
 - Any real phone or tablet, including frame rate, heat and battery
 - iPhone and Safari, Firefox
 - Installing as an app, and the phone's own Back gesture (it leaves the game after saving)
-- The remaining 6 images
 
 ### Known limits
 

@@ -47,10 +47,11 @@ export class Ground {
     for (const k of bands) {
       const pts = []; for (let x = Math.floor(x0) - 2; x <= x1 + 2; x += .1) { const r = streamAt(seed, k, x); pts.push([x, r.y, 0, 1, r.h]); }
       const strip = more => { g.beginPath(); pts.forEach(([x, y, , , h], i) => g[i ? 'lineTo' : 'moveTo'](isoX(x, y - h - more), isoY(x, y - h - more))); for (let i = pts.length; i--;) { const [x, y, , , h] = pts[i]; g.lineTo(isoX(x, y + h + more), isoY(x, y + h + more)); } g.closePath(); };
-      strip(.3); g.fillStyle = 'rgba(120,140,60,.5)'; g.fill(); strip(.14); g.fillStyle = '#9a7a52'; g.fill();
+      for (const [w, a] of [[.42, .1], [.34, .14], [.26, .2]]) { strip(w); g.fillStyle = `rgba(92,84,38,${a})`; g.fill(); }
+      strip(.13); g.fillStyle = paint('meadow_02', '#9a7a52'); g.fill(); g.fillStyle = 'rgba(84,54,30,.34)'; g.fill();
       strip(0); g.fillStyle = paint('river_bank', '#4fb0ad'); g.fill(); g.save(); g.clip();
-      strip(-.02); g.lineWidth = 9; g.strokeStyle = 'rgba(214,241,232,.5)'; g.stroke();
-      strip(-.55); g.fillStyle = 'rgba(30,110,125,.2)'; g.fill(); g.restore();
+      strip(0); for (const [w, c] of [[26, 'rgba(18,84,92,.16)'], [13, 'rgba(18,84,92,.2)'], [5, 'rgba(220,245,236,.42)']]) { g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+      g.restore();
     }
     for (const p of this.land.props(x0 - 1.5, y0 - 1.5, x1 + 1.5, y1 + 1.5).sort((a, b) => a.x + a.y - b.x - b.y)) if (PROPS[p.kind]?.flat) {
       const q = sprite(p.kind, s), x = isoX(p.x, p.y), y = isoY(p.x, p.y); g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, x + q.x, y + q.y, q.w, q.h);

@@ -64,7 +64,7 @@ export class Renderer {
       const u = ((n * .37 + time * .05) % 1 + 1) % 1, x = n * 1.1 + u * 1.1, r = streamAt(seed, k, x), y = r.y + (((n * 7) % 5 + 5) % 5 / 5 - .4) * r.h * 1.25, sx = isoX(x, y), sy = isoY(x, y), l = 15 * Math.sin(u * Math.PI);
       if (sx > view[0] - 30 && sx < view[2] + 30 && sy > view[1] - 9 && sy < view[3] + 9) { g.moveTo(sx - l, sy - l / 2); g.lineTo(sx + l, sy + l / 2); }
     }
-    g.strokeStyle = 'rgba(238,252,246,.55)'; g.lineWidth = 2.2; g.lineCap = 'round'; g.stroke();
+    g.strokeStyle = 'rgba(232,252,246,.34)'; g.lineWidth = 1.7; g.lineCap = 'round'; g.stroke();
   }
   /** Look only: time of day changes nothing in the rules until batch 12. */
   light(tick) {
