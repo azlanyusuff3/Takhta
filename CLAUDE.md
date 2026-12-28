@@ -1,6 +1,6 @@
 # TAKHTA | Claude implementation guide
 
-Claude owns all programming, integration, tests, tooling and runtime asset conversion. ChatGPT owns visual design, art direction and original source images. Azlan owns product decisions. Read GAME_DESIGN.md and art/PROMPTS.md before changing code. Do not modify other repositories. Use DesaKu for camera feel and Gempur for strategy controls if available. Keep TAKHTA independent.
+Claude owns all programming, integration, tests, tooling and runtime asset conversion. Claude also builds people, clothes and hand-held gear as 3D models in code (approved by Azlan, 28 December 2026). ChatGPT owns visual design, art direction and all other original images: terrain, buildings, scenery, icons, portraits and UI. Azlan owns product decisions. Read GAME_DESIGN.md and art/PROMPTS.md before changing code. Do not modify other repositories. Use DesaKu for camera feel and Gempur for strategy controls if available. Keep TAKHTA independent.
 
 ## How to start
 
@@ -10,7 +10,7 @@ Paste the block for one batch into Claude Code with this repository open. Each b
 
 1. Inspect the current branch, changes, existing instructions and tests. Preserve user work. For an empty project choose and document a lightweight browser stack, local assets and reproducible build. Do not require a backend. Keep source art separate from runtime bundles.
 2. Implement the selected batch as playable increments. Keep one authoritative world with stable IDs and a deterministic simulation clock separate from rendering. Stream nearby chunks, approximate distant work with scheduled events, reconcile exactly once. Use workers where profiling supports them. Validate saves before replacing a slot. Never silently discard old saves.
-3. Use art/PROMPTS.md IDs. Load through a manifest with anchors, footprints, frame order, layer order and fallback bounds. Missing images may use labelled geometric debug placeholders. Never generate final art or overwrite art sources. Record missing assets and precise template needs in ART_REQUESTS.md. Supply reference grids for ChatGPT. Keep inputs usable on touch and desktop. Separate translatable strings.
+3. Use art/PROMPTS.md IDs. Load through a manifest with anchors, footprints, frame order, layer order and fallback bounds. Missing images may use labelled geometric debug placeholders. Never generate final art, except people and what they wear or hold (src/render/model.js), and never overwrite art sources. Record missing assets and precise template needs in ART_REQUESTS.md. Supply reference grids for ChatGPT. Keep inputs usable on touch and desktop. Separate translatable strings.
 4. Run existing regressions and targeted checks below. Test mobile and desktop layouts and offline reload. Record actual devices or emulation, commands, results, performance and anything untested. Include a reproducible manual route and a deterministic fixture for rare events. Do not represent mockups or stub actions as complete.
 5. Maintain PROGRESS.md with completed criteria, pending work, migrations and asset requests. Commit only relevant files on the working branch. Report commit, changed files, how to launch and test, missing art and next batch. Stop before the next batch. If interrupted, leave the current increment runnable and report the exact remaining checks.
 

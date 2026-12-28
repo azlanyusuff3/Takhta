@@ -2,7 +2,7 @@
 
 Save version: 2. Version 1 saves open automatically (tested with a real one in `tests/fixtures`). Next: Batch 03, Village life.
 
-## Batch 02 · Creation and equipment · playable, art pending
+## Batch 02 · Creation and equipment · complete
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -16,7 +16,7 @@ Save version: 2. Version 1 saves open automatically (tested with a real one in `
 | Face, skin and feet preserved | Done | Face compared pixel for pixel; the person record does not change |
 | Invalid slots rejected | Done | Commands and damaged saves |
 | No duplication | Done | 1,000 random moves with 20 reloads |
-| Runtime art | Done, two more asked for | 12 images in; a female body is requested in [ART_REQUESTS.md](ART_REQUESTS.md) |
+| People in 3D (0.4.0) | Done | 155 pictures checked: every ancestry, look and wearable item differs and nothing is cut off; works offline; plain figures without WebGL |
 
 **Works now:** Strength (carrying), Agility (pace), Appraisal (exact worth), Spatial Storage (10 more spaces). **Chosen now, works later:** the other attributes and eight talents; the game says which batch. Food and potions have no use yet.
 
@@ -24,12 +24,12 @@ Save version: 2. Version 1 saves open automatically (tested with a real one in `
 
 - Time runs while the bag is open, so gear can be changed on a journey. Pause first to stop it.
 - Lost belongings lie along the first stretch of road, because there are no shops before Batch 03. An old save gets some near the player once.
-- People are whole painted figures, recoloured, with a changeable head. Building them from 12 separate parts was tried and dropped, because the joints showed. Until the female sheets arrive, women use the same body, slightly narrower.
-- Travel boots, bare feet and plain linen are recoloured versions of the painted clothes, not new shapes.
+- People are 3D models built in code and photographed into 2D pictures. Painted limbs, whole painted bodies and pasted clothes were tried first; joints showed, or each new garment needed every pose painted again. Saves are unaffected.
 
 ### Not tested
 
 - Everything listed under Batch 01 that needs a real phone
+- How fast a real phone draws a new 3D pose. Without a graphics card it takes about 0.1 s each, once; a walk has 12 per direction
 
 ## Batch 01 · World and camera · complete
 

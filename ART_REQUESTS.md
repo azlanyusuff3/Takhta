@@ -2,24 +2,11 @@
 
 For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) for style, then this file for exact measurements. Batch 01 is finished: leave everything in `art/source/01` unchanged ([its measurements](docs/ART_BATCH_01.md)).
 
-Status: **all 12 images are approved and in the game.** Two new ones are requested below.
+Status: **nothing is requested now.** The female traveller sheets are cancelled.
 
-## Next: the female traveller
+## People are now 3D
 
-| File | Size | What | Guide |
-|---|---|---|---|
-| `traveller_f_walk_02.png` | 1024 × 1024 | Standing, 4 facings | [guide](art/templates/02/traveller_f_walk_02.png) |
-| `traveller_f_walk.png` | 1024 × 1024 | Walk, 4 facings × 4 frames | [guide](art/templates/02/traveller_f_walk.png) |
-
-A complete painted woman, made exactly like the approved [traveller_walk_02.png](art/source/01/traveller_walk_02.png) and [traveller_walk.png](art/source/01/traveller_walk.png): same layout, scale, foot positions, steps, outline and **the same clothes in the same colours**, cut for her. Adult, five heads tall, slightly narrower shoulders. Short dark hair that stays above the scarf. Save in `art/source/02/`. Paint the standing sheet first and use her for every walking frame.
-
-The game recolours these paintings by colour, so keep each material clearly apart: warm light **skin**, slate **blue tunic**, brown **vest**, charcoal **trousers**, cream **cuffs and wraps**, brown **boots**, and a bright rust-red **scarf** all the way around the neck, with no hair over it. The painted head is replaced in the game; the scarf hides the join.
-
-In all passing frames the lifted foot stays low, about ankle height.
-
-## How people are drawn
-
-A person is one **finished painted figure**, never assembled from limbs: that was tried, and the joints showed. The game recolours skin, tunic, trousers and boots, sets the chosen head into the scarf, and adds cloak, pack and weapon. From now on **a new outfit is a new pair of complete sheets** (standing and walking) like the two above. The limb and clothing parts in `ancestry.png` and `wardrobe.png` are kept only as a reserve.
+People, hair, clothes and hand-held gear are built in code ([model.js](src/render/model.js)), so ChatGPT no longer paints bodies, walking sheets, limbs or wearable layers. The painted traveller, `ancestry`, `face`, `hair`, `wardrobe` and `starter_gear_04` stay in `art/source` as references for shape and colour, and are not loaded by the game. ChatGPT continues with terrain, buildings, scenery, inventory icons, portraits and UI.
 
 The sections below record the finished images.
 

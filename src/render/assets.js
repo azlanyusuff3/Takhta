@@ -2,16 +2,15 @@ import { ART, SPRITES } from '../data/manifest.js';
 import { READY } from '../data/art-ready.js';
 import { drawPlaceholder } from './placeholders.js';
 
-const images = {}, labels = {}, cache = new Map();
+const images = {}, cache = new Map();
 /** A missing or broken file is not an error: that art keeps its placeholder. */
 export async function loadArt() {
   await Promise.all(ART.filter(a => READY[a.id]).map(async a => {
     const i = new Image(); i.src = new URL(`../../assets/art/${a.id}.webp`, import.meta.url).href;
-    try { await i.decode(); if (READY[a.id].bodies) { const l = new Image(); l.src = i.src.replace('.webp', '.labels.png'); await l.decode(); labels[a.id] = l; } images[a.id] = i; } catch { console.warn('Art not loaded, using placeholder:', a.id); }
+    try { await i.decode(); images[a.id] = i; } catch { console.warn('Art not loaded, using placeholder:', a.id); }
   }));
 }
 export const image = id => images[id];
-export const labelsOf = id => labels[id];
 export const isArt = name => !!images[SPRITES[name]?.art];
 export const texture = id => images[id] && { image: images[id], scale: ART.find(a => a.id === id).scale / READY[id].k };
 

@@ -5,7 +5,7 @@ import { SPRITES } from '../data/manifest.js';
 import { readClock } from '../core/clock.js';
 import { clamp, lerp } from '../core/math.js';
 import { Ground } from './ground.js';
-import { figure, FIGURE } from './figure.js';
+import { figure, FIGURE, BLINK, STAND, walkFrame } from './figure.js';
 import { wearOf } from '../sim/person.js';
 import { isArt, shadow, sprite, trunk } from './assets.js';
 
@@ -40,7 +40,7 @@ export class Renderer {
       const t = b ? (y - b.y0) / BRIDGE.l : 0, sx = isoX(x, y), sy = isoY(x, y) - (b ? ARCH * 4 * t * (1 - t) : 0);
       // a long thin rail has no single depth: decide by which side of it the body stands on
       for (const r of rails) if (Math.abs(x - r.X) < 1.6 && y > r.y0 - 1.6 && y < r.y1 + 1.6) key = x < r.X ? Math.min(key, r.key - .001) : Math.max(key, r.key + .001);
-const it = { key, actor: id, name: 'actor', spec: this.spec(w, a.person), dir: a.dir, frame: a.moving ? Math.floor(a.step / .31) % 8 : 8, x, y, sx, sy }; items.push(it); if (id === me) hero = it;
+const it = { key, actor: id, name: 'actor', spec: this.spec(w, a.person), dir: a.dir, frame: a.moving ? walkFrame(a.step) : (time + 1.7 * sx) % 4.2 < .14 ? BLINK : STAND, x, y, sx, sy }; items.push(it); if (id === me) hero = it;
     }
     for (const i of Object.values(w.items)) if (i.at.person === undefined && i.at.x > x0 && i.at.x < x1 && i.at.y > y0 && i.at.y < y1) items.push({ key: i.at.x + i.at.y - .2, name: 'icon/' + i.kind, id: i.id, x: i.at.x, y: i.at.y, sx: isoX(i.at.x, i.at.y), sy: isoY(i.at.x, i.at.y) });
     items.sort((p, q) => p.key - q.key);

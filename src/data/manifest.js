@@ -2,7 +2,6 @@
 // the renderer, the placeholders, the importer (tools/art.mjs) and the
 // templates (tools/templates.mjs). Pixel values are for the SOURCE image.
 // `scale` = logical map pixels per source pixel. Terrain diamond = 128 x 64 logical.
-import { PART_SHEETS } from './parts.js';
 const cells = (names, extra = {}) => names.map(([name, scale, h]) => ({ name, scale, h, ...extra }));
 
 export const ART = [
@@ -16,15 +15,11 @@ export const ART = [
   { id: 'woodland', kind: 'sprite', name: 'oak_a', size: [1024, 1024], scale: .3, anchor: [512, 944], h: 262, fade: 66, use: 'Oak, round crown' },
   { id: 'woodland_02', kind: 'sprite', name: 'oak_b', size: [1024, 1024], scale: .3, anchor: [512, 944], h: 244, fade: 60, use: 'Oak, leaning, wider crown' },
   { id: 'woodland_03', kind: 'sheet', size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Forest floor', cells: cells([['bramble', .24, 62], ['bramble_cut', .2, 18], ['rock_large', .27, 74], ['rock_small', .17, 34], ['log', .24, 40], ['cairn', .15, 48]]) },
-  { id: 'traveller_base', kind: 'reference', size: [1536, 1024], use: 'Front, side and back turnaround. Design reference, not loaded by the game.' },
-  { id: 'traveller_walk', kind: 'walk', size: [1024, 1024], cell: 256, anchor: [128, 224], scale: .5, rows: ['SW', 'SE', 'NE', 'NW'], frames: ['left step', 'passing', 'right step', 'passing'], use: 'F traveller, 4 facings x 4 frames' },
-  { id: 'traveller_walk_02', kind: 'stand', size: [1024, 1024], cell: 512, anchor: [256, 448], scale: .25, rows: ['SW', 'SE', 'NE', 'NW'], use: 'F traveller standing still, one cell per facing' },
-  { id: 'traveller_f_walk_02', kind: 'stand', batch: 2, size: [1024, 1024], cell: 512, anchor: [256, 448], scale: .25, rows: ['SW', 'SE', 'NE', 'NW'], use: 'Female traveller standing' },
-  { id: 'traveller_f_walk', kind: 'walk', batch: 2, size: [1024, 1024], cell: 256, anchor: [128, 224], scale: .5, rows: ['SW', 'SE', 'NE', 'NW'], frames: ['left step', 'passing', 'right step', 'passing'], use: 'Female traveller walking' },
+  // Painted people from the first tries. Kept in art/source as a reference for clothes and colours; people are now 3D (src/render/model.js).
+  ...[['traveller_base', [1536, 1024]], ['traveller_walk', [1024, 1024]], ['traveller_walk_02', [1024, 1024]], ['ancestry', [1536, 1024], 2], ['ancestry_02', [1536, 512], 2], ['face', [1536, 512], 2], ['hair', [1536, 1024], 2], ['wardrobe', [1536, 1024], 2], ['wardrobe_02', [1536, 1024], 2], ['wardrobe_03', [1536, 512], 2], ['starter_gear_04', [1536, 1024], 2]].map(([id, size, batch]) => ({ id, kind: 'reference', size, batch, use: 'Reference only, not loaded by the game' })),
   // Batch 02. Icons double as the thing lying on the ground.
   ...[['starter_gear', ['sword_rusty', 'buckler', 'pack_canvas', 'potion_red', 'staff_ash', 'bow_short']], ['starter_gear_02', ['tunic_worn', 'trousers_patched', 'boots_worn', 'boots_travel', 'cloak_moss', 'cloak_teal']], ['starter_gear_03', ['hood_leaf', 'gloves_hide', 'ring_brass', 'bread', 'coins', 'dagger']]]
     .map(([id, names]) => ({ id, kind: 'sheet', batch: 2, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(names.map(n => ['icon/' + n, .085, 32])) })),
-  ...PART_SHEETS.map(s => ({ kind: 'parts', batch: 2, ...s })),
   { id: 'creator_ui', kind: 'picture', batch: 2, size: [1024, 1536], use: 'Backdrop of the character creator' },
 ];
 
@@ -33,6 +28,4 @@ export const SPRITES = {};
 for (const a of ART) {
   if (a.kind === 'sheet') a.cells.forEach((c, i) => { SPRITES[c.name] = { art: a.id, rect: [i % 3 * a.cell, Math.floor(i / 3) * a.cell, a.cell, a.cell], anchor: a.anchor, scale: c.scale, h: c.h }; });
   if (a.kind === 'sprite') SPRITES[a.name || a.id] = { art: a.id, rect: [0, 0, ...a.size], anchor: a.anchor, scale: a.scale, h: a.h || 200, fade: a.fade };
-  if (a.kind === 'walk') a.rows.forEach((d, r) => a.frames.forEach((_, f) => { SPRITES[`${a.id}/${d}/${f}`] = { art: a.id, rect: [f * a.cell, r * a.cell, a.cell, a.cell], anchor: a.anchor, scale: a.scale, h: 100 }; }));
-  if (a.kind === 'stand') a.rows.forEach((d, i) => { SPRITES[`${a.id.replace('_02', '')}/${d}/4`] = { art: a.id, rect: [i % 2 * a.cell, (i >> 1) * a.cell, a.cell, a.cell], anchor: a.anchor, scale: a.scale, h: 100 }; });
 }
