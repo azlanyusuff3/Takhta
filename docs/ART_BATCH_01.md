@@ -1,6 +1,6 @@
-# TAKHTA | Art requests, Batch 01
+# TAKHTA | Art requests, Batch 01 (complete)
 
-For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) first for style, then this file for exact measurements. The look is [river_hamlet.png](art/concepts/river_hamlet.png): use it as a style reference, never cut pieces from it.
+For ChatGPT. Read [art/PROMPTS.md](../art/PROMPTS.md) first for style, then this file for exact measurements. The look is [river_hamlet.png](../art/concepts/river_hamlet.png): use it as a style reference, never cut pieces from it.
 
 **Batch 01 is complete.** All 14 images are approved and in the game. Kept for reference; current requests are in [ART_REQUESTS.md](../ART_REQUESTS.md).
 
@@ -23,19 +23,19 @@ All done. Keep these images unchanged. For later batches: matte paint with a thi
 
 | # | File | Size | What | Guide |
 |---|---|---|---|---|
-| 1 | `traveller_base.png` | 1536 × 1024 | Turnaround, 3 columns | [guide](art/templates/01/traveller_base.png) |
-| 2 | `traveller_walk_02.png` | 1024 × 1024 | Standing, 4 facings | [guide](art/templates/01/traveller_walk_02.png) |
-| 3 | `meadow.png` | 1024 × 1024 | Grass texture | [guide](art/templates/01/meadow.png) |
-| 4 | `traveller_walk.png` | 1024 × 1024 | Walk, 4 facings × 4 frames | [guide](art/templates/01/traveller_walk.png) |
-| 5 | `woodland.png` | 1024 × 1024 | Oak, round crown | [guide](art/templates/01/woodland.png) |
-| 6 | `woodland_02.png` | 1024 × 1024 | Oak, leaning, wider | [guide](art/templates/01/woodland_02.png) |
-| 7 | `bridge.png` | 1536 × 1024 | Deck and back rail | [guide](art/templates/01/bridge.png) |
-| 8 | `bridge_02.png` | 1536 × 1024 | Front rail only | [guide](art/templates/01/bridge_02.png) |
-| 9 | `river_bank.png` | 1024 × 1024 | Water texture | [guide](art/templates/01/river_bank.png) |
-| 10 | `meadow_02.png` | 1024 × 1024 | Dirt lane texture | [guide](art/templates/01/meadow_02.png) |
-| 11 | `river_bank_02.png` | 1536 × 1024 | 6 waterside props | [guide](art/templates/01/river_bank_02.png) |
-| 12 | `woodland_03.png` | 1536 × 1024 | 6 forest floor props | [guide](art/templates/01/woodland_03.png) |
-| 13 | `meadow_03.png` | 1536 × 1024 | 6 small plants | [guide](art/templates/01/meadow_03.png) |
+| 1 | `traveller_base.png` | 1536 × 1024 | Turnaround, 3 columns | [guide](../art/templates/01/traveller_base.png) |
+| 2 | `traveller_walk_02.png` | 1024 × 1024 | Standing, 4 facings | [guide](../art/templates/01/traveller_walk_02.png) |
+| 3 | `meadow.png` | 1024 × 1024 | Grass texture | [guide](../art/templates/01/meadow.png) |
+| 4 | `traveller_walk.png` | 1024 × 1024 | Walk, 4 facings × 4 frames | [guide](../art/templates/01/traveller_walk.png) |
+| 5 | `woodland.png` | 1024 × 1024 | Oak, round crown | [guide](../art/templates/01/woodland.png) |
+| 6 | `woodland_02.png` | 1024 × 1024 | Oak, leaning, wider | [guide](../art/templates/01/woodland_02.png) |
+| 7 | `bridge.png` | 1536 × 1024 | Deck and back rail | [guide](../art/templates/01/bridge.png) |
+| 8 | `bridge_02.png` | 1536 × 1024 | Front rail only | [guide](../art/templates/01/bridge_02.png) |
+| 9 | `river_bank.png` | 1024 × 1024 | Water texture | [guide](../art/templates/01/river_bank.png) |
+| 10 | `meadow_02.png` | 1024 × 1024 | Dirt lane texture | [guide](../art/templates/01/meadow_02.png) |
+| 11 | `river_bank_02.png` | 1536 × 1024 | 6 waterside props | [guide](../art/templates/01/river_bank_02.png) |
+| 12 | `woodland_03.png` | 1536 × 1024 | 6 forest floor props | [guide](../art/templates/01/woodland_03.png) |
+| 13 | `meadow_03.png` | 1536 × 1024 | 6 small plants | [guide](../art/templates/01/meadow_03.png) |
 | 14 | `app_icon.png` | 1024 × 1024 | App icon, optional | none |
 
 ## The traveller (1, 2, 4)
@@ -51,7 +51,7 @@ F-rank adventurer from the concept: tousled black hair, indigo tunic, patched hi
 - SW and SE show the face in three-quarter view. NE and NW show the back. SW walks to the lower left, SE to the lower right, NE to the upper right, NW to the upper left.
 - In the guide, **blue is the character's own left side, orange the right**. Discs are the hands: Batch 02 weapons attach there, so keep hands on them within about 6 px.
 - Column 1 has the left foot forward and right arm forward; column 3 is the opposite. Columns 2 and 4 lift opposite feet. All four must look clearly different.
-- Same head size, body size and colours in all 16 cells. Exact joint positions: [traveller_joints.json](art/templates/01/traveller_joints.json).
+- Same head size, body size and colours in all 16 cells. Exact joint positions: [traveller_joints.json](../art/templates/01/traveller_joints.json).
 
 ## Textures (3, 9, 10)
 
