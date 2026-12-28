@@ -1,8 +1,10 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "265bdea78b6d",
+ "version": "22f8efe7c575",
  "files": [
   "./",
+  "assets/art/meadow.webp",
+  "assets/art/traveller_walk_02.webp",
   "assets/fonts/OFL-Alegreya.txt",
   "assets/fonts/OFL-AlegreyaSans.txt",
   "assets/fonts/alegreya-latin-500-normal.woff2",

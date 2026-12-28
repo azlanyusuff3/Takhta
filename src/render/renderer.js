@@ -36,7 +36,8 @@ export class Renderer {
       const t = b ? (y - b.y0) / BRIDGE.l : 0, sx = isoX(x, y), sy = isoY(x, y) - (b ? ARCH * 4 * t * (1 - t) : 0);
       // a long thin rail has no single depth: decide by which side of it the body stands on
       for (const r of rails) if (Math.abs(x - r.X) < 1.6 && y > r.y0 - 1.6 && y < r.y1 + 1.6) key = x < r.X ? Math.min(key, r.key - .001) : Math.max(key, r.key + .001);
-      const f = a.moving ? Math.floor(a.step / .62) % 4 : 4, it = { key, name: `${a.look}_walk/${a.dir}/${f}`, actor: id, x, y, sx, sy }; items.push(it); if (id === me) hero = it;
+      // until the walk sheet is painted, the painted standing figure glides instead of turning into a placeholder
+      const walk = `${a.look}_walk/${a.dir}/`, f = a.moving && (isArt(walk + 0) || !isArt(walk + 4)) ? Math.floor(a.step / .62) % 4 : 4, it = { key, name: walk + f, actor: id, x, y, sx, sy }; items.push(it); if (id === me) hero = it;
     }
     items.sort((p, q) => p.key - q.key);
     g.fillStyle = 'rgba(52,48,88,.2)'; g.beginPath();

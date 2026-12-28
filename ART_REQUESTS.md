@@ -2,7 +2,7 @@
 
 For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) first for style, then this file for exact measurements. The look is [river_hamlet.png](art/concepts/river_hamlet.png): use it as a style reference, never cut pieces from it.
 
-Status of every image below: **pending**. The game draws flat labelled shapes in their place until they arrive.
+Images 1 to 3 are **approved and in the game**: size, anchors, seams and scale all fit. Images 4 to 14 are **pending**; the game draws flat labelled shapes in their place.
 
 ## Rules for every image
 
@@ -19,7 +19,7 @@ How to read the numbers: *anchor* is the pixel that touches the ground at the ob
 
 ## Order of work
 
-Do 1 to 3 first and stop for a look in the game. They prove the figure, the ground and the scale before the rest is painted.
+1 to 3 are done and set the look. Next: 4 to 8, then stop for a look in the game (walk cycle, tree fade and the two bridge layers need checking together). Then 9 to 14. Match the greens of `meadow.png` and the outline weight of `traveller_walk_02.png`. Leave 1 to 3 unchanged.
 
 | # | File | Size | What | Guide |
 |---|---|---|---|---|

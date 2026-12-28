@@ -1,7 +1,7 @@
 # Takhta
 An endless fantasy kingdom simulation with adventurers, diplomacy, exploration and real-time strategy.
 
-**Status:** Batch 01 of 14, World and camera. Art is temporary geometry until ChatGPT's images arrive.
+**Status:** Batch 01 of 14, World and camera. Most art is still temporary geometry; ChatGPT's images are arriving in stages.
 
 ## Play
 
