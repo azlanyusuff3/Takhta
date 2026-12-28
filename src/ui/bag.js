@@ -18,7 +18,7 @@ export function openBag(ui) {
       return h('div', { className: 'detail' }, h('div', {}, h('b', {}, t('it_' + i.kind) + (i.n > 1 ? ` ×${i.n}` : '')), h('span', {}, t(`it_${i.kind}_d`)), h('small', {}, [K.slot ? t('sl_' + K.slot) : t('keep'), K.two && t('twoHands'), Math.round(K.kg * i.n * 10) / 10 + ' kg', p.talent === 'appraisal' ? t('worth', { n: v }) : t('worthAbout', { a: Math.max(1, Math.floor(v * .6)), b: Math.ceil(v * 1.5) })].filter(Boolean).join(' · '))),
         h('div', { className: 'do' }, i.at.slot ? h('button', { type: 'button', className: 'main', 'data-k': 'use', onclick: () => act('unequip', i.id) }, t('takeoff')) : K.slot && h('button', { type: 'button', className: 'main', 'data-k': 'use', onclick: () => act('equip', i.id) }, t(K.hold ? 'hold' : 'wear')), h('button', { type: 'button', 'data-k': 'drop', onclick: () => act('drop', i.id) }, t('drop'))));
     };
-    const figure = doll(() => ({ ancestry: p.ancestry, look: p.look, wear: wearOf(g.sim.world, a.person) }), () => a.moving, 190);
+    const figure = doll(() => ({ ancestry: p.ancestry, look: p.look, wear: wearOf(g.sim.world, a.person) }), () => a.moving, 168);
     const show = () => {
       const l = load(w, a.person), worn = wornBy(w, a.person); refill(top, [h('span', {}, t('rank', { r: p.rank })), h('span', {}, t('gold', { n: p.gold })), h('span', { className: l.over ? 'bad' : '' }, t('weight', { kg: l.kg, max: l.limit })), h('span', {}, t('room', { n: l.used, max: l.room }))]);
       refill(tabs, ['bag', 'self'].map(k => h('button', { type: 'button', 'data-k': k, 'aria-current': k === page ? 'page' : undefined, onclick: () => { page = k; show(); } }, t(k))));
