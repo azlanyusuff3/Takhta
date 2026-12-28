@@ -37,6 +37,8 @@ A character is no longer one finished picture. The game holds **painted parts on
 
 **Round B · next.** Match the outline, texture and matte finish of `wardrobe.png`.
 
+Learned from Round A, for every garment from now on: **do not show the inside of a sleeve, cuff, armhole or boot at the end where another part continues.** Paint the end closed and plain; the next part covers it. Dark openings at the joints make a figure look taken apart. The boot foot (`tboot_foot`) has no collar of its own: its top runs straight into the shaft. Seen from behind (`b/`), a foot shows the **heel**, with the toes pointing up and to the left.
+
 | # | File | Size | Cells | Guide |
 |---|---|---|---|---|
 | 5 | `starter_gear_04.png` | 1536 × 1024 | 3 × 2 of 512 | [guide](art/templates/02/starter_gear_04.png) |

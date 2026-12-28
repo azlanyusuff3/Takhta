@@ -2,7 +2,7 @@
 // Checks each image against src/data/manifest.js, removes a flat #FF00FF key if
 // there is no alpha, reports anything off, writes assets/art/*.webp and
 // src/data/art-ready.js. Never writes to art/source.
-import fs from 'node:fs/promises'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { chromium } from './pw.mjs'; import { ROOT } from './serve.mjs'; import { ART } from '../src/data/manifest.js';
+import fs from 'node:fs/promises'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { chromium } from './pw.mjs'; import { ROOT } from './serve.mjs'; import { ART } from '../src/data/manifest.js'; import { TRIM } from '../src/data/parts.js';
 const KEEP = { texture: 1, sheet: .5, sprite: .75, walk: 1, stand: .5, parts: 1, picture: 1 };   // runtime size compared with the source
 
 export async function importArt({ src = path.join(ROOT, 'art/source'), out = path.join(ROOT, 'assets/art'), ready = path.join(ROOT, 'src/data/art-ready.js') } = {}) {
@@ -10,7 +10,7 @@ export async function importArt({ src = path.join(ROOT, 'art/source'), out = pat
   const b = await chromium.launch(), p = await b.newPage(), report = [], done = {}; await fs.mkdir(out, { recursive: true });
   for (const a of ART) {
     if (!files[a.id]) { report.push([a.id, 'missing']); continue; } if (a.kind === 'reference') { report.push([a.id, 'reference only']); continue; }
-    const r = await p.evaluate(process, { a, k: KEEP[a.kind], src: 'data:image/png;base64,' + (await fs.readFile(files[a.id])).toString('base64') });
+    const r = await p.evaluate(process, { a, trim: TRIM, k: KEEP[a.kind], src: 'data:image/png;base64,' + (await fs.readFile(files[a.id])).toString('base64') });
     if (r.stop) { report.push([a.id, 'REJECTED: ' + r.stop]); continue; }
     await fs.writeFile(path.join(out, a.id + '.webp'), Buffer.from(r.url.split(',')[1], 'base64')); done[a.id] = { k: KEEP[a.kind] }; report.push([a.id, r.warn.length ? 'imported, CHECK: ' + r.warn.join('; ') : 'imported']);
   }
@@ -19,7 +19,7 @@ export async function importArt({ src = path.join(ROOT, 'art/source'), out = pat
   await fs.writeFile(ready, `// Written by tools/art.mjs. Lists the art that has been imported; the rest uses placeholders.\nexport const READY = ${JSON.stringify(done)};\n`); return report;
 }
 /* runs in the page */
-async function process({ a, k, src }) {
+async function process({ a, trim, k, src }) {
   const im = new Image(); im.src = src; await im.decode(); const [W, H] = a.size, warn = [];
   if (im.width !== W || im.height !== H) return { stop: `size is ${im.width}x${im.height}, needs ${W}x${H}` };
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const D = g.getImageData(0, 0, W, H), d = D.data, A = (x, y) => d[(y * W + x) * 4 + 3];
@@ -48,6 +48,8 @@ async function process({ a, k, src }) {
       each(i => { H2[d[i + 1]]++; n2++; }); let top = 255, sum = 0; while (top > 1 && (sum += H2[top]) < n2 * .12) top--; const gain = Math.min(1.6, Math.max(1, 246 / top)); if (gain > 1.01) each(i => { for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, d[i + j] * gain); });
     }
     g.putImageData(D, 0, 0);
+    if (a.kind === 'parts') a.cells.forEach((q, i) => { const T = trim[q.name], [X, Y, w, h] = boxes[i]; if (!T) return; g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip(); g.translate(X, Y); g.globalCompositeOperation = 'destination-out';
+      for (const poly of T.cut || []) { g.beginPath(); poly.forEach((p, n) => n ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.lineJoin = 'round'; g.fill(); } if (T.fade) { const f = g.createLinearGradient(0, T.fade[0], 0, T.fade[1]); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); g.fillStyle = f; g.fillRect(0, T.fade[0], w, h); } g.restore(); });
   }
   const o = document.createElement('canvas'); o.width = W * k; o.height = H * k; const q = o.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, o.width, o.height); return { url: o.toDataURL('image/webp', .92), warn };
 }

@@ -30,22 +30,25 @@ function compose(g, spec, dir, frame) {
   g.scale(A.size, A.size);
   const at = (name, j, tint, turn = 0, mirror = flip) => { g.save(); g.translate(...m(j)); g.rotate(turn); g.scale(mirror, 1); stamp(g, name, tint); g.restore(); };
   const limb = (name, j, k, tint, wide = 1, long = 1) => { const [x, y] = m(j), [X, Y] = m(k), p = PARTS[v + name], len = Math.hypot(X - x, Y - y), full = (p.b[1] - p.a[1]) * p.scale; g.save(); g.translate(x, y); g.rotate(Math.atan2(Y - y, X - x) - Math.PI / 2); g.scale(flip * wide, Math.max(.7, Math.min(1.2, len / full)) * long); stamp(g, v + name, tint); g.restore(); };
+  const far = P.side[1] > 0 ? P.left : P.right, near = far === P.left ? P.right : P.left;
   const boots = part('boots'), legs = part('legs'), top = part('torso'), cloak = part('back'), hood = part('head') === 'hood';
   /** Draws again only what shows above a boot's opening, so the leg goes into the boot instead of behind it. */
-  const above = (j, k, rim, draw) => { const T = g.getTransform(), [x, y] = m(j), [X, Y] = m(k); g.save(); g.translate(x, y); g.rotate(Math.atan2(Y - y, X - x) - Math.PI / 2); g.beginPath(); g.rect(-60, -90, 120, 90 + rim); g.setTransform(T); g.clip(); draw(); g.restore(); };
+  const above = (j, k, rim, draw, inner = 0) => { const T = g.getTransform(), [x, y] = m(j), [X, Y] = m(k); g.save(); g.translate(x, y); g.rotate(Math.atan2(Y - y, X - x) - Math.PI / 2); g.beginPath(); inner ? (g.rect(inner > 0 ? -60 : -1.5, rim, 61.5, 90), g.rect(-60, 14, 120, 90)) : g.rect(-60, -90, 120, 90 + rim); g.setTransform(T); g.clip(); draw(); g.restore(); };
   const leg = s => {
-    const wraps = () => legs && limb('leg_shin', s.knee, s.ankle), trousers = () => limb('leg_thigh', s.hip, s.knee, legs ? DYES[6] : LINEN, 1.14, 1.1), tall = boots === 'boots_travel', b = tall ? 'tboot' : 'boot';
+    const wraps = () => legs && limb('leg_shin', s.knee, s.ankle, undefined, 1.16), trousers = () => limb('leg_thigh', s.hip, s.knee, legs ? DYES[6] : LINEN, 1.14, 1.1), tall = boots === 'boots_travel', b = tall ? 'tboot' : 'boot';
     const foot = (name, tint) => at(v + name, s.ankle, tint, flip * (s.lift * .03 + (P.front ? 0 : .34)));
     limb('thigh', s.hip, s.knee, skin); limb('shin', s.knee, s.ankle, skin); foot('foot', skin); wraps(); if (tall) trousers();
-    if (boots) { foot(b + '_foot'); limb(b + '_cuff', s.knee, s.ankle); above(s.knee, s.ankle, tall ? 1.4 : 10, () => { limb('shin', s.knee, s.ankle, skin); wraps(); if (tall) trousers(); }); }
+    if (boots) { foot(b + '_foot'); limb(b + '_cuff', s.knee, s.ankle, undefined, tall ? 1 : 1.16, tall ? 1 : 1.04); above(s.knee, s.ankle, tall ? 1.4 : 10, () => { limb('shin', s.knee, s.ankle, skin); wraps(); if (tall) trousers(); }); }
     if (!tall) trousers();   // baggy knees fall over the wraps
   };
   const inHand = s => {   // the right hand holds the main thing; a bow goes in the left
     const main = worn('main') && ITEMS[worn('main')].hold, off = worn('off') && ITEMS[worn('off')].hold, h = s === P.right ? (main === 'bow' ? null : main) : main === 'bow' ? 'bow' : off; if (!h) return;
     if (h === 'buckler') at('held/' + (P.front === (s.hand[1] >= P.pelvis[1] - 14) ? 'buckler' : 'buckler_back'), s.hand); else at('held/' + h, s.hand, undefined, h === 'staff' || h === 'bow' ? flip * -.06 : flip * -2.05);
   };
-  const arm = (s, body = true) => { inHand(s); if (!body) return; limb('fore', s.elbow, s.hand, skin); if (part('hands')) limb('glove', s.elbow, s.hand); if (top) limb('cuff', s.elbow, s.hand); limb('arm', s.shoulder, s.elbow, skin); limb('sleeve', s.shoulder, s.elbow, top ? dye('torso') : LINEN, 1.08); };
-  const trunk = () => { limb('torso' + sex, P.neck, P.pelvis, skin); at(v + 'hips', P.pelvis, legs ? DYES[6] : LINEN); limb('tunic' + sex, P.neck, P.pelvis, top ? dye('torso') : LINEN); if (top) { limb('vest' + sex, P.neck, P.pelvis); } };
+  const sleeve = s => { limb('sleeve', s.shoulder, s.elbow, top ? dye('torso') : LINEN, 1.1, 1.02); };
+  /** Hand first, then each layer over the end of the one below it. The near sleeve goes under the vest at the shoulder and over it further down. */
+  const arm = (s, body = true) => { inHand(s); if (!body) return; if (s !== near) limb('arm', s.shoulder, s.elbow, skin, .9); limb('fore', s.elbow, s.hand, skin, .94); if (part('hands')) limb('glove', s.elbow, s.hand); if (top) limb('cuff', s.elbow, s.hand, undefined, 1.12, 1.1); if (s === near) above(s.shoulder, s.elbow, 7.5, () => sleeve(s), P.neck[0] > s.shoulder[0] ? 1 : -1); else sleeve(s); };
+  const trunk = () => { limb('torso' + sex, P.neck, P.pelvis, skin, .9); at(v + 'hips', P.pelvis, legs ? DYES[6] : LINEN); limb('arm', near.shoulder, near.elbow, skin, .9); sleeve(near); limb('tunic' + sex, P.neck, P.pelvis, top ? dye('torso') : LINEN); if (top) limb('vest' + sex, P.neck, P.pelvis); };
   const neck = [P.neck[0], P.neck[1] + 4], tail = () => A.tail && at(v + 'tail_' + A.tail, P.pelvis, A.tail === 'beast' ? hair : undefined), swing = frame === 8 ? 0 : Math.sin(frame * Math.PI / 2) * .035;
   const onHead = (name, tint) => { g.save(); g.translate(...m(neck)); g.scale(flip * .91, .91); stamp(g, name, tint); g.restore(); };
   const ears = () => onHead(v + 'ear_' + A.ears, A.ears === 'beast' ? hair : skin);
@@ -55,7 +58,7 @@ function compose(g, spec, dir, frame) {
     if (P.front) { onHead('face_' + look.face); onHead('iris_' + look.face, EYES[look.eyes]); if (A.beard && !look.body) onHead('f/beard', hair); }
     ears(); if (P.front || !hood) onHead(`hair_${look.hair}/${P.front ? 'f' : 'b'}`, hair); if (hood) onHead(v + 'hood'); if (A.ears === 'elf' || A.ears === 'beast') ears(); if (A.horns) onHead(v + 'horn_' + A.horns);
   };
-  const far = P.side[1] > 0 ? P.left : P.right, near = far === P.left ? P.right : P.left, painted = usePainted(spec);
+  const painted = usePainted(spec);
   if (P.front) { if (cloak) at(cloak + '/behind', neck, undefined, swing); if (part('pack')) at('f/pack', neck); }
   if (painted) {   // the approved whole figure stands in until the parts are painted
     arm(far, false); const q = sprite(`traveller_walk/${dir}/${frame === 8 ? 4 : frame >> 1}`, 3); g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, q.x, q.y, q.w, q.h);

@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "d8f1ccbfce2f",
+ "version": "c9da302a2955",
  "files": [
   "./",
   "assets/art/ancestry.webp",

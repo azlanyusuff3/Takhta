@@ -33,5 +33,16 @@ export const PART_SHEETS = [
   { id: 'wardrobe_03', size: [1536, 512], cell: 256, cells: both(gear), use: 'Hood, gloves, travel boots, pack' },
   { id: 'starter_gear_04', size: [1536, 1024], cell: 512, cells: [held('sword', [256, 400], .122, 'rusty sword, point up'), held('dagger', [256, 380], .07, 'dagger, point up'), held('staff', [256, 290], .19, 'ash staff'), held('bow', [256, 256], .14, 'short bow, string to the right'), held('buckler', [256, 256], .078, 'buckler, face'), held('buckler_back', [256, 256], .078, 'buckler, inside with grip')], use: 'Things in the hand' },
 ];
+/** Trimming of the painted sheets, in cell pixels, done by tools/art.mjs. cut: areas removed, so the next
+ *  layer shows instead of a dark opening. fade: [from, to] melts the lower edge into the part below.
+ *  These follow the approved paintings: look again if one is repainted. */
+export const TRIM = {
+  'f/vest_a': { cut: [[[183, 30], [176, 48], [165, 64], [162, 84], [164, 104], [172, 126], [215, 130], [215, 30]]] }, 'f/vest_b': { cut: [[[178, 30], [170, 48], [160, 64], [157, 84], [159, 104], [166, 122], [215, 126], [215, 30]]] },
+  'b/vest_a': { cut: [[[186, 30], [181, 48], [171, 64], [168, 80], [169, 94], [173, 108], [215, 112], [215, 30]]] }, 'b/vest_b': { cut: [[[180, 30], [174, 48], [165, 64], [162, 80], [163, 94], [167, 108], [215, 112], [215, 30]]] },
+  'f/tunic_a': { cut: [[[172, 20], [172, 46], [166, 62], [166, 84], [170, 112], [215, 116], [215, 28]]] }, 'f/tunic_b': { cut: [[[167, 20], [167, 46], [161, 62], [160, 84], [164, 112], [215, 116], [215, 28]]] },
+  'f/sleeve': { cut: [[[90, 134], [101, 131], [120, 133], [140, 140], [153, 148], [170, 152], [170, 180], [90, 180]]] }, 'b/sleeve': { cut: [[[90, 134], [101, 131], [120, 133], [140, 140], [153, 148], [170, 152], [170, 180], [90, 180]]] },
+  'f/cuff': { cut: [[[90, 83], [104, 83], [116, 86], [128, 87], [140, 86], [152, 83], [170, 83], [170, 130], [90, 130]]] }, 'b/cuff': { cut: [[[90, 83], [104, 83], [116, 86], [128, 87], [140, 86], [152, 83], [170, 83], [170, 130], [90, 130]]] },
+  'f/boot_cuff': { fade: [156, 176] }, 'b/boot_cuff': { fade: [156, 176] },
+};
 export const PARTS = {};
 for (const s of PART_SHEETS) s.cells.forEach((q, i) => { const n = s.size[0] / s.cell; PARTS[q.name] = { ...q, art: s.id, rect: [i % n * s.cell, Math.floor(i / n) * s.cell, s.cell, s.cell] }; });
