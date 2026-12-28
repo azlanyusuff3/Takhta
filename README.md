@@ -16,6 +16,7 @@ An endless fantasy kingdom simulation with adventurers, diplomacy, exploration a
 | Action | Green button | E |
 | Pause, speed | Top right | Space, 1 to 4 |
 | Menu | Top right | Esc |
+| Get the newest version | Menu, *Semak versi baharu* | same |
 
 ## Work on it
 

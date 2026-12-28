@@ -50,7 +50,7 @@ export class UI {
   }
   menu() {
     const g = this.game, w = g.sim.world; return this.open(() => [this.head(w.name), h('p', { className: 'meta' }, `${t('day', { n: readClock(w.clock.tick).day })} · ${t('seed')} `, h('code', {}, w.seedText)),
-      btn(t('resume'), () => this.back(), 'main'), h('div', { className: 'two' }, btn(t('saveGame'), () => this.saves('save')), btn(t('load'), () => this.saves('open')), btn(t('export'), () => g.exportWorld()), btn(t('import'), () => g.pickFile())), btn(t('settings'), () => this.settings()), btn(t('toTitle'), () => g.toTitle())]);
+      btn(t('resume'), () => this.back(), 'main'), h('div', { className: 'two' }, btn(t('saveGame'), () => this.saves('save')), btn(t('load'), () => this.saves('open')), btn(t('export'), () => g.exportWorld()), btn(t('import'), () => g.pickFile())), btn(t('settings'), () => this.settings()), btn(t('refresh'), () => g.checkVersion()), btn(t('toTitle'), () => g.toTitle())]);
   }
   create() {
     const dice = () => Math.random().toString(36).slice(2, 8), f = { name: '', player: '', seed: dice() };
@@ -72,7 +72,7 @@ export class UI {
   settings() {
     const g = this.game, o = g.options, sw = k => btn([h('span', {}, t(k)), h('b', {}, t(o[k] ? 'on' : 'off'))], () => { g.option(k, !o[k]); this.paint(); }, 'opt');
     return this.open(() => [this.head(t('settings')), h('label', {}, h('span', {}, t('lang')), h('select', { onchange: e => { g.option('lang', e.target.value); setLang(e.target.value); this.relabel(); this.paint(); } }, Object.entries(LANGS).map(([k, [n]]) => h('option', { value: k, selected: k === o.lang }, n)))),
-      sw('saver'), sw('labels'), sw('debug'), h('p', { className: 'meta' }, `${t('version', { v: g.version })} · ${t(g.offline ? 'offlineYes' : 'offlineNo')}`)]);
+      sw('saver'), sw('labels'), sw('debug'), btn(t('refresh'), () => g.checkVersion()), h('p', { className: 'meta' }, `${t('version', { v: g.version + (g.build ? ' (' + g.build.slice(0, 6) + ')' : '') })} · ${t(g.offline ? 'offlineYes' : 'offlineNo')}`)]);
   }
   /** Resolves true for yes, or the text key of the extra button; false for Cancel, Back or Escape. */
   ask(text, yes, extra) { return new Promise(done => { const end = v => { const top = this.stack.at(-1); if (top) top.onback = null; done(v); this.stack.pop(); this.paint(); }; this.open(() => [h('p', { className: 'ask' }, text), extra && btn(extra, () => end('extra'), 'main'), btn(yes, () => end(true), extra ? '' : 'main'), btn(t('cancel'), () => end(false), 'quiet')]); this.stack.at(-1).onback = () => done(false); }); }

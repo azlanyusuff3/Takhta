@@ -105,13 +105,27 @@ class Game {
   applyOptions() { const o = this.options; Object.assign(this.view.opt, { labels: o.labels, debug: o.debug, dpr: o.saver ? 1.25 : 2 }); this.view.resize(); this.wakeIfReady(); }
   wakeIfReady() { if (this.sim) this.wake(); }
   async serviceWorker() {
-    if (!('serviceWorker' in navigator)) return; let reloading = false;
+    const sw = navigator.serviceWorker; if (!sw) return; const had = !!sw.controller; let reloading = false;
+    const ask = () => { if (!sw.controller) return; const c = new MessageChannel(); c.port1.onmessage = e => { this.build = e.data; }; sw.controller.postMessage('version', [c.port2]); };
+    sw.addEventListener('controllerchange', () => { if ((had || this.updating) && !reloading) { reloading = true; location.reload(); } else ask(); });
     try {
-      const had = !!navigator.serviceWorker.controller, r = await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)); navigator.serviceWorker.ready.then(() => { this.offline = true; });
-      const offer = s => this.ui.toast(t('newVersion'), [t('update'), async () => { if (this.playing) await this.autosave(); s.postMessage('activate'); }]);
-      if (r.waiting && had) offer(r.waiting); r.addEventListener('updatefound', () => { const s = r.installing; s?.addEventListener('statechange', () => { if (s.state === 'installed' && navigator.serviceWorker.controller) offer(s); }); });
-      navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloading) { reloading = true; location.reload(); } });
+      // 'none': always ask the server, never the browser's own copy of the file list
+      const r = this.reg = await sw.register(new URL('../sw.js', import.meta.url), { updateViaCache: 'none' }); sw.ready.then(() => { this.offline = true; ask(); });
+      const offer = s => { if (!this.updating) this.ui.toast(t('newVersion'), [t('update'), () => this.activate(s)]); };
+      if (r.waiting && had) offer(r.waiting); r.addEventListener('updatefound', () => { const s = r.installing; s?.addEventListener('statechange', () => { if (s.state === 'installed' && sw.controller) offer(s); }); });
     } catch (e) { console.warn('Offline copy unavailable', e); }
+  }
+  /** Saves, then lets the downloaded version take over; the page reloads by itself. */
+  async activate(worker) { this.updating = true; if (this.playing) { this.lastWords(); await this.autosave(); } worker.postMessage('activate'); }
+  /** Menu button: look for a new version now and switch to it. */
+  async checkVersion() {
+    if (this.updating) return; if (!this.reg || navigator.onLine === false) return this.ui.toast(t('checkFail')); this.updating = true; this.ui.toast(t('checking'));
+    try {
+      await this.reg.update(); const s = this.reg.installing;
+      if (s) await new Promise((ok, bad) => { const see = () => s.state === 'installed' || s.state === 'activated' ? ok() : s.state === 'redundant' && bad(new Error('install failed')); s.addEventListener('statechange', see); see(); });
+      if (this.reg.waiting) return await this.activate(this.reg.waiting); this.ui.toast(t('latest'));
+    } catch (e) { console.warn('Version check failed', e); this.ui.toast(t('checkFail')); }
+    this.updating = false;
   }
 }
 const game = new Game(); globalThis.takhta = game; game.start();
