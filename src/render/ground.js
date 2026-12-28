@@ -10,7 +10,8 @@ export class Ground {
   clear() { this.map.clear(); }
   /** Copies visible tiles into g, which is already in logical pixels. Returns true if some are still to be painted. */
   draw(g, view, px, budget = 2) {
-    const s = LODS.find(l => l >= px * .8) || 3, size = PX / s, [x0, y0, x1, y1] = view; let left = false, seen = 0;
+    const s = LODS.find(l => l >= px * .8) || 3, size = PX / s, m = 150 / px * Math.min(2, px), [x0, y0, x1, y1] = [view[0] - m, view[1] - m, view[2] + m, view[3] + m];   // a margin, so ground is ready before it scrolls in
+    let left = false, seen = 0;
     const todo = [], mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
     for (let j = Math.floor(y0 / size); j * size < y1; j++) for (let i = Math.floor(x0 / size); i * size < x1; i++) { todo.push([i, j, Math.abs((i + .5) * size - mx) + Math.abs((j + .5) * size - my)]); seen++; }
     todo.sort((a, b) => a[2] - b[2]); const over = .6 / px;   // hides hairlines between copies
