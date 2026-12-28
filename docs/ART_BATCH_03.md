@@ -1,4 +1,6 @@
-# TAKHTA | Art requests, Batch 03 (still open: 2 to 9)
+# TAKHTA | Art requests, Batch 03 (complete)
+
+**All 9 images are approved and in the game.** Kept for reference.
 
 For ChatGPT. Read [art/PROMPTS.md](../art/PROMPTS.md) for style and look at [river_hamlet.png](../art/concepts/river_hamlet.png), then use the measurements here. Leave everything in `art/source/01` and `art/source/02` unchanged ([Batch 01](ART_BATCH_01.md), [Batch 02](ART_BATCH_02.md)).
 

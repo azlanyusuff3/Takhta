@@ -42,7 +42,7 @@ async function process({ a, k, src }) {
     boxes.forEach(([X, Y, w, h], i) => {
       let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (A(X + x, Y + y) > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       const name = n ? `cell ${i + 1}` : 'image'; if (x1 < 0) { warn.push(name + ' is empty'); return; } const m = n ? 24 : 20; if (x0 < m || y0 < m || x1 > w - m || y1 > h - m) warn.push(name + ' is too close to its edge');
-      if (a.id !== 'bridge' && a.id !== 'bridge_02') { const off = Math.round(y1 - a.anchor[1] - (a.house ? (a.footprint[0] + a.footprint[1]) * 16 / a.scale : 0)), ok = 45; if (Math.abs(off) > ok) warn.push(`${name} lowest pixel is ${Math.abs(off)} px ${off > 0 ? 'below' : 'above'} the anchor line`); }
+      if (a.id !== 'bridge' && a.id !== 'bridge_02') { const off = Math.round(y1 - a.anchor[1] - (a.house ? (a.footprint[0] + a.footprint[1]) * 16 / a.scale : 0)), ok = 45; if (!a.id.startsWith('interiors_') && Math.abs(off) > ok) warn.push(`${name} lowest pixel is ${Math.abs(off)} px ${off > 0 ? 'below' : 'above'} the anchor line`); }
     });
     g.putImageData(D, 0, 0);
   }

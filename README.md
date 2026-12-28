@@ -1,7 +1,7 @@
 # Takhta
 An endless fantasy kingdom simulation with adventurers, diplomacy, exploration and real-time strategy.
 
-**Status:** Batch 04 of 14, Combat and classes. Playable; creatures and most buildings still use simple shapes until their art is in.
+**Status:** Batch 04 of 14, Combat and classes. Playable; creatures still use simple shapes until their art is in.
 
 ## Play
 

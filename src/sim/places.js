@@ -16,7 +16,7 @@ export const onSill = (h, a) => a.y - h.oy > h.kind.room[1] - .34 && Math.abs(a.
 /** A named spot as { x, y, dir, act, sx, sy }: where to stand, and where the body is shown while it sits, works or sleeps. */
 export function spotOf(land, h, name) {
   if (!h) { const [x, y, dir] = outdoors(land.world.seed, name); return { x, y, dir }; }
-  if (name.startsWith('bed')) { const [, x, y] = bedsOf(h)[+name.slice(3)], f = FURNITURE.bed, X = h.ox + x + f.w / 2; return { x: X, y: h.oy + y + f.d + .4, dir: 'SW', act: 'sleep', sx: X, sy: h.oy + y + 1.15 }; }
+  if (name.startsWith('bed')) { const [, x, y] = bedsOf(h)[+name.slice(3)], f = FURNITURE.bed, X = h.ox + x + f.w / 2; return { x: X, y: h.oy + y + f.d + .4, dir: 'SW', act: 'sleep', sx: X, sy: h.oy + y + .98 }; }
   const s = h.kind.spots[name]; return { x: h.ox + s.at[0], y: h.oy + s.at[1], dir: s.dir, act: s.act };
 }
 export const bedsOf = h => h.kind.furniture.filter(f => f[0] === 'bed');

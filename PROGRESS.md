@@ -38,7 +38,7 @@ Map, "Padang slime", "Jalan ke sana". Tap a slime. Watch for red ground and pres
 - A real phone: thumb comfort, and how fast new fighting poses are drawn the first time
 - Balance beyond the first levels. Specialisation and mastery abilities work, but nobody has played there by hand
 
-## Batch 03 · Village life · playable, building art pending
+## Batch 03 · Village life · complete
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -52,7 +52,7 @@ Map, "Padang slime", "Jalan ke sana". Tap a slime. Watch for red ground and pres
 | Paid work | Done | Delivery (Mira), brambles (Oswin), the anvil (Borin); once a day each, paid once |
 | Commoner | Done | Own bed in the third cottage, plain clothes, 5 coins, no weapon |
 | Older saves | Done | Gain the hamlet once; whoever stands where a wall now is steps aside |
-| Art | Cottage in, 8 images to come | [ART_REQUESTS.md](ART_REQUESTS.md). Simple shapes until then |
+| Art | Done (0.6.1) | All 9 images imported, compared with their guides and viewed in the game |
 
 **Works now:** Charisma and Merchant's Eye change prices; Merchant's Eye also shows true worth. New things: linen shirt, linen dress, leather apron, hammer, parcel.
 

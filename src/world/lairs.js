@@ -1,7 +1,7 @@
 // Where creatures live: a pure function of the seed. Only what has been beaten is saved.
 import { dist } from '../core/math.js';
 import { hash, noise2 } from '../core/rng.js';
-import { bridgeAt, laneDistance, shore } from './gen.js';
+import { bridgeAt, laneDistance, shore, spawnPoint } from './gen.js';
 import { hamletGround, hamletOf } from './hamlet.js';
 
 const CELL = 24;
@@ -13,10 +13,10 @@ export function firstLair(seed) {
 }
 const OPEN = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [3, 3]];
 function inCell(seed, i, j) {
-  if (hash(seed, i, j, 301) > .62) return null; const h = hamletOf(seed), f = firstLair(seed);
+  if (hash(seed, i, j, 301) > .62) return null; const h = hamletOf(seed), f = firstLair(seed), s = spawnPoint(seed);
   for (let t = 0; t < 5; t++) {
     const x = (i + .15 + .7 * hash(seed, i, j, 310 + t)) * CELL, y = (j + .15 + .7 * hash(seed, i, j, 320 + t)) * CELL; if (shore(seed, x, y) < 3 || laneDistance(seed, x, y) < 2.6 || hamletGround(seed, x, y)) continue;
-    const out = Math.max(h.x0 - x, x - h.x1, h.y0 - y, y - h.y1); if (out < 13 || dist(x, y, f.x, f.y) < 16) continue;
+    const out = Math.max(h.x0 - x, x - h.x1, h.y0 - y, y - h.y1); if (out < 13 || dist(x, y, f.x, f.y) < 16 || dist(x, y, s.x, s.y) < 24) continue;   // quiet where new travellers begin
     const far = dist(x, y, h.cx, h.cy), wood = noise2(seed, x / 11, y / 11, 5) > .5, r = hash(seed, i, j, 302), kind = far < 42 ? 'slime' : wood ? (r < .6 ? 'wolf' : 'goblin') : r < .4 ? 'slime' : r < .8 ? 'goblin' : 'wolf';
     return { key: i + ',' + j, x, y, kind, n: kind === 'slime' ? 2 + Math.floor(r * 3) : 2 + Math.floor(hash(seed, i, j, 303) * 2.4), lv: Math.min(30, 1 + Math.floor(Math.max(0, far - 30) / 32)) };
   } return null;

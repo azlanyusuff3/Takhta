@@ -1,8 +1,8 @@
 # TAKHTA | Art requests
 
-For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) for style, then use the measurements here. Everything already in `art/source` stays unchanged ([Batch 01](docs/ART_BATCH_01.md), [Batch 02](docs/ART_BATCH_02.md)).
+For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) for style, then use the measurements here. Everything already in `art/source` stays unchanged ([Batch 01](docs/ART_BATCH_01.md), [Batch 02](docs/ART_BATCH_02.md), [Batch 03](docs/ART_BATCH_03.md): all approved and in the game).
 
-**First finish [Batch 03](docs/ART_BATCH_03.md)** (buildings, rooms, icons; the cottage is done). Then the images below. The game is playable with simple shapes in all these places, so nothing waits.
+The game is playable with simple shapes in all these places, so nothing waits.
 
 People, clothes, hand-held things and their fighting poses are 3D and made by Claude: **do not paint any person.** Warnings on the ground, numbers and button signs are drawn by the game.
 
