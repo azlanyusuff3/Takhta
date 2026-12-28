@@ -119,3 +119,11 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0}dd{margin:0
 @media (prefers-reduced-motion:reduce){#rest{animation:none}}
 .say{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}.say p{margin:0;font-size:18px}.bust{border-radius:12px;background:#e9dfc0}
 .goods{list-style:none;margin:0;padding:0}.goods li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--edge)}.goods li>div{display:grid}.goods small{color:var(--soft);line-height:1.2}.task{border-left:3px solid var(--gold);padding-left:10px}
+
+/* map and guide */
+#panel.atlas{padding:0}#panel.atlas .card{width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.chartbox{position:relative;min-height:0;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--edge)}.chart{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.mapzoom{position:absolute;right:8px;top:8px;display:grid;gap:8px}.card .mapzoom button{width:48px;min-height:48px;padding:0;border-radius:50%;font-size:24px;background:var(--paper);display:grid;place-items:center}
+.mapfoot{display:grid;gap:8px;min-width:0}.mapfoot p{margin:0}.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.card .chips button{flex:none;width:auto;min-height:44px;padding:0 14px;border-radius:22px;font-size:16px}.card .chips button[aria-pressed=true]{background:var(--teal);color:#fff}
+#guide{position:absolute;left:0;top:0;pointer-events:none;width:0;height:0}#guide svg{position:absolute;left:-19px;top:-19px;width:38px;height:38px}#guide path{fill:#c8503c;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}#guide span{position:absolute;top:20px;left:0;transform:translateX(-50%);white-space:nowrap;padding:1px 9px;border-radius:9px;background:var(--paper);font-weight:700;font-size:14px}
+@media (min-width:900px){#panel.atlas{padding:24px}#panel.atlas .card{height:calc(100dvh - 48px);border-radius:16px;max-width:1200px}}

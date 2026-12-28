@@ -3,6 +3,7 @@ import { btn, h } from './dom.js';
 import { openCreator } from './creator.js';
 import { openBag } from './bag.js';
 import { openTalk } from './talk.js';
+import { openMap, sightName } from './map.js';
 import { SPEEDS, readClock } from '../core/clock.js';
 
 const $ = id => document.getElementById(id);
@@ -11,10 +12,10 @@ export class UI {
   bind() {
     const g = this.game;
     $('pause').onclick = () => g.togglePause(); $('speed').onclick = () => { const s = g.sim.world.clock.speed; g.do('speed', { x: SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length] }); };
-    $('menu').onclick = () => g.openMenu(); $('act').onclick = () => g.act(); $('bag').onclick = () => g.openBag(); $('follow').onclick = () => g.follow(); $('zin').onclick = () => g.zoom(1.25); $('zout').onclick = () => g.zoom(.8);
+    $('menu').onclick = () => g.openMenu(); $('act').onclick = () => g.act(); $('chart').onclick = () => g.openMap(); $('bag').onclick = () => g.openBag(); $('follow').onclick = () => g.follow(); $('zin').onclick = () => g.zoom(1.25); $('zout').onclick = () => g.zoom(.8);
     this.relabel();
   }
-  relabel() { for (const [id, k] of [['menu', 'menu'], ['bag', 'bag'], ['follow', 'follow'], ['zin', 'zoomIn'], ['zout', 'zoomOut'], ['world', 'map']]) $(id).setAttribute('aria-label', t(k)); $('paused').textContent = t('paused'); this.last = {}; }
+  relabel() { for (const [id, k] of [['menu', 'menu'], ['bag', 'bag'], ['chart', 'mapOf'], ['follow', 'follow'], ['zin', 'zoomIn'], ['zout', 'zoomOut'], ['world', 'map']]) $(id).setAttribute('aria-label', t(k)); $('paused').textContent = t('paused'); this.last = {}; }
   /** Writes to the page only when something visible changed. */
   hud(s) {
     const set = (k, v, f) => { if (this.last[k] !== v) { this.last[k] = v; f(v); } }, c = readClock(s.tick), z = n => String(n).padStart(2, '0');
@@ -23,6 +24,11 @@ export class UI {
     set('paused', s.paused, v => { $('pause').dataset.on = v; $('pause').setAttribute('aria-label', t(v ? 'play' : 'pause')); $('paused').hidden = !v; });
     set('speed', s.speed + (s.held ? 'h' : ''), () => { $('speed').textContent = (s.held ? 1 : s.speed) + '×'; $('speed').classList.toggle('held', s.held); $('speed').setAttribute('aria-label', t('speed', { n: s.speed })); });
     { const a = s.action, i = a && (a.kind ? t('it_' + a.kind).toLowerCase() : a.name ? t('pl_' + a.name) : a.who ? this.game.sim.world.people[a.who].name : ''); set('act', a ? a.type + i : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + a.type, { i }); }); } set('rest', s.rest || '', v => { $('rest').hidden = !v; if (v) $('rest').textContent = t(v === 'work' ? 'working' : 'sleeping'); }); set('follow', s.follow, v => $('follow').hidden = v);
+  }
+  /** The guide: an arrow at the edge of the screen, or a pin once the place is in view. s: { sight, x, y (on screen), n (steps) } */
+  guide(s) {
+    const e = $('guide'); if (e.hidden !== !s) e.hidden = !s; if (!s) return; const W = innerWidth, H = innerHeight, L = 58, R = W - 62, T = 150, B = H - 118, on = s.x > L && s.x < R && s.y > T && s.y < B, X = W / 2, Y = (T + B) / 2, dx = s.x - X, dy = s.y - Y, k = on ? 1 : Math.min(dx ? (dx > 0 ? R - X : X - L) / Math.abs(dx) : 9, dy ? (dy > 0 ? B - Y : Y - T) / Math.abs(dy) : 9);
+    e.style.transform = `translate(${Math.round(X + dx * k)}px,${Math.round(Y + dy * k)}px)`; e.firstElementChild.style.transform = `rotate(${on ? 90 : Math.round(Math.atan2(dy, dx) * 57.3)}deg)`; const text = `${sightName(s.sight)} · ${s.n}`; if (this.last.guide !== text) { this.last.guide = text; e.lastElementChild.textContent = text; }
   }
   stick(s) { const e = $('stick'); e.hidden = !s; if (s) { e.style.left = s.x + 'px'; e.style.top = s.y + 'px'; e.firstElementChild.style.transform = `translate(${s.dx * 34}px, ${s.dy * 34}px)`; } }
   hush() { const e = $('toast'); if (!e.querySelector('button')) e.hidden = true; }
@@ -50,6 +56,7 @@ export class UI {
   }
   create() { return openCreator(this); }
   bag() { return openBag(this); }
+  map() { return openMap(this); }
   talk(who, first) { return openTalk(this, who, first); }
   /** mode: open, save, or import (text waiting to be put in a slot). */
   saves(mode, pending) {

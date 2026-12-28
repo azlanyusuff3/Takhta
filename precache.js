@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "808f7f6c0b34",
+ "version": "6ea068e3aa4c",
  "files": [
   "./",
   "assets/art/bridge.webp",
@@ -69,6 +69,7 @@ self.TAKHTA_PRECACHE = {
   "src/ui/creator.js",
   "src/ui/dom.js",
   "src/ui/figureview.js",
+  "src/ui/map.js",
   "src/ui/talk.js",
   "src/ui/ui.js",
   "src/vendor/three.LICENSE.txt",
@@ -79,6 +80,7 @@ self.TAKHTA_PRECACHE = {
   "src/world/hamlet.js",
   "src/world/land.js",
   "src/world/path.js",
+  "src/world/route.js",
   "src/world/settle.js",
   "src/world/world.js",
   "style.css"

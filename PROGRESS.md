@@ -33,6 +33,8 @@ Save version: 3. Versions 1 and 2 open automatically (real ones are kept in `tes
 
 New world with any seed. Follow the lane down from the start: the shop is right of it, the inn left. Tap a house to go in, tap a person to talk. Smith: leaves home at 06:36, at the anvil from about 07:30.
 
+- Map (0.5.1): the map button or M. It shows streams, bridges, lanes, woods and every building. "Walk there" travels over bridges by itself; an arrow at the edge of the screen shows the way. Newcomers are guided to the hamlet until they have spoken to somebody. Nothing is hidden yet; exploring comes with Batch 14.
+
 ### Not tested
 
 - A real phone. In particular, walking through the hamlet while several residents are drawn for the first time
