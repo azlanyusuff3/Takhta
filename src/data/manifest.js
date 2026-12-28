@@ -31,7 +31,9 @@ export const ART = [
 
 /** Every drawable by name: source rectangle, anchor and logical bounds. */
 export const SPRITES = {};
+/** Where the painted footprint really lies, compared with the guide: source pixels right and down. */
+const DRIFT = { cottage: [-5, 26] };
 for (const a of ART) {
   if (a.kind === 'sheet') a.cells.forEach((c, i) => { SPRITES[c.name] = { art: a.id, rect: [i % 3 * a.cell, Math.floor(i / 3) * a.cell, a.cell, a.cell], anchor: a.anchor, scale: c.scale, h: c.h }; });
-  if (a.kind === 'sprite') SPRITES[a.name || a.id] = { art: a.id, rect: [0, 0, ...a.size], anchor: a.anchor, scale: a.scale, h: a.h || 200, fade: a.fade };
+  if (a.kind === 'sprite') SPRITES[a.name || a.id] = { art: a.id, rect: [0, 0, ...a.size], anchor: a.anchor.map((v, i) => v + (DRIFT[a.id]?.[i] || 0)), scale: a.scale, h: a.h || 200, fade: a.fade };
 }

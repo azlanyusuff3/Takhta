@@ -4,11 +4,11 @@ For ChatGPT. Read [art/PROMPTS.md](art/PROMPTS.md) for style and look at [river_
 
 **The game is already playable with simple shapes in these places.** Each image replaces one of them as soon as it is in; nothing waits for the others. People, clothes and hand-held things are 3D and made by Claude: **do not paint any person.**
 
-Paint **one image at a time**, commit it, then go on. `cottage` first: once it is approved in the game, the other buildings follow its scale, outline and light.
+Paint **one image at a time**, commit it, then go on. **`cottage` is in and approved.** Look at [cottage.png](art/source/03/cottage.png): every other building follows its paint, outline, light, stone footing, beams and window glow.
 
 | # | File | Size | What | Guide |
 |---|---|---|---|---|
-| 1 | `cottage.png` | 1536 x 1536 | Moss-roof limewashed cottage, stone footing, beams, chimney | [guide](art/templates/03/cottage.png) |
+| 1 done | `cottage.png` | 1536 x 1536 | Moss-roof limewashed cottage, stone footing, beams, chimney | [guide](art/templates/03/cottage.png) |
 | 2 | `smith.png` | 1536 x 1536 | Smithy: slate roof, brick chimney, open glowing work bay right of the door | [guide](art/templates/03/smith.png) |
 | 3 | `shop.png` | 1536 x 1536 | General shop: thatch or shingle roof, striped awning left of the door | [guide](art/templates/03/shop.png) |
 | 4 | `inn.png` | 1536 x 1536 | Inn, two floors, warm red roof, hanging sign with a picture of a bed or mug, no letters | [guide](art/templates/03/inn.png) |
@@ -24,6 +24,7 @@ Paint **one image at a time**, commit it, then go on. `cottage` first: once it i
 2. Paint over the guide. No guide line, cross, label or border in the final image.
 3. Transparent background, or one flat `#FF00FF` if that is not possible (never for `interiors.png`, which is fully opaque). No ground, grass, path or cast shadow under a building or a piece of furniture.
 4. **Walls stand exactly on the blue footprint. The door is exactly the red shape**, closed, and that size: the game walks people to that spot.
+   The stone footing belongs inside the blue line too; the cottage came out about 30 px too wide and low, so check this before saving.
 5. Projection as in the guide: vertical lines stay vertical, ground lines fall 1 down for every 2 across. The front wall faces down-left, the side wall down-right.
 6. Light from the upper left. Thin umber contour, matte gouache, as in the approved trees and bridge. Windows softly lit.
 7. Everything inside the green dashed frame. No letters or numbers anywhere.
