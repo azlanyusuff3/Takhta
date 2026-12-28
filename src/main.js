@@ -5,6 +5,8 @@ import { onMap, sights } from './ui/map.js';
 import { nextLeg } from './world/route.js';
 import { dist } from './core/math.js';
 import { TALK } from './sim/village.js';
+import { danger, hostile, nearestFoe } from './sim/battle.js';
+import { levelOfActor, vitals } from './sim/body.js';
 import { bedFor, near, spotOf } from './sim/places.js';
 import { SPRITES } from './data/manifest.js';
 import { Pacer, SPEEDS } from './core/clock.js';
@@ -19,6 +21,7 @@ import { UI } from './ui/ui.js';
 import { setLang, t } from './i18n/i18n.js';
 import { VERSION } from './version.js';
 
+const hallOf = (sim, a) => sim.land.inside(a.x, a.y);
 const AUTOSAVE = 180;   // seconds of active play
 const OPT = 'takhta.options', LAST = 'takhta.last';
 
@@ -38,7 +41,7 @@ class Game {
     this.show(auto ? auto.world : createWorld()); await this.ui.title(auto && (await this.saves.list())[0].main); this.serviceWorker();
   }
   /** Puts a world on screen. Everything derived from the last one is dropped. */
-  show(world) { this.sim = new Sim(world); this.view.setLand(this.sim.land); this.prev = {}; this.target = null; this.then = null; this.trip = null; this.guide = null; this.where = undefined; this.pacer.reset(); const v = VIEWS[world.views.mode]; this.cam.restore({ ...world.views.bookmarks[world.views.mode], ...(world.views.bookmarks[world.views.mode].zoom ? {} : { zoom: v.start * (innerWidth < 600 ? .8 : 1) }) }, v.zoom); this.wake(); }
+  show(world) { this.sim = new Sim(world); this.view.setLand(this.sim.land); this.prev = {}; this.target = null; this.then = null; this.trip = null; this.guide = null; this.where = undefined; this.risk = this.near = false; this.pacer.reset(); const v = VIEWS[world.views.mode]; this.cam.restore({ ...world.views.bookmarks[world.views.mode], ...(world.views.bookmarks[world.views.mode].zoom ? {} : { zoom: v.start * (innerWidth < 600 ? .8 : 1) }) }, v.zoom); this.wake(); }
   play(world) { this.show(world); { const w = this.sim.world, at = onMap(this.sim), town = sights(this.sim)[0]; if (!Object.keys(w.people[w.player.person].known).length && dist(at.x, at.y, town.x, town.y) > town.near) this.guide = town; }   // newcomers are shown the way to the hamlet
     this.ui.clear(); this.playing = true; this.input.enabled = true; this.active = 0; this.wake(); if (!localStorage.getItem('takhta.hint')) { localStorage.setItem('takhta.hint', '1'); this.ui.toast(t(matchMedia('(pointer: coarse)').matches ? 'hintTouch' : 'hintKeys')); } }
 
@@ -47,25 +50,28 @@ class Game {
   wake() { if (document.hidden || this.raf) return; clearTimeout(this.timer); this.timer = 0; if (!this.lastT) this.lastT = performance.now(); this.raf = requestAnimationFrame(n => this.frame(n)); }
   sleep() { cancelAnimationFrame(this.raf); clearTimeout(this.timer); this.raf = this.timer = this.lastT = 0; this.pacer.reset(); this.input.release(); if (this.playing) { this.lastWords(); this.autosave(); } }
   frame(now) {
-    this.raf = 0; const dt = Math.min(Math.max(0, (now - this.lastT) / 1000), 1); this.lastT = now; const { sim } = this, w = sim.world, me = playerActor(w), held = !!sim.steer[me.id], rest = me.pose?.until !== undefined;
+    this.raf = 0; const dt = Math.min(Math.max(0, (now - this.lastT) / 1000), 1); this.lastT = now; const { sim } = this, w = sim.world, me = playerActor(w), held = !!sim.steer[me.id], rest = me.pose?.until !== undefined && me.pose.act !== 'down';
     if (this.running) {
       // Direct steering is always at 1x, so fast time never throws the player into a river.
       const n = this.pacer.take(dt, held ? 1 : rest ? 45 : w.clock.speed); for (let i = 0; i < n; i++) { this.prev = {}; for (const id in w.actors) { const a = w.actors[id]; this.prev[id] = { x: a.x, y: a.y }; } sim.tick(); if (rest && !me.pose) { this.pacer.reset(); break; } }
-      while (sim.news.length) { const s = sim.news.shift(); this.ui.toast(t('nw_' + s.key, { n: s.n })); if (s.key === 'woke' || s.key === 'paid') this.active = AUTOSAVE; }
+      while (sim.news.length) { const s = sim.news.shift(); this.ui.toast(t('nw_' + s.key, { n: s.n, d: s.deed && t('de_' + s.deed) })); if (s.key === 'down') { this.input.release(); this.then = this.trip = null; } if (s.key === 'woke' || s.key === 'paid') this.active = AUTOSAVE; }
+      const risk = danger(w); if (risk && !this.risk) { this.trip = null; if (w.clock.speed > 1) { command(sim, 'speed', { x: 1 }); this.ui.toast(t('easyNow')); } } this.risk = risk; this.near = risk || !hallOf(sim, me) && !!nearestFoe(w, me, 9);
+      if (this.near && !localStorage.getItem('takhta.hint2')) { localStorage.setItem('takhta.hint2', '1'); this.ui.toast(t('hintFight')); }
       if (held) this.then = this.trip = null; else if (this.then && !me.order) this.arrive(me); else if (this.trip && !me.order && !rest) this.onward(me);
       if (this.target && !me.order) this.target = null; this.time += dt; this.active += dt; if (this.active > AUTOSAVE) this.autosave();
     }
+    this.view.show(sim.sparks.splice(0), this.time);
     const alpha = this.running ? this.pacer.alpha : 1, jump = this.prev[me.id] && Math.abs(this.prev[me.id].y - me.y) + Math.abs(this.prev[me.id].x - me.x) > 4, p = !jump && this.prev[me.id] || me, at = { x: p.x + (me.x - p.x) * alpha, y: p.y + (me.y - p.y) * alpha };
     const hall = sim.land.inside(me.x, me.y); if (hall) { at.x = (at.x + hall.ox + hall.kind.room[0] / 2) / 2 + .3; at.y = (at.y + hall.oy + hall.kind.room[1] / 2) / 2 + .3; }   // small rooms stay near the middle of the screen
     if (this.where !== undefined && this.where !== (sim.land.inside(me.x, me.y)?.id || '')) { this.cam.x = at.x - .45; this.cam.y = at.y - .45; this.cam.follow = true; this.target = null; } this.where = sim.land.inside(me.x, me.y)?.id || '';
     // with the bag open, the traveller moves to the part of the screen that is still free
     const sheet = this.ui.stack.at(-1)?.live, side = innerWidth > 700, sx = sheet && side ? 205 / this.cam.zoom / 128 : 0, sy = sheet && !side ? innerHeight * .3 / this.cam.zoom / 64 : 0;
-    const moving = this.cam.step(Math.min(dt, .1), { x: at.x - .45 + sx + sy, y: at.y - .45 - sx + sy }), more = this.view.draw(Math.min(dt, .1), this.time, alpha, this.prev, { target: this.target, labels: this.playing });
+    const moving = this.cam.step(Math.min(dt, .1), { x: at.x - .45 + sx + sy, y: at.y - .45 - sx + sy }), more = this.view.draw(Math.min(dt, .1), this.time, alpha, this.prev, { target: this.target, labels: this.playing, max: a => vitals(w, sim, a).hp, foe: a => t('foeOf', { n: a.beast ? t('be_' + a.beast) : w.people[a.person].name, l: levelOfActor(w, a) }), missed: t('dodge') });
     if (this.guide && !hall && dist(me.x, me.y, this.guide.x, this.guide.y) < this.guide.near) this.guide = null;
     { const q = this.guide, p = q && !hall && this.playing && this.cam.toScreen(q.x, q.y); this.ui.guide(p ? { sight: q, x: p[0], y: p[1], n: Math.round(dist(me.x, me.y, q.x, q.y)) } : null); }
-    this.action = nearbyAction(sim, me.id); this.ui.hud({ tick: w.clock.tick, paused: w.clock.paused, speed: w.clock.speed, held: held && w.clock.speed > 1, action: this.playing ? this.action : null, follow: this.cam.follow, rest: rest && me.pose?.act });
+    this.action = nearbyAction(sim, me.id); this.ui.hud({ tick: w.clock.tick, paused: w.clock.paused, speed: w.clock.speed, held: held && w.clock.speed > 1, fight: this.playing && this.near, action: this.playing && !(this.near && ['cairn', 'uncairn', 'clear'].includes(this.action?.type)) ? this.action : null, follow: this.cam.follow, rest: rest && me.pose?.act });
     this.frames = (this.frames || 0) + 1; this.ui.stick(this.input.stick);
-    if (moving || more || this.running && (me.moving || held || rest || w.clock.speed > 2)) { if (this.options.saver) this.later(33); else this.wake(); } else if (this.running) this.later(this.options.saver ? 160 : 66); else this.lastT = 0;
+    if (moving || more || this.running && (me.moving || held || rest || w.clock.speed > 2 || this.near)) { if (this.options.saver) this.later(33); else this.wake(); } else if (this.running) this.later(this.options.saver ? 160 : 66); else this.lastT = 0;
   }
   later(ms) { if (!this.timer && !document.hidden) this.timer = setTimeout(() => { this.timer = 0; this.wake(); }, ms - 8); }
 
@@ -80,6 +86,7 @@ class Game {
   tap(px, py) {
     const { sim, cam } = this, w = sim.world, me = playerActor(w), hall = sim.land.inside(me.x, me.y), [x, y] = cam.toWorld(px, py); this.then = this.trip = null; const walk = (X, Y) => { const r = this.do('move', { actor: me.id, x: X, y: Y }); if (r.ok) { this.target = r.to; cam.follow = true; } return r.ok; };
     let hit = null; for (const o of Object.values(w.actors)) if (o !== me && sim.land.inside(o.x, o.y) === hall) { const q = o.pose || o, [sx, sy] = cam.toScreen(q.x, q.y), z = cam.zoom; if (Math.abs(px - sx) < Math.max(22, 26 * z) && py < sy + 8 && py > sy - Math.max(44, 108 * z) && (!hit || o.x + o.y > hit.x + hit.y)) hit = o; }
+    if (hit && hostile(w, me, hit)) { this.do('attack', { actor: me.id, foe: hit.id }); cam.follow = true; this.target = null; return; } if (hit && !hit.person) hit = null;
     if (hit) { this.then = { type: 'talk', who: hit.person, tries: 0 }; if (near(me, hit, TALK)) return this.arrive(me); return this.approach(hit, walk); }
     if (hall) { const door = hall.ox + hall.kind.door, end = hall.oy + hall.kind.room[1]; if (Math.abs(x - door) < .9 && y > end - 1 && y < end + 1.2) return walk(door, end - .2);   // the mat, or the dark just outside it
       const b = bedFor(w, hall, me.person), s = b >= 0 && spotOf(sim.land, hall, 'bed' + b); if (s && Math.abs(x - s.sx) < .6 && y > s.sy - 1.4 && y < s.sy + 1) { this.then = { type: 'sleep' }; if (near(me, s, 1)) return this.arrive(me); return walk(s.x, s.y); } }
@@ -100,12 +107,15 @@ class Game {
     if (T.slow > 1) { this.trip = null; if (dist(me.x, me.y, T.to.x, T.to.y) < 4) this.guide = null; else this.ui.toast(t('tripStuck')); return; } const p = nextLeg(sim.world.seed, me, T.to), r = command(sim, 'move', { actor: me.id, x: p.x, y: p.y }); if (r.ok) this.target = r.to; else T.slow = 9;
   }
   act(n = this.action) { if (!n) return; this.trip = null; const r = this.do(n.type, { ...n, actor: this.sim.world.player.actor }); if (r.ok && n.type === 'talk') { this.halt(); this.ui.hush(); this.ui.talk(n.who, r.first); } if (r.gold) this.ui.toast(t('gotGold', { n: r.gold })); }
+  attack() { const r = this.do('attack', { actor: this.sim.world.player.actor }); if (r.ok) { this.then = this.trip = this.target = null; this.cam.follow = true; } }
+  drink() { const w = this.sim.world, i = Object.values(w.items).find(q => q.kind === 'potion_red' && q.at.person === w.player.person); if (i) this.do('use', { actor: w.player.actor, item: i.id }); }
   togglePause() { this.do('pause', { on: !this.sim.world.clock.paused }); this.pacer.reset(); }
   follow() { this.cam.follow = true; this.wake(); }
   zoom(k) { this.cam.zoomBy(k); this.wake(); }
   key(c) {
     const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (i >= 0) { this.do('speed', { x: SPEEDS[i] }); return true; }
-    const f = { Space: () => this.togglePause(), KeyE: () => this.act(), KeyI: () => this.openBag(), KeyM: () => this.openMap(), KeyF: () => this.follow(), Equal: () => this.zoom(1.25), NumpadAdd: () => this.zoom(1.25), Minus: () => this.zoom(.8), NumpadSubtract: () => this.zoom(.8) }[c]; if (f) f(); return !!f;
+    const k = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB'].indexOf(c); if (k >= 0) { document.querySelectorAll('#skills button')[k]?.click(); return true; }
+    const f = { KeyJ: () => this.attack(), KeyK: () => this.do('dodge', { actor: this.sim.world.player.actor }), KeyQ: () => this.drink(), Space: () => this.togglePause(), KeyE: () => this.act(), KeyI: () => this.openBag(), KeyM: () => this.openMap(), KeyF: () => this.follow(), Equal: () => this.zoom(1.25), NumpadAdd: () => this.zoom(1.25), Minus: () => this.zoom(.8), NumpadSubtract: () => this.zoom(.8) }[c]; if (f) f(); return !!f;
   }
   openBag() { this.input.release(); this.input.enabled = false; this.ui.hush(); this.ui.bag(); }
   openMap() { this.trip = null; this.halt(); this.ui.hush(); this.ui.map(); }

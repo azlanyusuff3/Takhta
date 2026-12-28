@@ -26,23 +26,23 @@ export const BUILDINGS = {
 export const HAMLET = [['inn', 'inn', 0, -1], ['shop', 'shop', 0, 1], ['cottage_1', 'cottage', 1, -1], ['smith', 'smith', 1, 1], ['guild', 'guild', 2, -1], ['cottage_2', 'cottage', 2, 1], ['cottage_3', 'cottage', 2, 1]];
 /** plan: [from hour, place, spot]. Places without a building: bank, field, garden, front (of the guild). */
 export const RESIDENTS = [
-  { key: 'borin', ancestry: 'dwarf', cls: 'blacksmith', trait: 'brawny', look: { body: 0, skin: 1, face: 2, eyes: 0, hair: 1, tint: 5 }, wear: ['apron_leather', 7], tool: 'hammer', home: 'cottage_1', bed: 0, keeps: 'smith', gives: 'shift',
+  { key: 'borin', level: 6, ancestry: 'dwarf', cls: 'blacksmith', trait: 'brawny', look: { body: 0, skin: 1, face: 2, eyes: 0, hair: 1, tint: 5 }, wear: ['apron_leather', 7], tool: 'hammer', home: 'cottage_1', bed: 0, keeps: 'smith', gives: 'shift',
     plan: [[0, 'cottage_1', 'bed0'], [5.6, 'cottage_1', 'table0'], [6.6, 'smith', 'anvil'], [12, 'inn', 't0'], [13.2, 'smith', 'anvil'], [18, 'inn', 't0'], [20.5, 'cottage_1', 'table0'], [21.5, 'cottage_1', 'bed0']] },
-  { key: 'hilda', ancestry: 'dwarf', cls: 'alchemist', trait: 'steady', look: { body: 1, skin: 0, face: 3, eyes: 1, hair: 5, tint: 3 }, wear: ['dress_linen', 2], home: 'cottage_1', bed: 1,
+  { key: 'hilda', level: 3, ancestry: 'dwarf', cls: 'alchemist', trait: 'steady', look: { body: 1, skin: 0, face: 3, eyes: 1, hair: 5, tint: 3 }, wear: ['dress_linen', 2], home: 'cottage_1', bed: 1,
     plan: [[0, 'cottage_1', 'bed1'], [6, 'cottage_1', 'hearth'], [8.5, null, 'garden'], [12, 'cottage_1', 'table1'], [14, 'shop', 'help'], [18, 'inn', 't1'], [20, 'cottage_1', 'table1'], [21.5, 'cottage_1', 'bed1']] },
-  { key: 'mira', ancestry: 'human', cls: 'rogue', trait: 'charming', look: { body: 1, skin: 3, face: 1, eyes: 2, hair: 6, tint: 1 }, wear: ['dress_linen', 1], home: 'cottage_2', bed: 0, keeps: 'shop', gives: 'deliver',
+  { key: 'mira', level: 2, ancestry: 'human', cls: 'rogue', trait: 'charming', look: { body: 1, skin: 3, face: 1, eyes: 2, hair: 6, tint: 1 }, wear: ['dress_linen', 1], home: 'cottage_2', bed: 0, keeps: 'shop', gives: 'deliver',
     plan: [[0, 'cottage_2', 'bed0'], [5, 'cottage_2', 'table0'], [5.7, 'shop', 'counter'], [18, 'cottage_2', 'hearth'], [19, 'inn', 't3'], [20.7, 'cottage_2', 'table0'], [22, 'cottage_2', 'bed0']] },
-  { key: 'teo', ancestry: 'beastkin', cls: 'archer', trait: 'nimble', look: { body: 0, skin: 2, face: 4, eyes: 5, hair: 2, tint: 2 }, wear: ['shirt_linen', 5], home: 'cottage_2', bed: 1,
+  { key: 'teo', level: 4, ancestry: 'beastkin', cls: 'archer', trait: 'nimble', look: { body: 0, skin: 2, face: 4, eyes: 5, hair: 2, tint: 2 }, wear: ['shirt_linen', 5], home: 'cottage_2', bed: 1,
     plan: [[0, 'cottage_2', 'bed1'], [5.5, null, 'bank'], [11.5, 'inn', 't4'], [13, null, 'bank'], [17, 'cottage_2', 'table1'], [19, 'inn', 't5'], [21, 'cottage_2', 'bed1']] },
-  { key: 'oswin', ancestry: 'human', cls: 'tamer', trait: 'hardy', look: { body: 0, skin: 1, face: 5, eyes: 3, hair: 1, tint: 6 }, wear: ['shirt_linen', 3], home: 'cottage_3', bed: 0, gives: 'clear',
+  { key: 'oswin', level: 5, ancestry: 'human', cls: 'tamer', trait: 'hardy', look: { body: 0, skin: 1, face: 5, eyes: 3, hair: 1, tint: 6 }, wear: ['shirt_linen', 3], home: 'cottage_3', bed: 0, gives: 'clear',
     plan: [[0, 'cottage_3', 'bed0'], [6, 'cottage_3', 'table0'], [7, null, 'field'], [12, 'cottage_3', 'table0'], [13.5, null, 'field'], [18, 'inn', 't6'], [20, 'cottage_3', 'bed0']] },
-  { key: 'nessa', ancestry: 'elf', cls: 'healer', trait: 'curious', look: { body: 1, skin: 0, face: 3, eyes: 4, hair: 4, tint: 7 }, wear: ['dress_linen', 4], home: 'cottage_3', bed: 1,
+  { key: 'nessa', level: 7, ancestry: 'elf', cls: 'healer', trait: 'curious', look: { body: 1, skin: 0, face: 3, eyes: 4, hair: 4, tint: 7 }, wear: ['dress_linen', 4], home: 'cottage_3', bed: 1,
     plan: [[0, 'cottage_3', 'bed1'], [7, 'cottage_3', 'hearth'], [9, null, 'bank'], [12, 'cottage_3', 'table1'], [14, null, 'garden'], [18, 'cottage_3', 'hearth'], [21, 'cottage_3', 'bed1']] },
-  { key: 'rosa', ancestry: 'human', cls: 'monk', trait: 'charming', look: { body: 1, skin: 4, face: 1, eyes: 0, hair: 3, tint: 0 }, wear: ['dress_linen', 5], home: 'inn', bed: 0, keeps: 'inn',
+  { key: 'rosa', level: 5, ancestry: 'human', cls: 'monk', trait: 'charming', look: { body: 1, skin: 4, face: 1, eyes: 0, hair: 3, tint: 0 }, wear: ['dress_linen', 5], home: 'inn', bed: 0, keeps: 'inn',
     plan: [[0, 'inn', 'bed0'], [5.5, 'inn', 'bar'], [23.2, 'inn', 'bed0']] },
-  { key: 'pip', ancestry: 'half_elf', cls: 'guardian', trait: 'nimble', look: { body: 0, skin: 0, face: 1, eyes: 1, hair: 0, tint: 4 }, wear: ['shirt_linen', 0], home: 'inn', bed: 1,
+  { key: 'pip', level: 1, ancestry: 'half_elf', cls: 'guardian', trait: 'nimble', look: { body: 0, skin: 0, face: 1, eyes: 1, hair: 0, tint: 4 }, wear: ['shirt_linen', 0], home: 'inn', bed: 1,
     plan: [[0, 'inn', 'bed1'], [6.5, 'inn', 'sweep'], [10, null, 'field'], [11.5, 'inn', 'sweep'], [22.5, 'inn', 'bed1']] },
-  { key: 'liora', ancestry: 'demonkin', cls: 'mage', trait: 'curious', look: { body: 1, skin: 2, face: 2, eyes: 4, hair: 6, tint: 9 }, wear: ['shirt_linen', 0], home: 'inn', bed: 2,
+  { key: 'liora', level: 8, ancestry: 'demonkin', cls: 'mage', trait: 'curious', look: { body: 1, skin: 2, face: 2, eyes: 4, hair: 6, tint: 9 }, wear: ['shirt_linen', 0], home: 'inn', bed: 2,
     plan: [[0, 'inn', 'bed2'], [7, 'inn', 't7'], [8.5, null, 'front'], [12.5, 'inn', 't7'], [13.5, null, 'front'], [18.5, 'inn', 't2'], [22, 'inn', 'bed2']] },
 ];
 export const RESIDENT = Object.fromEntries(RESIDENTS.map(r => [r.key, r]));

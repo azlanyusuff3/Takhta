@@ -7,6 +7,8 @@ import { BUILDINGS, RESIDENT, WORK } from '../data/village.js';
 import { settle, makeRoom } from '../world/settle.js';
 import { ITEMS, SLOTS } from '../data/items.js';
 import { ANCESTRIES, CLASSES, DYES, LOOK, ORIGINS, TALENTS, TRAITS } from '../data/people.js';
+import { ABILITIES, BEASTS, DEEDS, HIDDEN, WEAPONS, xpFor } from '../data/combat.js';
+import { body, novice, rested } from '../sim/body.js';
 import { addItem, scatter } from '../world/world.js';
 
 /** MIGRATIONS[n] turns a version n world into version n + 1. Never edit an old one. */
@@ -20,6 +22,11 @@ export const MIGRATIONS = {
   },
   /** Batch 03: the hamlet and its people move in. Whoever stands where a wall now is steps aside. */
   2(w) { w.places = {}; w.tasks = {}; for (const a of Object.values(w.actors)) a.pose = null; Object.assign(w.people[w.player.person], { known: {}, did: {} }); settle(w); makeRoom(w); return w; },
+  /** Batch 04: everybody gets life, stamina, mana and an empty record of fights. (Step 2 already does so for the people it adds.) */
+  3(w) {
+    Object.assign(w, { lairs: {}, shots: {}, duel: null }); for (const p of Object.values(w.people)) if (p.xp === undefined) Object.assign(p, novice(p.who ? { xp: xpFor(RESIDENT[p.who].level) } : {}));
+    for (const id in w.actors) if (w.actors[id].hp === undefined) w.actors[id] = rested(w, body(0, 0, w.actors[id])); return w;
+  },
 };
 export class SaveError extends Error { constructor(code, detail = '') { super(code + (detail ? ': ' + detail : '')); this.code = code; } }
 
@@ -40,14 +47,19 @@ export function problem(w) {
   if (!Number.isInteger(w.seed) || w.seed < 0 || typeof w.seedText !== 'string' || typeof w.name !== 'string') return 'seed';
   if (!isObj(w.clock) || !tick(w.clock.tick) || !SPEEDS.includes(w.clock.speed) || typeof w.clock.paused !== 'boolean') return 'clock';
   if (!Number.isInteger(w.nextId) || w.nextId < 1) return 'nextId';
-  for (const k of ['rolls', 'people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders', 'edits', 'player', 'views']) if (!isObj(w[k])) return k;
+  for (const k of ['rolls', 'people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders', 'lairs', 'shots', 'edits', 'player', 'views']) if (!isObj(w[k])) return k;
   if (!Object.values(w.rolls).every(tick)) return 'rolls';
   const ids = new Set(), use = id => { const n = +String(id).slice(1); if (ids.has(id) || !Number.isInteger(n) || n < 1 || n >= w.nextId) return false; ids.add(id); return true; };
-  for (const store of ['people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders']) for (const id in w[store]) if (!isObj(w[store][id]) || w[store][id].id !== id || !use(id)) return `${store} ${id}`;
+  for (const store of ['people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders', 'shots']) for (const id in w[store]) if (!isObj(w[store][id]) || w[store][id].id !== id || !use(id)) return `${store} ${id}`;
   for (const p of Object.values(w.people)) if (typeof p.name !== 'string' || p.actor && !w.actors[p.actor] || !known(ANCESTRIES, p.ancestry) || !known(ORIGINS, p.origin) || !known(CLASSES, p.cls) || !known(TRAITS, p.trait) || !known(TALENTS, p.talent) || !isObj(p.look) || !Object.keys(LOOK).every(k => tick(p.look[k]) && p.look[k] < LOOK[k]) || !tick(p.gold) || !['F', 'E', 'D', 'C', 'B', 'A', 'S'].includes(p.rank)) return `person ${p.id}`;
-  for (const a of Object.values(w.actors)) if (!pos(a) || !w.people[a.person] || !['SW', 'SE', 'NE', 'NW'].includes(a.dir) || !num(a.step) || a.order && w.orders[a.order]?.actor !== a.id) return `actor ${a.id}`;
+  for (const a of Object.values(w.actors)) if (!pos(a) || (a.beast === undefined ? !known(w.people, a.person) : !known(BEASTS, a.beast) || a.person !== undefined || !tick(a.lv) || !isObj(a.tally) || (a.owner === undefined ? !w.lairs[a.lair]?.out?.includes(a.id) : !known(w.people, a.owner) || !tick(a.until))) || !['SW', 'SE', 'NE', 'NW'].includes(a.dir) || !num(a.step) || a.order && w.orders[a.order]?.actor !== a.id) return `actor ${a.id}`;
   for (const o of Object.values(w.orders)) if (w.actors[o.actor]?.order !== o.id || o.kind !== 'move' || !Array.isArray(o.path) || !o.path.every(p => Array.isArray(p) && p.length === 2 && p.every(num)) || !tick(o.i) || !tick(o.stuck) || o.goal !== undefined && typeof o.goal !== 'string' || o.door !== undefined && !known(w.places, o.door)) return `order ${o.id}`;
-  const has = (o, k) => known(o, k), act = ['sit', 'sleep', 'work'];
+  const has = (o, k) => known(o, k), act = ['sit', 'sleep', 'work', 'down'], count = o => isObj(o) && Object.values(o).every(tick);
+  for (const p of Object.values(w.people)) if (!tick(p.xp) || !tick(p.stage) || p.stage > 2 || p.secret !== null && !has(HIDDEN, p.secret) || !count(p.uses) || !Object.keys(p.uses).every(k => has(ABILITIES, k)) || !count(p.deeds) || !Object.keys(p.deeds).every(k => DEEDS.includes(k)) || !count(p.beaten) || !Object.keys(p.beaten).every(k => has(BEASTS, k)) || !tick(p.wins) || !count(p.spar)) return `person ${p.id}`;
+  for (const a of Object.values(w.actors)) { const m = a.move; if (![a.hp, a.sp, a.mp].every(n => num(n) && n >= 0) || !num(a.hurt) || !count(a.cd) || !isObj(a.fx) || !Object.values(a.fx).every(f => isObj(f) && tick(f.until)) || a.foe !== null && typeof a.foe !== 'string' || a.via !== null && !(Array.isArray(a.via) && a.via.length === 2 && a.via.every(num)) || m !== null && !(isObj(m) && (['basic', 'dodge'].includes(m.k) || has(ABILITIES, m.k)) && [m.t0, m.hit, m.end, m.n].every(tick) && num(m.ux) && num(m.uy) && Array.isArray(m.seen)) || a.next !== null && !(isObj(a.next) && has(ABILITIES, a.next.k) && tick(a.next.until))) return `actor ${a.id}`; }
+  for (const k in w.lairs) { const L = w.lairs[k]; if (!isObj(L) || !pos(L) || ![L.n, L.left, L.back].every(tick) || L.left > L.n || !Array.isArray(L.out) || L.out.length > L.left || !L.out.every(id => w.actors[id]?.lair === k)) return `lair ${k}`; }
+  for (const s of Object.values(w.shots)) if (!pos(s) || !num(s.n) || !(s.k === 'basic' ? has(WEAPONS, s.grip) : has(ABILITIES, s.k)) || !(s.zone ? tick(s.at) && tick(s.left) && num(s.r) : num(s.vx) && num(s.vy) && tick(s.until) && Array.isArray(s.seen))) return `shot ${s.id}`;
+  if (w.duel !== null && !(isObj(w.duel) && has(w.actors, w.duel.a) && has(w.actors, w.duel.b) && [w.duel.hpa, w.duel.hpb].every(num) && tick(w.duel.until))) return 'duel';
   const slots = new Set(); for (const h of Object.values(w.places)) { const K = known(BUILDINGS, h.kind) && BUILDINGS[h.kind]; if (!K || typeof h.key !== 'string' || !pos(h) || !tick(h.slot) || slots.has(h.slot) || h.w !== K.size[0] || h.d !== K.size[1] || !tick(h.gold) || h.keeper !== undefined && !has(w.people, h.keeper)) return `place ${h.id}`; slots.add(h.slot); }
   for (const p of Object.values(w.people)) { const L = p.lodge; if (p.who !== undefined && !has(RESIDENT, p.who) || p.home !== undefined && !(has(w.places, p.home) && tick(p.bed)) || L !== undefined && !(isObj(L) && has(w.places, L.place) && tick(L.bed) && num(L.until))) return `person ${p.id}`; }
   { const p = w.people[w.player.person]; if (!p || !isObj(p.known) || !Object.keys(p.known).every(k => has(w.people, k)) || !isObj(p.did) || !Object.entries(p.did).every(([k, v]) => has(WORK, k) && tick(v))) return 'player'; }

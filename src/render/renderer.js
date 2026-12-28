@@ -5,7 +5,11 @@ import { SPRITES } from '../data/manifest.js';
 import { readClock } from '../core/clock.js';
 import { clamp, lerp } from '../core/math.js';
 import { Ground } from './ground.js';
-import { figure, ready, FIGURE, BLINK, SIT, SLEEP, STAND, STROKES, WORK, walkFrame } from './figure.js';
+import { bar, beast, shots, sparks, targetRing, warnings } from './fight.js';
+import { ABILITIES, WEAPONS } from '../data/combat.js';
+import { gripOf } from '../sim/body.js';
+import { CLASSES } from '../data/people.js';
+import { DOWN, FIGHT, figure, ready, FIGURE, BLINK, SIT, SLEEP, STAND, STROKES, WORK, walkFrame } from './figure.js';
 import { FURNITURE, RESIDENT } from '../data/village.js';
 import { onGround } from '../data/items.js';
 import { ROOM_Y } from '../world/land.js';
@@ -14,22 +18,30 @@ import { isArt, shadow, sprite, texture, trunk } from './assets.js';
 
 const ARCH = 28, SHADOW = { oak_a: 74, oak_b: 80, bramble: 36, rock_large: 38, rock_small: 21, log: 36, cairn: 18, bank_rock: 29, reeds: 0, cattail: 0 };
 export class Renderer {
-  constructor(canvas, camera) { this.cv = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.cam = camera; this.fades = new Map(); this.last = new Map(); this.opt = { labels: true, debug: false, dpr: 2 }; this.stats = { ms: 0, items: 0 }; this.resize(); }
-  setLand(land) { this.land = land; this.ground = new Ground(land); this.fades.clear(); this.last.clear(); }
+  constructor(canvas, camera) { this.cv = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.cam = camera; this.fades = new Map(); this.last = new Map(); this.flash = []; this.opt = { labels: true, debug: false, dpr: 2 }; this.stats = { ms: 0, items: 0 }; this.resize(); }
+  setLand(land) { this.land = land; this.ground = new Ground(land); this.fades.clear(); this.last.clear(); this.flash = []; }
+  /** Blows and bursts reported by the simulation: shown once. */
+  show(list, time) { for (const s of list) this.flash.push({ ...s, born: time }); if (this.flash.length > 90) this.flash.splice(0, this.flash.length - 90); }
   /** Who and what to draw for a person; worked out again only when it may have changed. */
   spec(w, person, act) {
-    const p = w.people[person], wear = wearOf(w, person); if (act === 'work') wear.main = RESIDENT[p.who]?.tool || 'hammer'; if (act === 'sleep') for (const k of ['main', 'off', 'back', 'pack', 'head']) delete wear[k]; if (act === 'sit' || act === 'work') { delete wear.off; if (act === 'sit') delete wear.main; }
+    const p = w.people[person], wear = wearOf(w, person); if (act === 'fight' && p.who && !wear.main) { const K = CLASSES[p.cls]; wear.main = RESIDENT[p.who].tool || K.main; if (!RESIDENT[p.who].tool && K.off) wear.off = K.off; } if (act === 'work') wear.main = RESIDENT[p.who]?.tool || 'hammer'; if (act === 'sleep') for (const k of ['main', 'off', 'back', 'pack', 'head']) delete wear[k]; if (act === 'sit' || act === 'work') { delete wear.off; if (act === 'sit') delete wear.main; }
     return { ancestry: p.ancestry, look: p.look, wear };
   }
   /** What to draw for one body at (sx, sy). */
   body(w, a, time, at) {
-    const act = a.pose?.act, n = +a.id.slice(1), frame = a.moving ? walkFrame(a.step) : act === 'sleep' ? SLEEP : act === 'sit' ? SIT : act === 'work' ? WORK + Math.floor(time * 5.5 + n) % (STROKES + 2) % STROKES : (time + n * 1.7) % 4.2 < .14 ? BLINK : STAND;
-    return { actor: a.id, name: 'actor', spec: this.spec(w, a.person, act), dir: act === 'sleep' ? 'SW' : a.dir, frame, ...at };
+    const now = w.clock.tick; if (a.beast) return { a, tick: now, beast: a.beast, ...at };
+    const act = a.pose?.act, n = +a.id.slice(1), fights = !act && (a.move || a.foe), frame = act === 'down' ? DOWN : a.move ? this.blow(w, a, now) : !act && a.hurt && now - a.hurt < 5 ? FIGHT.hurt : a.foe && !act && !a.moving ? FIGHT.ready : a.moving ? walkFrame(a.step) : act === 'sleep' ? SLEEP : act === 'sit' ? SIT : act === 'work' ? WORK + Math.floor(time * 5.5 + n) % (STROKES + 2) % STROKES : (time + n * 1.7) % 4.2 < .14 ? BLINK : STAND;
+    return { actor: a.id, name: 'actor', a, tick: now, alpha: a.fx.hidden?.until > now ? .45 : 1, spec: this.spec(w, a.person, fights ? 'fight' : act), dir: act === 'sleep' ? 'SW' : a.dir, frame, ...at };
+  }
+  /** The picture for this moment of an attack: gathering, landing, recovering. */
+  blow(w, a, now) {
+    const m = a.move; if (m.k === 'dodge') return FIGHT.dodge; let k = (m.k === 'basic' ? WEAPONS[gripOf(w, a)] : ABILITIES[m.k]).pose; const f = (now - m.t0) / Math.max(1, m.hit - m.t0), first = FIGHT[k];
+    if (k === 'cast' || k === 'draw') return first + (now >= m.hit ? 2 : f > .4 ? 1 : 0); const big = k === 'swing'; if (m.n && now < m.hit) return first + (big ? 2 : 1) + m.n % 2; return first + (now < m.hit ? (big && f > .4 ? 1 : 0) : (now - m.hit < 4 ? 1 : 2) + (big ? 1 : 0));
   }
   /** New pictures of other people are made one per frame; until then their last one stays. */
   person(i, px, me) {
     const g = this.g; let v = [i.spec, i.dir, i.frame, px]; if (i.actor !== me && !ready(...v)) { const l = this.last.get(i.actor); if (this.budget < 1 && l && ready(l[0], l[1], l[2], px)) { v = [l[0], l[1], l[2], px]; this.more = true; } else this.budget--; }
-    this.last.set(i.actor, v); g.drawImage(figure(...v), i.sx + FIGURE.x, i.sy + FIGURE.y, FIGURE.w, FIGURE.h);
+    this.last.set(i.actor, v); g.globalAlpha = i.alpha ?? 1; g.drawImage(figure(...v), i.sx + FIGURE.x, i.sy + FIGURE.y, FIGURE.w, FIGURE.h); g.globalAlpha = 1;
   }
   resize() { const d = this.dpr = Math.min(devicePixelRatio || 1, this.opt.dpr), W = innerWidth, H = innerHeight; this.cv.width = Math.round(W * d); this.cv.height = Math.round(H * d); this.cam.size(W, H); }
   /** Returns true if it needs another frame soon (ground still loading, or a canopy still fading). */
@@ -64,22 +76,26 @@ const it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy }); item
     }
     for (const i of Object.values(w.items)) if (onGround(i) && i.at.x > x0 && i.at.x < x1 && i.at.y > y0 && i.at.y < y1) items.push({ key: sorted(i.at.x + i.at.y - .2, i.at.x, i.at.y), name: 'icon/' + i.kind, id: i.id, x: i.at.x, y: i.at.y, sx: isoX(i.at.x, i.at.y), sy: isoY(i.at.x, i.at.y) });
     items.sort((p, q) => p.key - q.key);
-    const dark = shadow(); for (const i of items) { const r = i.actor ? 24 : (SHADOW[i.name] || (i.name.startsWith('icon/') ? 14 : 0)) * 1.2; if (r) g.drawImage(dark, i.sx - r + (i.actor ? 0 : r * .1), i.sy - r * .48, r * 2, r * .96); }
+    const dark = shadow(); for (const i of items) { const r = i.beast ? 30 : i.actor ? 24 : (SHADOW[i.name] || (i.name?.startsWith('icon/') ? 14 : 0)) * 1.2; if (r) g.drawImage(dark, i.sx - r + (i.a ? 0 : r * .1), i.sy - r * .48, r * 2, r * .96); }
+    warnings(g, w, x0, y0, x1, y1); const chosen = w.actors[w.actors[me].foe]; for (const i of items) if (i.a && i.a === chosen) targetRing(g, i, time);
+    const seenAll = items.filter(i => i === hero || i.beast);   // nobody dangerous hides behind a crown
     if (extra.target) this.marker(extra.target, time);
     for (const i of items) {
+      if (i.beast) { beast(g, i, px, time); continue; }
       if (i.actor) { this.person(i, px, me); continue; }
       const q = sprite(i.name, px), S = SPRITES[i.name];
       if (i.slice !== undefined) { const u = TW / 2, cut = isoX(0, 0) + (BRIDGE.w / 2 + BRIDGE.l / 2 - i.slice - 1) * u, a = i.slice === BRIDGE.l - 1 ? q.x : cut, b = i.slice === 0 ? q.x + q.w : cut + u, k = q.sw / q.w; g.drawImage(q.image, q.sx + (a - q.x) * k, q.sy, (b - a) * k, q.sh, i.sx + a, i.sy + q.y, b - a, q.h); continue; }
       if (i.house) { const h = i.house, hide = hero && hero.key < i.key && hero.sx > isoX(h.x0, h.y1) - 20 && hero.sx < isoX(h.x1, h.y0) + 20 && hero.sy > i.sy - S.h - 10, was = this.fades.get(i.id) ?? 1, to = hide ? .3 : 1, a = Math.abs(to - was) < .02 ? to : was + (to - was) * (1 - Math.exp(-dt * 10)); if (a !== to) more = true; if (a === 1) this.fades.delete(i.id); else this.fades.set(i.id, a); g.globalAlpha = a; g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h); g.globalAlpha = 1; continue; }
       if (S.fade) {
-        const hide = hero && hero.key < i.key && Math.abs(hero.sx - i.sx) < 92 && hero.sy < i.sy - 4 && hero.sy > i.sy - S.h - 4, was = this.fades.get(i.id) ?? 1, to = hide ? .22 : 1, a = Math.abs(to - was) < .02 ? to : was + (to - was) * (1 - Math.exp(-dt * 10));
+        const hide = seenAll.some(o => o.key < i.key && Math.abs(o.sx - i.sx) < 92 && o.sy < i.sy - 4 && o.sy > i.sy - S.h - 4), was = this.fades.get(i.id) ?? 1, to = hide ? .22 : 1, a = Math.abs(to - was) < .02 ? to : was + (to - was) * (1 - Math.exp(-dt * 10));
         if (a !== to) more = true; if (a === 1) this.fades.delete(i.id); else {
           this.fades.set(i.id, a); g.drawImage(trunk(i.name, px), i.sx + q.x, i.sy + q.y, q.w, q.h); g.globalAlpha = a; g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h); g.globalAlpha = 1; continue;
         }
       }
       g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h);
     }
-    this.light(w.clock.tick); base();
+    shots(g, w, alpha); this.light(w.clock.tick); base(); if (extra.max) for (const i of items) if (i.a && (i.beast || i.a === chosen || i.a.id !== me && i.a.foe)) bar(g, i, extra.max(i.a), i.a === chosen, extra.foe?.(i.a), z);
+    this.flash = sparks(g, this.flash, time, px, z, extra.missed); if (this.flash.length) more = true;
     if (this.opt.labels && extra.labels && hero) this.labels(items, hero, z);
     if (this.opt.debug) this.debug(x0, y0, x1, y1, z);
     this.stats = { ms: performance.now() - t0, items: items.length, tiles: this.ground.map.size, chunks: land.chunks.map.size }; return more || this.more;
@@ -128,7 +144,7 @@ const it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy }); item
   labels(items, hero, z) {
     const g = this.g, seen = new Set(), used = []; g.font = `600 ${10 / z}px "Alegreya Sans", sans-serif`; g.textAlign = 'center';
     for (const i of [...items].sort((a, b) => Math.abs(a.x - hero.x) + Math.abs(a.y - hero.y) - Math.abs(b.x - hero.x) - Math.abs(b.y - hero.y))) {
-      const S = SPRITES[i.name], n = S && `${S.art} · ${i.name}`; if (i.actor || seen.has(n) || isArt(i.name) || Math.abs(i.x - hero.x) + Math.abs(i.y - hero.y) > 7) continue;
+      const name = i.beast ? (i.beast === 'slinger' ? 'goblin' : i.beast) + (SPRITES[i.beast] ? '' : '_f0') : i.name, S = SPRITES[name], n = S && `${S.art} · ${i.beast || i.name}`; if (i.actor || seen.has(n) || isArt(name) || Math.abs(i.x - hero.x) + Math.abs(i.y - hero.y) > 7) continue;
       const y = i.sy + 15 / z, w = g.measureText(n).width / 2 + 4 / z; if (used.some(u => Math.abs(u[0] - i.sx) < u[2] + w && Math.abs(u[1] - y) < 14 / z)) continue; seen.add(n); used.push([i.sx, y, w]); g.fillStyle = 'rgba(253,246,228,.82)'; g.fillRect(i.sx - w, y - 10 / z, w * 2, 13 / z); g.fillStyle = '#4a3527'; g.fillText(n, i.sx, y);
     }
   }

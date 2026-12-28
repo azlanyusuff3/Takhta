@@ -4,8 +4,9 @@ import { spawnPoint } from './gen.js';
 import { Land } from './land.js';
 import { CLASSES, DEFAULT_HERO, ORIGINS } from '../data/people.js';
 import { settle } from './settle.js';
+import { body, novice, rested } from '../sim/body.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** The one authoritative world. Plain JSON only: no classes, functions, DOM or
  *  images, and nothing here depends on which view is open. Adventure and
@@ -24,6 +25,9 @@ export function createWorld({ name = 'Takhta', seed = 'takhta', hero = {}, id = 
     items: {},                 // every object, each with exactly one place
     places: {},                // buildings; each has a room, a till and perhaps a keeper
     tasks: {},                 // paid work somebody has agreed to do, with the pay set aside
+    lairs: {},                 // creatures' dens near which somebody has been: how many are left, when they return
+    shots: {},                 // arrows, spells and marked ground still on their way
+    duel: null,                // a friendly bout under way
     land: {},                  // claims and deeds (batch 08)
     factions: {},              // realms, guilds, parties (batches 05, 06, 10)
     orders: {},                // what an actor has been told to do, by whom
@@ -32,14 +36,14 @@ export function createWorld({ name = 'Takhta', seed = 'takhta', hero = {}, id = 
     views: { mode: 'adventure', bookmarks: { adventure: { x: 0, y: 0, zoom: 0, follow: true }, kingdom: null } },
   };
   const o = { ...DEFAULT_HERO, ...hero }, s = spawnPoint(w.seed), person = newId(w, 'p'), actor = newId(w, 'a');
-  w.people[person] = { id: person, name: String(o.name).slice(0, 24), actor, ancestry: o.ancestry, origin: o.origin, cls: o.cls, trait: o.trait, talent: o.talent, look: { ...o.look }, rank: 'F', gold: ORIGINS[o.origin].gold, known: {}, did: {} };
-  w.actors[actor] = { id: actor, person, x: s.x, y: s.y, dir: 'NE', step: 0, moving: false, order: null, pose: null };
+  w.people[person] = { id: person, name: String(o.name).slice(0, 24), actor, ancestry: o.ancestry, origin: o.origin, cls: o.cls, trait: o.trait, talent: o.talent, look: { ...o.look }, rank: 'F', gold: ORIGINS[o.origin].gold, known: {}, did: {}, ...novice() };
+  w.actors[actor] = body(s.x, s.y, { id: actor, person, dir: 'NE' });
   w.player = { person, actor };
   Object.assign(w.views.bookmarks.adventure, { x: s.x, y: s.y });
   const at = settle(w), kit = CLASSES[o.cls], common = o.origin === 'commoner';
   if (common) { const h = w.places[at.cottage_3], p = w.people[person]; p.home = h.id; p.bed = 2; Object.assign(w.actors[actor], { x: h.x + h.w / 2, y: h.y + h.d + .7, dir: 'SW' }); Object.assign(w.views.bookmarks.adventure, { x: h.x + h.w / 2, y: h.y + h.d + .7 }); }
   for (const [kind, slot, dye] of [[common ? 'shirt_linen' : 'tunic_worn', 'torso', o.look.dye], ['trousers_patched', 'legs'], ['boots_worn', 'boots'], ...(common ? [] : [[kit.main, 'main'], ...(kit.off ? [[kit.off, 'off']] : [])])]) addItem(w, kind, { person, slot }, 1, dye);
-  addItem(w, 'bread', { person }, 2); scatter(w, s, FINDS); return w;
+  addItem(w, 'bread', { person }, 2); scatter(w, s, FINDS); rested(w, w.actors[actor]); return w;
 }
 /** Lost belongings along the first stretch of road. */
 const FINDS = ['boots_travel', 'cloak_moss', 'pack_canvas', 'buckler', 'hood_leaf', 'gloves_hide', 'cloak_teal', 'ring_brass', 'potion_red', 'coins'];

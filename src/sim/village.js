@@ -11,6 +11,7 @@ import { HANDLERS, schedule } from './events.js';
 import { actorOf, bedFor, cross, hourOf, near, serving, shut, spotOf, take } from './places.js';
 import { buyPrice, sellPrice, wants } from './trade.js';
 import { load } from './person.js';
+import { carry } from './battle.js';
 
 export const TALK = 1.7;
 const no = why => ({ ok: false, why }), yes = (more = {}) => ({ ok: true, ...more }), HOUR = DAY_TICKS / 24;
@@ -45,11 +46,11 @@ export const VILLAGE = {
   talk(sim, { actor, who }) { const w = sim.world, a = w.actors[actor], b = a && close(w, a, who); if (!b) return no('far'); if (!awake(b)) return no('asleep'); const p = w.people[a.person], first = !p.known[who]; p.known[who] = true; return yes({ first }); },
   buy(sim, { actor, who, item }) {
     const w = sim.world, a = w.actors[actor], h = a && close(w, a, who) && counterOf(sim, who), i = held(w, item), p = a && w.people[a.person]; if (!h) return no('nobody'); if (!i || i.at.place !== h.id) return no('gone');
-    const cost = buyPrice(p, i); if (p.gold < cost) return no('poor'); if (!fits(w, a.person, i)) return no('full'); p.gold -= cost; h.place.gold += cost; moveSome(w, i, 1, { person: a.person }); delete sim.pace[a.person]; return yes({ cost });
+    const cost = buyPrice(p, i); if (p.gold < cost) return no('poor'); if (!fits(w, a.person, i)) return no('full'); p.gold -= cost; h.place.gold += cost; moveSome(w, i, 1, { person: a.person }); sim.changed(a.person); return yes({ cost });
   },
   sell(sim, { actor, who, item }) {
     const w = sim.world, a = w.actors[actor], h = a && close(w, a, who) && counterOf(sim, who), i = held(w, item), p = a && w.people[a.person]; if (!h) return no('nobody'); if (!i || i.at.person !== a.person) return no('not_yours'); if (i.at.slot) return no('worn'); if (!wants(h, i)) return no('unwanted');
-    const pay = sellPrice(p, i); if (h.place.gold < pay) return no('till'); h.place.gold -= pay; p.gold += pay; moveSome(w, i, 1, { place: h.id }); delete sim.pace[a.person]; return yes({ pay });
+    const pay = sellPrice(p, i); if (h.place.gold < pay) return no('till'); h.place.gold -= pay; p.gold += pay; moveSome(w, i, 1, { place: h.id }); sim.changed(a.person); return yes({ pay });
   },
   rent(sim, { actor, who }) {
     const w = sim.world, a = w.actors[actor], h = a && close(w, a, who) && counterOf(sim, who), p = a && w.people[a.person]; if (!h || h.kind.bed === undefined) return no('nobody'); if (p.gold < ROOM_PRICE) return no('poor'); if (p.lodge?.until > w.clock.tick + 2 * HOUR) return no('rented');
@@ -70,7 +71,7 @@ export const VILLAGE = {
   },
   finish(sim, { actor, who }) {
     const w = sim.world, a = w.actors[actor], b = a && close(w, a, who); if (!b || !awake(b)) return no('far'); const id = offers(sim, a.person, who).done, t = id && w.tasks[id]; if (!t) return no('nothing');
-    if (t.kind === 'deliver') { if (held(w, t.item)?.at.person !== a.person) return no('no_parcel'); delete w.items[t.item]; delete sim.pace[a.person]; } return yes({ pay: payOut(w, t) });
+    if (t.kind === 'deliver') { if (held(w, t.item)?.at.person !== a.person) return no('no_parcel'); delete w.items[t.item]; sim.changed(a.person); } return yes({ pay: payOut(w, t) });
   },
 };
 function payOut(w, t) { w.people[t.by].gold += t.pay; delete w.tasks[t.id]; return t.pay; }
@@ -88,7 +89,7 @@ HANDLERS.morning = (w, _, sim) => {
 };
 /** Sleep and shifts end by the clock. */
 export function rest(w, sim) {
-  for (const id in w.actors) { const a = w.actors[id], p = a.pose; if (!p || p.until === undefined || w.clock.tick < p.until) continue; a.pose = null; const t = p.task && w.tasks[p.task]; if (t) sim.news.push({ key: 'paid', n: payOut(w, t) }); else sim.news.push({ key: 'woke' }); }
+  for (const id in w.actors) { const a = w.actors[id], p = a.pose; if (!p || p.until === undefined || w.clock.tick < p.until) continue; if (p.act === 'down') { carry(w, sim, a); continue; } a.pose = null; if (id !== w.player.actor) continue; const t = p.task && w.tasks[p.task]; if (t) sim.news.push({ key: 'paid', n: payOut(w, t) }); else sim.news.push({ key: 'woke' }); }
 }
 /** Walking off ends a rest. A shift broken off is not paid. */
 export function getUp(w, a, sim) { const t = a.pose?.task && w.tasks[a.pose.task]; if (t) { endTask(w, t); sim.news.push({ key: 'quit' }); } a.pose = null; }

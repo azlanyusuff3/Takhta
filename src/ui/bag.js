@@ -7,6 +7,8 @@ import { doll, icon } from './figureview.js';
 import { taskOf } from '../sim/village.js';
 import { taskText } from './talk.js';
 import { btn, h, refill } from './dom.js';
+import { combatPage, stepName } from './combat.js';
+import { USABLE } from '../data/combat.js';
 
 /** Belongings and character sheet. The world keeps running behind it, so gear can be changed on the move. */
 export function openBag(ui) {
@@ -18,15 +20,15 @@ export function openBag(ui) {
     const detail = () => {
       const i = w.items[chosen]; if (!i || i.at.person !== a.person) return h('p', { className: 'meta detail' }, t(itemsOf(w, a.person).length ? 'choose' : 'empty_bag')); const K = ITEMS[i.kind], v = K.worth * i.n;
       return h('div', { className: 'detail' }, h('div', {}, h('b', {}, t('it_' + i.kind) + (i.n > 1 ? ` ×${i.n}` : '')), h('span', {}, t(`it_${i.kind}_d`)), h('small', {}, [K.slot ? t('sl_' + K.slot) : t('keep'), K.two && t('twoHands'), Math.round(K.kg * i.n * 10) / 10 + ' kg', p.talent === 'appraisal' ? t('worth', { n: v }) : t('worthAbout', { a: Math.max(1, Math.floor(v * .6)), b: Math.ceil(v * 1.5) })].filter(Boolean).join(' · '))),
-        h('div', { className: 'do' }, i.at.slot ? h('button', { type: 'button', className: 'main', 'data-k': 'use', onclick: () => act('unequip', i.id) }, t('takeoff')) : K.slot && h('button', { type: 'button', className: 'main', 'data-k': 'use', onclick: () => act('equip', i.id) }, t(K.hold ? 'hold' : 'wear')), h('button', { type: 'button', 'data-k': 'drop', onclick: () => act('drop', i.id) }, t('drop'))));
+        h('div', { className: 'do' }, USABLE[i.kind] && h('button', { type: 'button', className: 'main', 'data-k': 'use', onclick: () => { const r = g.do('use', { actor: a.id, item: i.id }); if (r.ok) ui.toast(t('usedHeal', { n: r.healed })); if (!w.items[chosen]) chosen = null; show(); } }, t(i.kind === 'bread' ? 'eat' : 'use')), i.at.slot ? h('button', { type: 'button', className: 'main', 'data-k': 'use', onclick: () => act('unequip', i.id) }, t('takeoff')) : K.slot && h('button', { type: 'button', className: 'main', 'data-k': 'use', onclick: () => act('equip', i.id) }, t(K.hold ? 'hold' : 'wear')), h('button', { type: 'button', 'data-k': 'drop', onclick: () => act('drop', i.id) }, t('drop'))));
     };
     const figure = doll(() => ({ ancestry: p.ancestry, look: p.look, wear: wearOf(g.sim.world, a.person) }), () => a.moving, 168);
     const show = () => {
       const l = load(w, a.person), worn = wornBy(w, a.person); refill(top, [h('span', {}, t('rank', { r: p.rank })), h('span', {}, t('gold', { n: p.gold })), h('span', { className: l.over ? 'bad' : '' }, t('weight', { kg: l.kg, max: l.limit })), h('span', {}, t('room', { n: l.used, max: l.room }))]);
-      refill(tabs, ['bag', 'self'].map(k => h('button', { type: 'button', 'data-k': k, 'aria-current': k === page ? 'page' : undefined, onclick: () => { page = k; show(); } }, t(k))));
+      refill(tabs, ['bag', 'fightTab', 'self'].map(k => h('button', { type: 'button', 'data-k': k, 'aria-current': k === page ? 'page' : undefined, onclick: () => { page = k; show(); } }, t(k))));
       const side = list => h('div', { className: 'slotcol' }, list.map(s => cell(worn[s], s)));
       if (page === 'bag') refill(rest, [h('div', { className: 'paper' }, side(SLOTS.slice(0, 5)), figure, side(SLOTS.slice(5))), l.over && h('p', { className: 'bad' }, t('heavy')), taskOf(w, a.person) && h('p', { className: 'meta task' }, h('b', {}, t('task') + ': '), taskText(w, taskOf(w, a.person))), h('div', { className: 'cells' }, itemsOf(w, a.person).filter(i => !i.at.slot).map(i => cell(i))), detail()]);
-      else { const v = attributes(p); refill(rest, [h('div', { className: 'paper' }, figure, h('div', { className: 'about' }, h('b', {}, `${t('an_' + p.ancestry)}, ${t('cl_' + p.cls)}`), h('span', {}, t('or_' + p.origin)), h('span', {}, `${t('trait')}: ${t('tr_' + p.trait)}`), h('span', {}, `${t('talent')}: ${t('ta_' + p.talent)}`), h('small', {}, TALENTS[p.talent].live ? t(`ta_${p.talent}_d`) : t('works', { n: String(TALENTS[p.talent].batch).padStart(2, '0') })))), h('dl', {}, ATTRS.flatMap(k => [h('dt', {}, t('at_' + k), h('small', {}, t(`at_${k}_d`))), h('dd', {}, v[k])]))]); }
+      else if (page === 'fightTab') refill(rest, combatPage(g, show)); else { const v = attributes(p); refill(rest, [h('div', { className: 'paper' }, figure, h('div', { className: 'about' }, h('b', {}, `${t('an_' + p.ancestry)}, ${stepName(p.cls, p.stage)}`), h('span', {}, t('or_' + p.origin)), h('span', {}, `${t('trait')}: ${t('tr_' + p.trait)}`), h('span', {}, `${t('talent')}: ${t('ta_' + p.talent)}`), h('small', {}, TALENTS[p.talent].live ? t(`ta_${p.talent}_d`) : t('works', { n: String(TALENTS[p.talent].batch).padStart(2, '0') })))), h('dl', {}, ATTRS.flatMap(k => [h('dt', {}, t('at_' + k), h('small', {}, t(`at_${k}_d`))), h('dd', {}, v[k])]))]); }
     };
     show(); return [ui.head(p.name), top, tabs, rest];
   }, { kind: 'sheet', live: true });

@@ -14,7 +14,7 @@ export function planOf(who, tick) { const h = tick % DAY_TICKS / DAY_TICKS * 24,
 export function routine(w, sim) {
   const k = w.clock.tick % EVERY, land = sim.land, me = playerActor(w), room = land.inside(me.x, me.y), at = room ? { x: room.x0, y: room.y0 } : me, town = hamletOf(w.seed), far = dist(at.x, at.y, town.cx, town.cy) > FAR;
   for (const id in w.people) {
-    const p = w.people[id]; if (!p.who || +id.slice(1) % EVERY !== k) continue; const a = w.actors[p.actor], [, key, name] = planOf(p.who, w.clock.tick), h = key && land.houses.find(q => q.place.key === key), to = spotOf(land, h, name), here = land.inside(a.x, a.y), goal = (key || '') + '/' + name;
+    const p = w.people[id]; if (!p.who || +id.slice(1) % EVERY !== k) continue; const a = w.actors[p.actor]; if (a.foe || a.move || a.pose?.until !== undefined) continue; const [, key, name] = planOf(p.who, w.clock.tick), h = key && land.houses.find(q => q.place.key === key), to = spotOf(land, h, name), here = land.inside(a.x, a.y), goal = (key || '') + '/' + name;
     if (far) { finishOrder(w, a); a.x = to.x; a.y = to.y; a.moving = false; pose(a, to); continue; }
     const o = w.orders[a.order]; if (o) { if (o.goal === goal) continue; finishOrder(w, a); }
     if (here === (h || null)) { if (dist(a.x, a.y, to.x, to.y) < .12) pose(a, to); else walk(w, land, a, to.x, to.y, goal) || Object.assign(a, { x: to.x, y: to.y }); }

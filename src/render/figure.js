@@ -1,14 +1,16 @@
 // Pictures of people. Each is photographed once from the 3D model (model.js) and kept until something about it changes.
 import { DYES, HAIRS, SKINS } from '../data/people.js';
-import { build, discard, photograph, pose, studio } from './model.js';
+import { STAGES, build, discard, photograph, pose, studio } from './model.js';
 import { oval, shape } from './placeholders.js';
 
 export const FIGURE = { x: -72, y: -142, w: 144, h: 170 };   // around the feet, in logical pixels
 export const STEPS = 12, STAND = 12, BLINK = 13, SLEEP = 14, SIT = 15, WORK = 16, STROKES = 6, STRIDE = 1.9;   // walking frames, still ones, six of a hammer stroke; tiles covered by one walk cycle
+/** Fighting pictures follow the others: FIGHT.swing is the first picture of a swing. */
+export const FIGHT = {}, DOWN = WORK + STROKES; const LIST = [['down']]; for (const k in STAGES) { FIGHT[k] = WORK + STROKES + LIST.length; for (let i = 0; i < STAGES[k]; i++) LIST.push([k, i]); }
 const UNIT = 58, ROOM = 30e6, MODELS = 16, cache = new Map(), models = new Map();   // ROOM: picture pixels kept, about 120 MB at most
 let kept = 0;
 const keep = (map, key, make, full, drop) => { let v = map.get(key); if (v) map.delete(key); else if (!(v = make())) return null; map.set(key, v); while (full() && map.size > 1) { const k = map.keys().next().value; drop(map.get(k)); map.delete(k); } return v; };
-const act = f => f < STEPS ? ['walk', f / STEPS] : f >= WORK ? ['work', (f - WORK) / STROKES] : [['stand'], ['stand', 0, true], ['sleep'], ['sit']][f - STAND];
+const act = f => f < STEPS ? ['walk', f / STEPS] : f >= DOWN ? LIST[f - DOWN] : f >= WORK ? ['work', (f - WORK) / STROKES] : [['stand'], ['stand', 0, true], ['sleep'], ['sit']][f - STAND];
 export const walkFrame = step => Math.floor(step / STRIDE * STEPS) % STEPS;
 
 /** Is this picture ready, or would it have to be made first? */

@@ -13,6 +13,7 @@ import { ITEMS, onGround } from '../data/items.js';
 import { VILLAGE, TALK, countCleared, offers } from './village.js';
 import { bedFor, onSill, shut, spotOf } from './places.js';
 import { load, wornBy } from './person.js';
+import { COMBAT, down } from './battle.js';
 
 export const REACH = 1.5;
 const no = why => ({ ok: false, why }), yes = (more = {}) => ({ ok: true, ...more });
@@ -22,7 +23,7 @@ const COMMANDS = {
   steer(sim, { actor, x, y }) {
     if (!sim.world.actors[actor]) return no('no_actor');
     const l = Math.sqrt(x * x + y * y);
-    if (!(l > .01)) delete sim.steer[actor]; else { const k = l > 1 ? 1 / l : 1; sim.steer[actor] = { x: x * k, y: y * k }; }
+    if (!(l > .01) || down(sim.world.actors[actor])) delete sim.steer[actor]; else { const k = l > 1 ? 1 / l : 1; sim.steer[actor] = { x: x * k, y: y * k }; }
     return yes();
   },
   move(sim, { actor, x, y, by }) {
@@ -68,10 +69,11 @@ const COMMANDS = {
     const w = sim.world, a = w.actors[actor], i = Object.hasOwn(w.items, item) && w.items[item]; if (!a) return no('no_actor'); if (!i || !onGround(i)) return no('gone'); if (dist(a.x, a.y, i.at.x, i.at.y) > REACH) return no('far');
     if (i.kind === 'coins') { w.people[a.person].gold += i.n; delete w.items[item]; return yes({ gold: i.n }); }
     const max = ITEMS[i.kind].stack, onto = max && Object.values(w.items).find(o => o.at.person === a.person && !o.at.slot && o.kind === i.kind && o.n + i.n <= max);
-    if (onto) { onto.n += i.n; delete w.items[item]; delete sim.pace[a.person]; return yes(); }
+    if (onto) { onto.n += i.n; delete w.items[item]; sim.changed(a.person); return yes(); }
     return change(sim, a.person, () => { i.at = { person: a.person }; });
   },
   ...VILLAGE,
+  ...COMBAT,
   pause(sim, { on }) { sim.world.clock.paused = !!on; return yes(); },
   speed(sim, { x }) { if (!SPEEDS.includes(x)) return no('speed'); Object.assign(sim.world.clock, { speed: x, paused: false }); return yes(); },
 };
@@ -80,9 +82,9 @@ const own = (w, a, id) => a && Object.hasOwn(w.items, id) && w.items[id].at.pers
 function change(sim, person, move) {
   const w = sim.world, was = Object.values(w.items).map(i => [i, i.at]), before = load(w, person); move(); const now = load(w, person);
   if (now.used > now.room && now.used - now.room > before.used - before.room) { for (const [i, at] of was) i.at = at; return no('full'); }
-  delete sim.pace[person]; return yes();
+  sim.changed(person); return yes();
 }
-export function command(sim, type, args = {}) { const f = Object.hasOwn(COMMANDS, type) && COMMANDS[type]; if (!f) throw new Error('Unknown command ' + type); return f(sim, args); }
+export function command(sim, type, args = {}) { const f = Object.hasOwn(COMMANDS, type) && COMMANDS[type]; if (!f) throw new Error('Unknown command ' + type); const a = sim.world.actors[args.actor]; if (a && down(a) && !['steer', 'stop'].includes(type)) return no('busy'); return f(sim, args); }
 
 /** What the action button would do here. */
 export function nearbyAction(sim, actor) {
@@ -90,7 +92,7 @@ export function nearbyAction(sim, actor) {
   for (const i of Object.values(sim.world.items)) if (onGround(i)) { const d = dist(a.x, a.y, i.at.x, i.at.y); if (d < bd) { bd = d; best = { type: 'pickup', item: i.id, kind: i.kind }; } }
   if (best) return best; const w = sim.world, room = sim.land.inside(a.x, a.y); if (a.pose) return null; bd = TALK;
   if (room) { const b = bedFor(w, room, a.person); if (b >= 0) { const s = spotOf(sim.land, room, 'bed' + b); if (dist(a.x, a.y, s.x, s.y) < 1) return { type: 'sleep' }; } }
-  for (const o of Object.values(w.actors)) if (o !== a && o.pose?.act !== 'sleep') { const d = dist(a.x, a.y, o.x, o.y); if (d < bd) { bd = d; best = { type: 'talk', who: o.person }; } }
+  for (const o of Object.values(w.actors)) if (o !== a && o.person && o.pose?.act !== 'sleep' && !down(o)) { const d = dist(a.x, a.y, o.x, o.y); if (d < bd) { bd = d; best = { type: 'talk', who: o.person }; } }
   if (!room) for (const h of sim.land.houses) { const d = dist(a.x, a.y, ...h.door) * 1.2; if (d < Math.min(bd, 1.3)) { bd = d; best = { type: 'enter', place: h.id, name: h.place.kind }; } }
   if (best) return best; if (room) return dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3 ? { type: 'leave' } : null; bd = REACH;
   for (const p of sim.land.props(a.x - 2, a.y - 2, a.x + 2, a.y + 2)) {

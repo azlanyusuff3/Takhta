@@ -44,7 +44,7 @@ test('attributes, weight and pace', () => {
   const g = setup({ ancestry: 'dwarf', cls: 'warrior', trait: 'brawny' }), p = g.w.people[g.a.person]; assert.deepEqual(attributes(p), { str: 8, agi: 4, vit: 7, mind: 5, will: 5, cha: 5 }); const v = pace(g.w, p.id); for (let i = 0; i < 9; i++) addItem(g.w, 'buckler', { person: p.id }); g.w.people[p.id].trait = 'curious'; for (let i = 0; i < 9; i++) addItem(g.w, 'buckler', { person: p.id }); assert.ok(load(g.w, p.id).over); assert.ok(pace(g.w, p.id) < v * .7);
 });
 test('a version 1 save opens with the same world, clothes on, and once only', () => {
-  const text = fs.readFileSync(new URL('./fixtures/save-v1.json', import.meta.url), 'utf8'), old = JSON.parse(text).world, w = unpack(text).world, again = unpack(text).world; assert.equal(checksum(w), checksum(again)); assert.equal(w.v, 3); assert.equal(problem(w), '');
+  const text = fs.readFileSync(new URL('./fixtures/save-v1.json', import.meta.url), 'utf8'), old = JSON.parse(text).world, w = unpack(text).world, again = unpack(text).world; assert.equal(checksum(w), checksum(again)); assert.equal(w.v, 4); assert.equal(problem(w), '');
   const a = playerActor(w), b = old.actors[old.player.actor]; assert.deepEqual([a.id, a.x, a.y, a.order, w.clock.tick, w.name], [b.id, b.x, b.y, b.order, old.clock.tick, 'Dunia Lama']); assert.deepEqual(w.edits, old.edits); assert.deepEqual(w.events.filter(e => e.type !== 'morning'), old.events); assert.equal(w.people[a.person].name, 'Azlan'); assert.equal(wornBy(w, a.person).main.kind, 'sword_rusty'); const n = Object.keys(w.items).length; assert.equal(Object.keys(unpack(pack(w)).world.items).length, n); new Sim(w).run(2000); assert.equal(problem(w), '');
 });
 test('saves with impossible belongings are refused', () => {

@@ -5,6 +5,8 @@ import { DEFAULT_LOOK } from '../data/people.js';
 import { schedule } from '../sim/events.js';
 import { spotOf, take } from '../sim/places.js';
 import { planOf } from '../sim/routine.js';
+import { xpFor } from '../data/combat.js';
+import { body, novice, rested } from '../sim/body.js';
 import { hamletOf } from './hamlet.js';
 import { Land } from './land.js';
 import { addItem, newId } from './world.js';
@@ -13,8 +15,8 @@ export function settle(w) {
   const at = {}; hamletOf(w.seed).plots.forEach((p, slot) => { const id = newId(w, 'h'); at[p.key] = id; w.places[id] = { id, ...p, slot, gold: BUILDINGS[p.kind].till || 0 }; });
   for (const r of RESIDENTS) {
     const person = newId(w, 'p'), actor = newId(w, 'a'), h = w.places[at[r.home]];
-    w.people[person] = { id: person, who: r.key, name: r.key[0].toUpperCase() + r.key.slice(1), actor, ancestry: r.ancestry, origin: 'commoner', cls: r.cls, trait: r.trait, talent: 'crafting', look: { ...DEFAULT_LOOK, ...r.look, dye: Math.min(5, r.wear[1]) }, rank: 'F', gold: 20, home: h.id, bed: r.bed };
-    w.actors[actor] = { id: actor, person, x: h.x + h.w / 2, y: h.y + h.d + .55, dir: 'SW', step: 0, moving: false, order: null, pose: null };
+    w.people[person] = { id: person, who: r.key, name: r.key[0].toUpperCase() + r.key.slice(1), actor, ancestry: r.ancestry, origin: 'commoner', cls: r.cls, trait: r.trait, talent: 'crafting', look: { ...DEFAULT_LOOK, ...r.look, dye: Math.min(5, r.wear[1]) }, rank: 'F', gold: 20, home: h.id, bed: r.bed, ...novice({ xp: xpFor(r.level) }) };
+    w.actors[actor] = rested(w, body(h.x + h.w / 2, h.y + h.d + .55, { id: actor, person }));
     if (r.keeps) w.places[at[r.keeps]].keeper = person; addItem(w, r.wear[0], { person, slot: 'torso' }, 1, r.wear[1]); addItem(w, 'trousers_patched', { person, slot: 'legs' }); addItem(w, 'boots_worn', { person, slot: 'boots' });
   }
   const land = new Land(w); for (const p of Object.values(w.people)) if (p.who) { const [, key, name] = planOf(p.who, w.clock.tick), s = spotOf(land, key && land.houses.find(h => h.place.key === key), name), a = w.actors[p.actor]; a.x = s.x; a.y = s.y; take(a, s); }   // everybody is already where the hour wants them

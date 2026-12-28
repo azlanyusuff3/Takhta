@@ -73,6 +73,8 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 
 Stores that exist now but stay empty until their batch: `land`, `factions`. `places` and `tasks` came with save version 3. Later stores are added by a migration rather than guessed today.
 
+**Fighting (Batch 04).** `src/data/combat.js` holds every weapon, ability, creature, class step and deed. `src/sim/body.js` works out life, stamina and mana from the person, never stored twice. `src/sim/battle.js` is one system in the tick: a blow is paid for when it begins (`actor.move`), lands after its wind-up, and the ground is marked meanwhile. Creatures are actors with `beast` instead of `person`. Lairs are a pure function of the seed (`src/world/lairs.js`); a save holds only lairs somebody has been near: how many are left and when they return. `sim.sparks` carries things to show once and is never saved. Everybody, residents included, uses the same rules and poses.
+
 **Distant places.** Actors near the player run every tick. From Batch 03, a settlement out of range should be advanced by events, with the time it was last settled stored on it, and brought up to date once on approach. The simulation has no DOM access, so it can move into a worker if profiling ever calls for it.
 
 ## Borrowed ideas

@@ -3,6 +3,7 @@ import { dist } from '../core/math.js';
 import { pace } from './person.js';
 import { cross, onSill } from './places.js';
 import { getUp } from './village.js';
+import { slowed } from './battle.js';
 
 export const WALK = 2.6;          // tiles per second
 // cos and sin of 0, 25, 50 and 75 degrees, written out so every browser agrees
@@ -30,9 +31,9 @@ export function finishOrder(w, a) { if (a.order) { delete w.orders[a.order]; a.o
 
 export function movement(w, sim) {
   for (const id in w.actors) {
-    const a = w.actors[id], s = sim.steer[id]; let went = 0; if (!s && !a.order) { a.moving = false; a.step = 0; continue; }
+    const a = w.actors[id], s = sim.steer[id]; let went = 0; if (a.beast || a.move || a.pose?.act === 'down' || a.foe && (id === w.player.actor ? a.auto && !s && !a.order : true)) continue; if (!s && !a.order) { a.moving = false; a.step = 0; continue; }
     if (a.pose) getUp(w, a, sim);
-    const v = WALK * DT * (sim.pace[a.person] ??= pace(w, a.person));
+    const v = WALK * DT * (sim.pace[a.person] ??= pace(w, a.person)) * slowed(w, a);
     if (s) { if (a.order) finishOrder(w, a); went = moveBody(sim.land, a, s.x * v, s.y * v); }
     else if (a.order) went = follow(w, sim, a, w.orders[a.order], v);
     const h = went && sim.land.inside(a.x, a.y); if (h && onSill(h, a)) { const o = w.orders[a.order]; if (s || !o || o.goal !== undefined || o.i >= o.path.length - 1) { cross(w, a, h, false); continue; } }

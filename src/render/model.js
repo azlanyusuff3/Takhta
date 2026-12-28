@@ -147,7 +147,7 @@ function holding(P, main, off) {
   if (main === 'sword' || main === 'dagger') { const l = main === 'sword' ? .62 : .3, g = joint(right, 0, 0, .01); g.rotation.set(1.95, 0, -.18); add(g, tube(.018, .02, .17), leather); add(g, ball(.03), gold, [0, -.1, 0]); add(g, slab(main === 'sword' ? .2 : .13, .035, .04, .012), gold, [0, .09, 0]); add(g, once('blade' + l, () => { const b = new T.Shape(); b.moveTo(-.036, 0); b.lineTo(-.03, l - .1); b.lineTo(0, l); b.lineTo(.03, l - .1); b.lineTo(.036, 0); const q = new T.ExtrudeGeometry(b, { depth: .006, bevelSize: .006, bevelThickness: .01, bevelSegments: 2 }); q.translate(0, 0, -.003); return q; }), iron, [0, .105, 0]); add(g, slab(.012, l - .18, .03, .004), paint(0x9a9489, 1), [0, .105 + l * .4, 0], undefined, undefined, false); if (main === 'sword') for (const [x, y] of [[.018, .3], [-.016, .5]]) add(g, ball(.014), paint(0xa8643a, 1), [x, y, .01], undefined, [1, 1.6, .5], false); }
   if (main === 'hammer') { const g = joint(right, 0, 0, .01); g.rotation.set(1.95, 0, -.1); add(g, tube(.018, .02, .42), paint(0x9a7048), [0, .1, 0]); add(g, slab(.09, .09, .2, .016), paint(0x8d8f92, 1), [0, .32, 0]); }
   if (main === 'staff') { const g = joint(right, 0, 0, .02); P.upright.push([g, 0]); add(g, tube(.022, .026, 1.5), paint(0xa57d52), [0, .22, 0]); add(g, ring(.055, .016), gold, [0, .95, 0], [Math.PI / 2, 0, 0]); add(g, ball(.075), paint(0x5fc4c0, 1), [0, 1.03, 0], undefined, [.85, 1.2, .85]); }
-  if (main === 'bow') { const g = joint(left, 0, 0, .02); P.upright.push([g, 1]); add(g, once('bow', () => { const q = new T.TorusGeometry(.52, .02, 8, 36, 2); q.rotateZ(-1); q.translate(-.52, 0, 0); q.rotateY(-Math.PI / 2); return q; }), paint(0x8a5a34)); add(g, tube(.004, .004, .87), paint(0xf0e6cc, 1), [0, 0, -.24], undefined, undefined, false); add(g, tube(.028, .028, .14), leather); }
+  if (main === 'bow') { const g = joint(left, 0, 0, .02); P.upright.push([g, 1]); add(g, once('bow', () => { const q = new T.TorusGeometry(.52, .02, 8, 36, 2); q.rotateZ(-1); q.translate(-.52, 0, 0); q.rotateY(-Math.PI / 2); return q; }), paint(0x8a5a34)); add(g, tube(.004, .004, .87), paint(0xf0e6cc, 1), [0, 0, -.24], undefined, undefined, false); add(g, tube(.028, .028, .14), leather); P.arrow = joint(g, 0, .02, 0); add(P.arrow, tube(.008, .008, .66), paint(0xd9bd86), [0, 0, -.12], [Math.PI / 2, 0, 0]); add(P.arrow, new T.ConeGeometry(.025, .07, 6), iron, [0, 0, .24], [Math.PI / 2, 0, 0]); add(P.arrow, slab(.05, .012, .09, .004), paint(0xc8503c), [0, 0, -.42]); }
   if (off === 'buckler') { const g = joint(P.arms[1][1], .075, -.07); g.rotation.y = Math.PI / 2; add(g, turned([[.001, .06], [.1, .05], [.19, .02], [.2, -.01], [.001, -.012]]), paint(0x95603a), undefined, [Math.PI / 2, 0, 0]); add(g, ring(.195, .02), iron); add(g, ball(.055), gold, [0, 0, .05]); }
 }
 
@@ -167,16 +167,33 @@ function drape(C, b, walk) {
   C.rim.forEach(([o, n], i) => { A.fromBufferAttribute(p, o); B.fromBufferAttribute(p, n).sub(A).normalize(); h.setXYZ(i * 2, A.x + B.x * .006, A.y + B.y * .006, A.z + B.z * .006); h.setXYZ(i * 2 + 1, A.x - B.x * .014, A.y - B.y * .014, A.z - B.z * .014); });
   p.needsUpdate = h.needsUpdate = true; C.sheet.computeVertexNormals(); C.sheet.computeBoundingSphere(); C.hem.computeBoundingSphere();
 }
-/** act: 'walk', 'stand', 'sit', 'sleep' or 'work'. t: 0 to 1 through two steps, or one stroke of work. */
+// Fighting, one row per picture: right arm (forward and up is negative, out to the side is negative), right elbow, left arm, left elbow, body turn and lean, step.
+const BLOWS = {
+  ready: [[-.55, -.3, -1.1, -.7, .25, -1.2, -.25, .1, .3]],
+  swing: [[-1.4, -.6, -.95, -.8, .3, -.9, -.35, 0, .3], [-2.3, -.6, -.35, -.9, .35, -.7, -.6, -.1, .35], [-1.35, 0, -.15, -.2, .5, -.8, .35, .25, .55], [-.6, .3, -.3, .2, .5, -.7, .65, .32, .6]],
+  stab: [[.45, -.35, -1.75, -.9, .2, -.8, -.6, .02, .3], [-1.45, .05, -.08, .1, .45, -1.1, .6, .22, .62], [-1.1, 0, -.6, -.3, .3, -1, .2, .12, .45]],
+  punch: [[.3, -.3, -2.1, -1.1, .1, -1.3, -.55, .02, .3], [-1.5, .1, -.05, -.4, .2, -2, .7, .2, .6], [-.5, -.1, -1.9, -1.5, -.1, -.1, -.6, .2, .55]],
+  cast: [[-1, -.35, -.9, -.9, .35, -.8, -.1, .08, .25], [-2.5, -.35, -.35, -1.5, .25, -.3, 0, -.12, .25], [-1.5, -.1, -.1, -1.45, .1, -.1, .15, .2, .5]],
+  draw: [[-1.1, .1, -.7, -1.35, .1, -.3, -.5, .02, .35], [-1.45, -.75, -2.1, -1.55, -.15, -.05, -.95, 0, .4], [-1.3, -.9, -1.2, -1.5, -.1, -.05, -.85, 0, .4]],
+  hurt: [[-.9, -.7, -1, -.8, .7, -1.1, .2, -.35, .25]], dodge: [[-.9, -.4, -1.5, -.6, .5, -1.4, .3, .6, .9]],
+};
+export const STAGES = Object.fromEntries(Object.entries(BLOWS).map(([k, v]) => [k, v.length]));
+function fight(P, k) {
+  const [ux, uz, fx, lx, lz, gx, turn, lean, step] = k, [[ur, fr], [ul, fl]] = P.arms, [[tr, sr, or], [tl, sl, ol]] = P.legs; ur.rotation.set(ux, 0, uz); fr.rotation.x = fx; ul.rotation.set(lx, 0, lz); fl.rotation.x = gx;
+  tl.rotation.set(-step * .95, 0, .08); sl.rotation.x = step * .85; ol.rotation.x = step * .1; tr.rotation.set(step * .55, 0, -.1); sr.rotation.x = step * .35; or.rotation.x = -step * .55; P.hip.position.y = .66 - step * step * .16 - .015; P.lean = [lean, turn];
+}
+/** act: 'walk', 'stand', 'sit', 'sleep', 'work', 'down' or one of BLOWS, whose t counts pictures. t: 0 to 1 through two steps, or one stroke of work. */
 export function pose(P, act, t = 0, blink = false) {
-  const walk = act === 'walk', b = t * Math.PI * 2, sin = Math.sin; P.setFace(blink || act === 'sleep'); P.hip.rotation.set(0, 0, 0); P.hip.position.z = 0; P.hip.position.y = .66 + (walk ? Math.abs(Math.cos(b)) * .03 - .02 : 0);
+  const walk = act === 'walk', b = t * Math.PI * 2, sin = Math.sin; P.setFace(blink || act === 'sleep' || act === 'down' || act === 'hurt'); P.hip.rotation.set(0, 0, 0); P.hip.position.z = 0; P.hip.position.y = .66 + (walk ? Math.abs(Math.cos(b)) * .03 - .02 : 0);
   P.legs.forEach(([thigh, shin, foot], i) => { const q = b + (i ? Math.PI : 0), k = walk ? Math.max(0, Math.cos(q)) * .95 + .08 : .02; thigh.rotation.set(walk ? -sin(q) * P.stride : 0, 0, (i ? 1 : -1) * .03); shin.rotation.x = k; foot.rotation.x = walk ? -thigh.rotation.x - k + (sin(q) > 0 ? -.25 : -.55) * sin(q) : 0; });
   P.arms.forEach(([upper, fore], i) => { const q = b + (i ? 0 : Math.PI), held = P.hold[i], k = held ? .35 : 1; upper.rotation.set((walk ? -sin(q) * .7 * k : 0) - (held ? .15 : 0), 0, (i ? 1 : -1) * (P.cloth ? .25 : .17)); fore.rotation.x = -(walk ? .35 + .25 * Math.max(0, sin(q)) * k : .18) - (held ? .25 : 0); });
   if (act === 'sit') { P.hip.position.y = .5; for (const [thigh, shin, foot] of P.legs) { thigh.rotation.x = -1.45; shin.rotation.x = 1.4; foot.rotation.x = .05; } P.arms.forEach(([upper, fore], i) => { upper.rotation.x = -.75; fore.rotation.x = -.8; }); }
   if (act === 'sleep') { P.hip.rotation.x = -Math.PI / 2; P.hip.position.y = .3; P.hip.position.z = .1; P.arms.forEach(([upper, fore], i) => { upper.rotation.set(-.35, 0, (i ? 1 : -1) * .12); fore.rotation.set(-1.1, 0, 0); }); }
   if (act === 'work') { const up = t < .6 ? Math.sin(t / .6 * Math.PI / 2) : 1 - ((t - .6) / .4) ** 2, [[ur, fr], [ul, fl]] = P.arms; ur.rotation.set(-.55 - 1.9 * up, 0, -.4); fr.rotation.x = -.55 - .5 * up; ul.rotation.set(-.7, 0, .12); fl.rotation.x = -.7; }
-  for (const [g, i] of P.upright) g.rotation.set(-P.arms[i][0].rotation.x - P.arms[i][1].rotation.x, 0, -P.arms[i][0].rotation.z);
-  P.body.rotation.set(walk ? .06 : act === 'work' ? .22 - .2 * Math.sin(Math.min(1, t / .6) * Math.PI) : 0, walk ? sin(b) * .1 : 0, 0); P.head.rotation.set(act === 'sleep' ? -.05 : -.15, walk ? -sin(b) * .07 : 0, walk ? sin(b) * .02 : 0); if (P.tail) P.tail.rotation.x = walk ? .5 + sin(b * 2) * .12 : 0; if (P.wag) P.wag.rotation.y = walk ? sin(b) * .25 : .12; if (P.cloth) drape(P.cloth, b, walk);
+  if (act === 'down') { P.hip.rotation.x = -Math.PI / 2; P.hip.position.y = .17; P.hip.position.z = .3; P.arms.forEach(([upper, fore], i) => { upper.rotation.set(-.1, 0, (i ? 1 : -1) * (i ? 1.1 : 1.5)); fore.rotation.set(-.4, 0, 0); }); P.legs[0][0].rotation.x = -.35; P.legs[0][1].rotation.x = .6; }
+  const blow = BLOWS[act]?.[t]; if (blow) fight(P, blow); if (P.arrow) P.arrow.visible = act === 'draw' && t < 2;
+  for (const [g, i] of P.upright) g.rotation.set(-P.arms[i][0].rotation.x - P.arms[i][1].rotation.x + (act === 'swing' ? [-.35, -.5, .6, 1][t] : 0), 0, -P.arms[i][0].rotation.z);
+  P.body.rotation.set(walk ? .06 : act === 'work' ? .22 - .2 * Math.sin(Math.min(1, t / .6) * Math.PI) : 0, walk ? sin(b) * .1 : 0, 0); if (blow) P.body.rotation.set(...P.lean, 0); P.head.rotation.set(act === 'sleep' ? -.05 : -.15, walk ? -sin(b) * .07 : 0, walk ? sin(b) * .02 : 0); if (blow) P.head.rotation.set(-.1 - P.lean[0] * .7, -P.lean[1] * .85, 0); if (P.tail) P.tail.rotation.x = walk ? .5 + sin(b * 2) * .12 : 0; if (P.wag) P.wag.rotation.y = walk ? sin(b) * .25 : .12; if (P.cloth) drape(P.cloth, b, walk);
 }
 /** Only the cloth is made for one person; everything else is shared. */
 export const discard = P => { P.cloth?.sheet.dispose(); P.cloth?.hem.dispose(); };

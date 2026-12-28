@@ -1,6 +1,42 @@
 # TAKHTA | Progress
 
-Save version: 3. Versions 1 and 2 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 04, Combat and classes.
+Save version: 4. Versions 1 to 3 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 05, Guild and reputation.
+
+## Batch 04 · Combat and classes · playable, creature art pending
+
+| Criterion | State | Checked by |
+|---|---|---|
+| Melee, ranged and magic fights by touch | Done | Warrior, archer and mage clear a lair with real touch events |
+| Targeting, basic attacks, dodge, warnings | Done | Creatures always wind up for 0.4 s or more on marked ground; two of a pack at most wind up at once |
+| Stamina, mana, cooldowns, healing, states | Done | `npm test` |
+| Slimes, wolves, goblins and slingers | Done | Lairs from the seed, none within 10 tiles of the hamlet; a beaten lair returns after 1 to 2 days |
+| Loot and XP, once | Done | Simultaneous kills, shared kills, repeated blows on one body |
+| Defeat recovery | Done | Carried to the inn, half healed, up to 3 coins; belongings and XP stay. `npm test` and touch |
+| 11 classes: 4 abilities each over entry, specialisation, mastery | Done | All 44, and Dragonbane, used on a live foe |
+| Class prerequisites | Done | Level, wins and practice, all three required |
+| Hidden deeds | Partly | 6 of 9 can be done. The 3 for Dragon Slayer wait for dragons and old blades; the path itself is tested by fixture |
+| Talent limits | Done | Mana Absorption once a second; Skill Evolution two abilities at most |
+| Everybody fights | Done | All 9 residents beat a slime with their own tool and class; practice bouts outdoors |
+| Same result after a reload in the middle of a fight | Done | `npm test` |
+| Art | 6 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+
+### Decisions
+
+- An attack keeps going until the player walks off. An ability tapped in the middle of a blow follows it.
+- Danger puts time back to 1x.
+- Bout, once a day per resident: XP. Nobody is hurt.
+- Healer, tamer and summoner kits fight alone for now; companions come in Batch 06, taming in Batch 07.
+- Loot sells at Mira's shop. Nothing can be made from it until Batch 07.
+
+### Manual route
+
+Map, "Padang slime", "Jalan ke sana". Tap a slime. Watch for red ground and press the round arrows to dodge. Bag, "Lawan" shows level, path and deeds. Wolves and goblins live further from the hamlet. Keys: J attack, K dodge, Q potion, Z X C V B abilities.
+
+### Not tested
+
+- Checked with 64 unit tests and 44 browser checks (phone emulation with touch, and desktop), 29 December 2026
+- A real phone: thumb comfort, and how fast new fighting poses are drawn the first time
+- Balance beyond the first levels. Specialisation and mastery abilities work, but nobody has played there by hand
 
 ## Batch 03 · Village life · playable, building art pending
 
