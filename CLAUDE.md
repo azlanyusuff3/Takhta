@@ -14,6 +14,29 @@ Paste the block for one batch into Claude Code with this repository open. Each b
 4. Run existing regressions and targeted checks below. Test mobile and desktop layouts and offline reload. Record actual devices or emulation, commands, results, performance and anything untested. Include a reproducible manual route and a deterministic fixture for rare events. Do not represent mockups or stub actions as complete.
 5. Maintain PROGRESS.md with completed criteria, pending work, migrations and asset requests. Commit only relevant files on the working branch. Report commit, changed files, how to launch and test, missing art and next batch. Stop before the next batch. If interrupted, leave the current increment runnable and report the exact remaining checks.
 
+## External game references (Azlan-approved research)
+
+Before implementing or polishing a relevant batch, review the corresponding projects below. Read their README, design notes and relevant implementation at a high level; try a demo when useful. These are research references, not dependencies, required features, or a request to clone any game.
+
+| Reference | What to study for TAKHTA | Relevant batches |
+|---|---|---|
+| [Autonomous World](https://github.com/gddickinson/autonomous_world) · [browser simulation](https://gddickinson.github.io/autonomous_world/) | Living NPC routines, jobs, needs, relationships and memories; efficient world simulation; adventure/strategy view transitions. The browser companion is a limited simulation, not the full game. | 03, 06, 08, 09, 13, 14 |
+| [Everworld](https://github.com/Gariyuuu/everworld) · [demo](https://everworld-iota.vercel.app/) | Procedural realms, dynamic NPC families and factions, event-driven quests, trade disruption, diplomacy, succession and world chronicles. | 05, 09, 10, 12, 13, 14 |
+| [Beyond Nations](https://github.com/Preponderous-Software/Beyond-Nations) | Citizen-to-leader progression, founding a settlement, nation membership, resources and political management. Distinguish planned systems from implemented ones. | 08, 09, 10 |
+| [2D&D](https://github.com/synctune-gaming/2dnd) · [web game](https://2dnd.synctune.it/) | Browser JRPG usability, character creation, classes, party equipment, exploration, dungeons, interiors, map navigation and responsive UI. Its turn-based combat is not a mandate to replace TAKHTA's real-time combat. | 02, 03, 04, 06 and polish |
+| [Valyria Tear](https://github.com/ValyriaTear/ValyriaTear) | Classic JRPG exploration, character management, readable battle feedback and environmental storytelling. | 03, 04, 06 and polish |
+| [Adventurers Guild Tech Demo](https://github.com/JocieOaks/Adventurers-Guild-Tech-Demo) | Guild recruitment, quest dispatch, guild hall organization, adventurer AI and relationships. Treat planned features as ideas rather than shipped functionality. | 05, 06 |
+
+**Research priorities:** Autonomous World and Everworld for simulation and interconnected systems; 2D&D and Valyria Tear for JRPG usability and presentation; Beyond Nations for kingdom progression; Adventurers Guild for guild operations.
+
+**Rules for using references:**
+
+- GAME_DESIGN.md, art/PROMPTS.md, Azlan's decisions and the current batch remain the authority. Preserve TAKHTA's original world, hand-painted gouache identity, real-time combat, offline-first browser architecture and shared Adventure/Kingdom simulation.
+- Study general mechanics, architecture and trade-offs; design and implement original solutions appropriate to TAKHTA. Do not copy proprietary or third-party artwork, music, characters, names, stories, maps, distinctive UI, or game assets. Do not import third-party source code or dependencies as part of this research; any proposed reuse requires separate approval and license verification. Public repositories are not automatically licensed for reuse.
+- Research only the relevant systems for the active batch; do not expand scope, redo completed batches, or postpone delivery to match another game. If a reference is unavailable, record that and continue with the approved design.
+- In PROGRESS.md, briefly record the reference studied, applicable lesson, whether it was adopted, and how TAKHTA's implementation was verified. Distinguish documented plans from working features.
+- At the post-Batch-08 polish checkpoint, compare the playable experience with these references for clarity, interaction flow, performance and depth, then propose a prioritized list of improvements for Azlan's approval.
+
 ## Copy-ready prompts
 
 ### 01 · World and camera
