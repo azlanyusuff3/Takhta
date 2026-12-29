@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "d68c872cf143",
+ "version": "090a225ea1fc",
  "files": [
   "./",
   "assets/art/academy.webp",

@@ -6,7 +6,8 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 ## Handheld game · pending list
 
-- Battle pictures of the hero and Teo still come from the temporary figures (N04).
+- Battle pictures of the hero, Teo and the slimes are temporary; five sheets are asked for (N04, N05 in [REQUESTS](art/nds/REQUESTS.md)). The game already plays every pose (guard, hurt, weak, win, spit, slam, shiver) and takes each sheet as soon as it is imported.
+- Houses, trees and props (N06) after that.
 
 ## Handheld game, M1 · played by Azlan (0.17.1)
 

@@ -25,7 +25,7 @@ const legs = { legs: 'trousers_patched', boots: 'boots_worn' }, HOLD = { teo: { 
 export function specOf(id, armed) { if (id === 'kau') return { ancestry: 'human', look: { body: 0, skin: 1, face: 0, eyes: 0, hair: 0, tint: 0, dye: 0 }, wear: { head: 'hood_leaf', torso: 'tunic_worn:2', back: 'cloak_moss', ...legs, ...(armed ? { main: 'sword_rusty' } : {}) } }; const r = RESIDENT[id]; return { ancestry: r.ancestry, look: r.look, wear: { torso: r.wear.join(':'), ...legs, ...(armed && HOLD[id] || {}) } }; }
 const TURN = { down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 }, WALK = [STAND, 3, STAND, 9], sheets = {};
 /** Loads painted sheets that are ready. A broken one is left out. */
-export async function loadSheets() { await Promise.all(Object.keys(SHEETS_READY).filter(k => SHEETS[k]).map(async k => { const i = new Image(); i.src = new URL(`../../assets/nds/${k}.png`, import.meta.url).href; try { await i.decode(); sheets[SHEETS[k].who] = { i, S: SHEETS[k] }; } catch { console.warn('Sheet not loaded', k); } })); }
+export async function loadSheets() { await Promise.all(Object.keys(SHEETS_READY).filter(k => SHEETS[k]).map(async k => { const i = new Image(); i.src = new URL(`../../assets/nds/${k}.png`, import.meta.url).href; try { await i.decode(); sheets[SHEETS[k].kind ? `${SHEETS[k].kind} ${SHEETS[k].who}` : SHEETS[k].who] = { i, S: SHEETS[k] }; } catch { console.warn('Sheet not loaded', k); } })); }
 /** A cell of 32 by 48 with the feet at 16, 45. f: 0 idle, 1 left step, 2 passing, 3 right step. */
 export const person = (id, dir, f) => { const q = sheets[id]; if (q) return keep(`p${id}${dir}${f}`, () => { const [w, h] = q.S.cell, [c, g] = make(w, h); g.drawImage(q.i, f * w, q.S.rows.indexOf(dir) * h, w, h, 0, 0, w, h); return c; }); return pose(id, TURN[dir], WALK[f], 0); };
 const pose = (id, turn, frame, armed, W = 32, H = 48, fx = 16, k = .365) => keep(`q${id}${turn.toFixed(2)},${frame},${armed},${W}`, () => { const [c, g] = make(W, H), F = figure(specOf(id, armed), turn, frame, 2); if (F) g.drawImage(F, fx + FIGURE.x * k, H - 3 + FIGURE.y * k, FIGURE.w * k, FIGURE.h * k); return harden(c, g); });
@@ -35,6 +35,21 @@ export const lying = id => keep('l' + id, () => { const f = pose(id, .95, STAND,
 /** Head and shoulders for talking. */
 export const portrait = id => keep('f' + id, () => { const n = 60, [c, g] = make(n, n), b = [['#3d6b5c', '#5f8f6d'], ['#7a5a3a', '#b08a56'], ['#4a5a86', '#7d8fb8'], ['#7a4350', '#b0737a']][Math.floor(hash(4, id.charCodeAt(0), id.length) * 4)]; for (let y = 0; y < n; y += 4) { g.fillStyle = (y / 4) % 2 ? b[0] : mix(b[0], b[1], .25 + y / n * .5); g.fillRect(0, y, n, 4); } const S = sheets[id]; if (S) { const I = person(id, 'down', 0), D = I.getContext('2d').getImageData(0, 0, 32, 48).data; let top = 0; while (top < 40 && !D.slice(top * 128, top * 128 + 128).some(v => v)) top++; g.imageSmoothingEnabled = false; g.drawImage(I, 1, Math.max(0, top - 2), 30, 30, 0, 0, n, n); return c; } const [o, q] = make(n, n), k = .82, F = figure(specOf(id), -.42, STAND, 4); if (F) q.drawImage(F, n / 2 + FIGURE.x * k, n * 1.52 + FIGURE.y * k, FIGURE.w * k, FIGURE.h * k); g.drawImage(harden(o, q), 0, 0); return c; });
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join()})`; };
+/** One picture of a 4 by 4 sheet by its name, or null while there is no sheet. */
+const act = (key, name, row) => { const q = sheets[key]; if (!q) return null; const S = q.S, j = row ? S.rows.indexOf(row) : S.rows.findIndex(r => S.cells[r].includes(name)), i = j < 0 ? -1 : S.cells[S.rows[j]].indexOf(name); if (i < 0) return null; const [w, h] = S.cell; return { c: keep(`a${key}${j}${i}`, () => { const [c, g] = make(w, h); g.drawImage(q.i, i * w, j * h, w, h, 0, 0, w, h); return c; }), ox: S.feet[0], oy: S.feet[1] + 1 }; };
+export const painted = k => !!sheets['battle ' + k];
+const OLD = { crouch: 1, stretch: 2, air: 2, rise: 1, high: 2, inhale: 1, spit: 2, idle2: 1, shiver1: 1 };
+/** Anybody in a fight: { c, ox, oy }. what: a name from the manifest. Falls back to the temporary pictures. */
+export function inFight(k, what) {
+  const q = act('battle ' + k, what); if (q) return q; if (k === 'slime' || k === 'anak') { const c = slime(OLD[what] || 0, k === 'slime' ? 44 : 27, false); return { c, ox: c.width / 2, oy: c.height - 2 }; }
+  if (what === 'down') return { c: lying(k), ox: 28, oy: 28 }; const n = /^(?:attack|skill)(\d)$/.exec(what), b = k === 'teo' ? 'draw' : 'swing'; return { c: n ? fighter(k, b, Math.round((n[1] - 1) / 3 * (STAGES[b] - 1))) : fighter(k), ox: 26, oy: what === 'idle2' ? 52 : 53 };
+}
+/** The slime out in the field. */
+export function onMap(what, dir) { const q = act('map slime', what, dir); if (q) return q; const c = slime(OLD[what] || 0, 26, dir === 'right'); return { c, ox: c.width / 2, oy: c.height - 3 }; }
+/** A small square picture for the order of turns. */
+export const badge = k => keep('b' + k, () => { const [c, g] = make(30, 30); if (k !== 'slime' && k !== 'anak') { g.drawImage(portrait(k), sheets[k] ? 0 : 12, sheets[k] ? 0 : 6, sheets[k] ? 60 : 40, sheets[k] ? 60 : 40, 0, 0, 30, 30); return c; } const q = act('battle ' + k, 'idle1'); if (q) { const s = q.c.width; g.imageSmoothingEnabled = false; if (s > 32) g.drawImage(q.c, 2, s - 60, 60, 60, 0, 0, 30, 30); else g.drawImage(q.c, -1, -1); } else g.drawImage(slime(0, k === 'slime' ? 26 : 18, false), 1, 3); return c; });
+/** For the painter's guides: the temporary picture of one cell. */
+export function guess(S, j, i) { const [w, h] = S.cell, [c, g] = make(w, h); if (!S.kind) { g.drawImage(person(S.who, S.rows[j], i), 0, -2); return c; } const name = S.cells[S.rows[j]][i], q = S.kind === 'map' ? onMap(name, S.rows[j]) : inFight(S.who, name); g.drawImage(q.c, Math.round(S.feet[0] - q.ox), Math.round(S.feet[1] + 1 - q.oy - (S.who === 'kau' || S.who === 'teo' ? 2 : 0))); return c; }
 export const slime = (i, h, flip) => small('slime_f' + i, h, { flip });
 
 // ---------- ground

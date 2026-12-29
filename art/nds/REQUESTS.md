@@ -7,8 +7,8 @@ ChatGPT paints, Claude cuts and places. Work through the requests **in order**. 
 | N01 | Hero in the green hood, walking | `N01-hero-walk.png` | done, **style approved by Azlan** |
 | N02 | Teo, Liora, Nessa, Pip, walking | `N02-<name>-walk.png`, 4 files | done, in the game |
 | N03 | Maelis, Rosa, Mira, Oswin, Hilda, Borin, Bront, Edric, walking | `N03-<name>-walk.png`, 8 files | done, in the game |
-| N04 | Hero and Teo in battle, portraits | later | next |
-| N05 | Slime: map hops and battle | later | waits |
+| N04 | Hero and Teo in battle | `N04-hero-battle.png`, `N04-teo-battle.png` | **OPEN, first** |
+| N05 | The slimes: battle and field | `N05-slime-battle.png`, `N05-anak-battle.png`, `N05-slime-map.png` | **OPEN, after N04** |
 | N06 | Houses, trees and village props | later | waits |
 
 All files go to `art/nds/source/`. Names in small letters.
@@ -85,4 +85,49 @@ Heights include hair but not horns, counted in art pixels from the feet line. Ho
 
 Deliver N02 first, look at the four beside the hero, correct what does not match, then go on with N03. One commit for each group: `Add N02 walk sheets` and `Add N03 walk sheets`.
 
-**Afterwards Claude** runs `npm run nds:art`. It checks size, damage, transparency, flat blocks, colours, feet and sides, shrinks the sheet to 128 x 192 and puts it in the game. A person without a sheet keeps the temporary picture, so sheets may come a few at a time. The original stays as it is.
+## N04 and N05 · Battle and slimes
+
+Every sheet is a PNG of **1024 x 1024**, transparent, **4 columns x 4 rows, cells of 256 x 256**. The name of every cell is on its `-guide.png` in `art/nds/templates/`; `scale-in-battle.png` shows the fight on a phone. Style rules and hard edges as in N01.
+
+| Sheet | One art pixel | Cell in art pixels | Feet line: last filled row | Middle |
+|---|---|---|---|---|
+| N04-hero-battle, N04-teo-battle | flat **4 x 4** block | 64 x 64 | row 60 | x = 24 |
+| N05-slime-battle | flat **4 x 4** block | 64 x 64 | row 60 | x = 32 |
+| N05-anak-battle, N05-slime-map | flat **8 x 8** block | 32 x 32 | row 29 | x = 16 |
+
+- The lowest pixel stands on the red line in **every** cell, also when leaping or lying: the game itself lifts and moves them. Keep 2 art pixels free left, right and on top, weapons included.
+- No hit stars, slashes, flying arrows, shadows or letters: the game adds them.
+- The pale figures on the guides only show place and size. Many of them repeat one pose; **draw the pose described here.**
+
+### N04 · Hero and Teo in battle
+
+The very same people as in `N01-hero-walk.png` and `N02-teo-walk.png` (same head, colours, clothes, about 40 art pixels tall), seen from the side and a little from the front, **facing right**. The hero holds a plain old sword, Teo a short wooden bow; the quiver is on his back.
+
+| Row | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 1 | **idle1** ready, knees soft | **idle2** the same, breathing: body 1 pixel lower | **guard** hero: sword across the body; Teo: crouched behind his arm | **hurt** head thrown back, eyes shut |
+| 2 | **attack1** hero draws back; Teo takes an arrow | **attack2** hero sword high; Teo puts it to the string | **attack3** hero cuts down, leaning far forward; Teo fully drawn | **attack4** end of the blow; Teo has let go, no arrow, string straight |
+| 3 | **skill1** hero lifts the sword upright beside a small bronze bell at his belt; Teo takes three arrows | **skill2** hero gathers strength low; Teo aims steeply up | **skill3** hero's wide strong cut; Teo fully drawn upward | **skill4** held pose, cloak or tail flying |
+| 4 | **weak** on one knee, tired, still holding the weapon | **down** lying on the ground, eyes shut, peaceful; at most 56 wide | **win1** weapon lowered, big smile | **win2** arm raised, small hop pose |
+
+### N05 · The slimes
+
+Friendly jelly with a face, frightened rather than evil: blue-green, see-through, a light spot upper left, one or two small leaves floating inside, small dark eyes. An original design: no crown, no drop shape with a point on top. **In both battle sheets they face left.** They must look soft: when wide they are low, when narrow they are tall.
+
+- **N05-slime-battle, the old one:** a parent, tired brows, a little moss on top. Resting about 52 wide and 40 high.
+- **N05-anak-battle, the little one:** rounder, bigger eyes, brighter. Resting about 24 wide and 19 high.
+- **N05-slime-map:** the old one seen small in the field, about 26 wide and 21 high.
+
+| Battle row | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 1 | **idle1** | **idle2** a little lower and wider | **hurt** dented on the left, eyes shut | **calm** soft smile |
+| 2 | **crouch** pressed flat | **stretch** pulled to the upper left | **air** long and round, mouth open | **land** wide splash of itself |
+| 3 | **shiver1** wobbling left, worried | **shiver2** wobbling right | **lookBack** face turned to the right, afraid of something behind | **sink** half gone into the ground, eyes closed, calm |
+| 4, old one | **rise** swelling up | **high** very tall and heavy | **slam** as flat and wide as the cell allows | **recover** coming back to shape |
+| 4, little one | **inhale** puffing up | **puff** round cheeks | **spit** mouth forward, no gel drawn | **settle** surprised at itself |
+
+**N05-slime-map** has the rows down, left, right, up like the people (from behind no face) and the columns **idle1**, **idle2** (lower and wider), **air** (stretched), **land** (flat).
+
+Commit each group on its own: `Add N04 battle sheets`, `Add N05 slime sheets`. Do not begin N06.
+
+**Afterwards Claude** runs `npm run nds:art`. It checks size, damage, transparency, flat blocks, colours, feet and sides, shrinks the sheet and puts it in the game. A person without a sheet keeps the temporary picture, so sheets may come a few at a time. The original stays as it is.
