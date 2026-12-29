@@ -1,5 +1,5 @@
 export default {
-  tryTiles: 'Cuba gaya petak', tryFlat: 'Cuba versi 2D', tagline: 'Sebuah dunia. Hidup kau, takhta kau.', continue: 'Sambung', newWorld: 'Dunia baharu', load: 'Buka simpanan', import: 'Import fail', settings: 'Tetapan', back: 'Kembali', close: 'Tutup', resume: 'Sambung main',
+  tryHand: 'Baharu: Petang di Kampung Seri', tryTiles: 'Cuba gaya petak', tryFlat: 'Cuba versi 2D', tagline: 'Sebuah dunia. Hidup kau, takhta kau.', continue: 'Sambung', newWorld: 'Dunia baharu', load: 'Buka simpanan', import: 'Import fail', settings: 'Tetapan', back: 'Kembali', close: 'Tutup', resume: 'Sambung main',
   worldName: 'Nama dunia', playerName: 'Nama kau', seed: 'Seed', seedHelp: 'Seed sama, peta sama.', dice: 'Seed lain', begin: 'Mula mengembara', defWorld: 'Takhta', defPlayer: 'Pengembara',
   menu: 'Menu', saveGame: 'Simpan', export: 'Eksport fail', toTitle: 'Ke skrin utama', saves: 'Simpanan', pickSave: 'Pilih slot untuk simpan', pickImport: 'Simpan dunia import dalam slot mana?',
   slot_auto: 'Autosave', slot: 'Slot {n}', empty: 'Kosong', day: 'Hari {n}', backup: 'Backup', useBackup: 'Buka backup', replace: 'Ganti', put: 'Simpan sini', open: 'Buka', rescue: 'Eksport asal',

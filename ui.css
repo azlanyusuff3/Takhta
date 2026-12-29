@@ -166,4 +166,4 @@
 .journal h3{margin:8px 0 0;font:700 21px/1.2 "Alegreya",serif}.journal .words{margin:0 0 9px}.places{margin:0;padding:0;list-style:none;display:grid;gap:6px}.places button{width:100%}
 @media (max-width:420px){.tale1{gap:10px}.tale1 .wash canvas{width:72px!important;height:72px!important}}
 @media (min-width:701px){#panel.framed.story .card{width:min(100%,620px)}}
-.title .trials{display:grid;grid-template-columns:1fr 1fr;gap:8px}.title .trials>button{min-height:46px;padding:4px 8px;border:1.5px solid var(--u-brass);border-radius:23px;background:var(--u-paper);color:var(--u-ink);font:700 clamp(15px,2vh,18px)/1.1 "Alegreya",serif}
+.title .trials{display:grid;grid-template-columns:1fr 1fr;gap:8px}.title .trials>.wide{grid-column:1/-1}.title .trials>button{min-height:46px;padding:4px 8px;border:1.5px solid var(--u-brass);border-radius:23px;background:var(--u-paper);color:var(--u-ink);font:700 clamp(15px,2vh,18px)/1.1 "Alegreya",serif}@media (min-width:700px){.title .trials{grid-template-columns:1.5fr 1fr 1fr}.title .trials>.wide{grid-column:auto}}
