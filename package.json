@@ -10,6 +10,8 @@
     "test:browser": "node tests/browser.mjs",
     "art": "node tools/art.mjs",
     "templates": "node tools/templates.mjs",
+    "nds:art": "node tools/nds-art.mjs",
+    "nds:guides": "node tools/nds-art.mjs --guides",
     "icons": "node tools/icons.mjs",
     "build": "node tools/build.mjs"
   },
