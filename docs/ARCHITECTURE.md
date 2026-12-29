@@ -63,7 +63,7 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 | 05 Guild | done | |
 | 06 Party, dungeons | done | |
 | 07 Crafting, familiars | done | |
-| 08 Kingdom Mode | land claims, building commands, second control set | `views.js`, `land`, commands. The view opens when the player's person owns land |
+| 08 Kingdom Mode | done | |
 | 09 Economy | goods movement, wages, prices | building stock from 03, so a shop has one inventory in both views |
 | 10 Diplomacy | relations, treaties, dated memories | factions, events |
 | 11 RTS, siege | group orders, walls, fog | orders, rail slices for walls, input gestures |
@@ -71,7 +71,7 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 | 13 Family | kinship, succession | person and body are separate, so `player.person` can pass to an heir |
 | 14 Endless | regions, save compaction, workers | pure generation, events for distant places |
 
-Stores that exist now but stay empty until their batch: `land`. `factions` holds the adventuring parties. `places` and `tasks` came with save version 3. Later stores are added by a migration rather than guessed today.
+`factions` holds the adventuring parties. `places` and `tasks` came with save version 3. Later stores are added by a migration rather than guessed today.
 
 **Fighting (Batch 04).** `src/data/combat.js` holds every weapon, ability, creature, class step and deed. `src/sim/body.js` works out life, stamina and mana from the person, never stored twice. `src/sim/battle.js` is one system in the tick: a blow is paid for when it begins (`actor.move`), lands after its wind-up, and the ground is marked meanwhile. Creatures are actors with `beast` instead of `person`. Lairs are a pure function of the seed (`src/world/lairs.js`); a save holds only lairs somebody has been near: how many are left and when they return. `sim.sparks` carries things to show once and is never saved. Everybody, residents included, uses the same rules and poses.
 
@@ -80,6 +80,8 @@ Stores that exist now but stay empty until their batch: `land`. `factions` holds
 **Dungeons and the band (Batch 06).** `src/world/dungeons.js` lays out four dungeons as a pure function of the seed; a save holds only pressure, cleared rooms and opened chests. Their rooms use the same far strip as interiors, from slot 1000 on, with a gate to the next room. Creatures in a room are an ordinary den named `dg0:1`; an outbreak is the den `break`. The band is a faction of kind `band`; `src/sim/bond.js` answers who follows, `src/sim/dungeon.js` does the rest. Rooms are drawn from a copy counted from their own corner, because a canvas loses precision a million tiles out.
 
 **Work and familiars (Batch 07).** `src/data/craft.js` holds nodes, fish, crops, recipes, runes and creature families. `src/sim/craft.js` keeps work in progress as `pose.job` on the actor; only `finishJob` spends and gives, in one step, so stopping early costs nothing and copies nothing. `w.pets` holds a creature's identity (family, form, trust, wins); its actor comes and goes. `w.plots` holds tilled ground and grows by the daily event.
+
+**Settlements (Batch 08).** `src/world/town.js` answers where things fit, what a store holds and what finishes when; `src/sim/town.js` holds the commands, the day of the people and two events: `toil` every hour for builders, and the morning. `w.land[id]` keeps owner, name, banner, seat, roads and standing orders; its buildings are ordinary `places` with `town`, so a shop is the same shop in both views. `site` is a building under way, `up` the next stage of the seat. `w.spans` holds built bridges; `land.bridge()` finds these and the old ones alike. The steward uses the same checks and the same store as the player. `views.pick` is the one selection, `src/ui/town.js` draws Kingdom Mode.
 
 **Distant places.** Actors near the player run every tick. From Batch 03, a settlement out of range should be advanced by events, with the time it was last settled stored on it, and brought up to date once on approach. The simulation has no DOM access, so it can move into a worker if profiling ever calls for it.
 

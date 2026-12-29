@@ -4,6 +4,7 @@ export const FURNITURE = {
   bed: { w: 1, d: 2, solid: true }, table: { w: 1.3, d: .9, solid: true }, stool: { w: .5, d: .5 }, chest: { w: .9, d: .6, solid: true }, hearth: { w: 1.4, d: .7, solid: true },
   pillar: { w: 1, d: 1, solid: true }, crystal: { w: .9, d: .9, solid: true }, chest_open: { w: .9, d: .6, solid: true }, counter: { w: 3, d: .8, solid: true }, shelf: { w: 1.6, d: .6, solid: true }, barrel: { w: .7, d: .7, solid: true }, crate: { w: .8, d: .8, solid: true }, board: { w: 2, d: .4, solid: true }, slate: { w: 1.6, d: .3, solid: true }, anvil: { w: .9, d: .6, solid: true }, forge: { w: 2, d: 1.2, solid: true },
 };
+const beds = (n, x) => Array.from({ length: n }, (_, i) => ['bed', x + i * 1.2, .15]);
 const seat = (x, y, dir) => ({ at: [x, y], dir, act: 'sit' });
 /** size: footprint outside. room: inside, with its door in the lower left wall at x = door. spots: where people stand, sit or work.
  *  hours: open to visitors. stock: what is kept for sale, topped up in the morning. beds are counted in order. */
@@ -26,6 +27,11 @@ export const BUILDINGS = {
   academy: { size: [4, 3], room: [9, 7], door: 4.5, hours: [7, 20], till: 20,
     furniture: [['shelf', .3, .1], ['shelf', 2, .1], ['slate', 4.2, .1], ['bed', 6.6, .15], ['bed', 7.8, .15], ['table', 1.4, 3.4], ['table', 4.6, 3.4], ['stool', 1.8, 4.4], ['stool', 5, 4.4], ['barrel', .2, 6.1]],
     spots: { teach: { at: [4.6, 1.2], dir: 'SW' }, s0: seat(2.05, 4.65, 'NE'), s1: seat(5.25, 4.65, 'NE') } },
+  // The ruler's own house, stage by stage (batch 08). Bed 0 is the ruler's; the numbers of the others stay valid as it grows.
+  camp: { size: [3, 3], room: [7, 5], door: 3.5, hours: [6, 22], furniture: [...beds(4, .2), ['hearth', 5.4, .1], ['chest', .2, 3.7], ['barrel', 6.1, 4.1], ['table', 4.7, 2.3], ['stool', 4.15, 2.5]], spots: { desk: { at: [1.6, 3.3], dir: 'SW' }, t0: seat(4.4, 2.75, 'SE') } },
+  hall: { size: [5, 4], room: [12, 8], door: 6, hours: [6, 22], furniture: [...beds(4, 6.8), ['hearth', .2, .1], ['counter', 2, 1.8], ['chest', 5.4, .1], ['table', 1.4, 4.9], ['table', 8.4, 4.9], ['stool', .85, 5.1], ['stool', 2.75, 5.1], ['stool', 7.85, 5.1], ['stool', 9.75, 5.1], ['barrel', .2, 7.1]], spots: { desk: { at: [3.5, 1.25], dir: 'SW' }, t0: seat(1.1, 5.35, 'SE'), t1: seat(3, 5.35, 'NW'), t2: seat(8.1, 5.35, 'SE'), t3: seat(10, 5.35, 'NW') } },
+  keep: { size: [5, 5], room: [14, 9], door: 7, hours: [6, 22], furniture: [...beds(6, 6.6), ['hearth', .2, .1], ['counter', 2, 1.8], ['chest', 5.3, .1], ['pillar', 3.6, 4], ['pillar', 9.4, 4], ['table', 1.4, 5.9], ['table', 10.4, 5.9], ['stool', .85, 6.1], ['stool', 2.75, 6.1], ['stool', 9.85, 6.1], ['stool', 11.75, 6.1], ['shelf', 12.2, 3]], spots: { desk: { at: [3.5, 1.25], dir: 'SW' }, t0: seat(1.1, 6.35, 'SE'), t1: seat(3, 6.35, 'NW'), t2: seat(10.1, 6.35, 'SE'), t3: seat(12, 6.35, 'NW') } },
+  palace: { size: [7, 6], room: [18, 11], door: 9, hours: [6, 22], furniture: [...beds(8, 8), ['hearth', .2, .1], ['counter', 3, 1.8], ['chest', 6.4, .1], ['shelf', 1.8, .1], ...[4.6, 12.4].flatMap(x => [['pillar', x, 4.2], ['pillar', x, 7.4]]), ['table', 1.4, 6.9], ['table', 14.4, 6.9], ['stool', .85, 7.1], ['stool', 2.75, 7.1], ['stool', 13.85, 7.1], ['stool', 15.75, 7.1]], spots: { desk: { at: [4.5, 1.25], dir: 'SW' }, t0: seat(1.1, 7.35, 'SE'), t1: seat(3, 7.35, 'NW'), t2: seat(14.1, 7.35, 'SE'), t3: seat(16, 7.35, 'NW') } },
 };
 /** Where buildings stand along the lane: row, side (-1 is down-left of the lane) and order. */
 export const HAMLET = [['inn', 'inn', 0, -1], ['shop', 'shop', 0, 1], ['cottage_1', 'cottage', 1, -1], ['smith', 'smith', 1, 1], ['guild', 'guild', 2, -1], ['cottage_2', 'cottage', 2, 1], ['cottage_3', 'cottage', 2, 1], ['academy', 'academy', 1, 1]];

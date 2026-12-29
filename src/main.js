@@ -13,7 +13,7 @@ import { SPRITES } from './data/manifest.js';
 import { Pacer, SPEEDS } from './core/clock.js';
 import { Saves, SLOTS, idbStore } from './save/slots.js';
 import { pack, unpack } from './save/schema.js';
-import { VIEWS } from './views/views.js';
+import { VIEWS, switchView } from './views/views.js';
 import { Camera } from './render/camera.js';
 import { Renderer } from './render/renderer.js';
 import { loadArt } from './render/assets.js';
@@ -42,8 +42,8 @@ class Game {
     this.show(auto ? auto.world : createWorld()); await this.ui.title(auto && (await this.saves.list())[0].main); this.serviceWorker();
   }
   /** Puts a world on screen. Everything derived from the last one is dropped. */
-  show(world) { this.sim = new Sim(world); this.view.setLand(this.sim.land); this.prev = {}; this.target = null; this.then = null; this.trip = null; this.guide = null; this.where = undefined; this.risk = this.near = false; this.pacer.reset(); const v = VIEWS[world.views.mode]; this.cam.restore({ ...world.views.bookmarks[world.views.mode], ...(world.views.bookmarks[world.views.mode].zoom ? {} : { zoom: v.start * (innerWidth < 600 ? .8 : 1) }) }, v.zoom); this.wake(); }
-  play(world) { this.show(world); { const w = this.sim.world, at = onMap(this.sim), town = sights(this.sim)[0]; if (!Object.keys(w.people[w.player.person].known).length && dist(at.x, at.y, town.x, town.y) > town.near) this.guide = town; }   // newcomers are shown the way to the hamlet
+  show(world) { this.sim = new Sim(world); this.view.setLand(this.sim.land); this.ui.realm.reset(); this.input.glide = world.views.mode === 'kingdom'; this.prev = {}; this.target = null; this.then = null; this.trip = null; this.guide = null; this.where = undefined; this.risk = this.near = false; this.pacer.reset(); const v = VIEWS[world.views.mode]; this.cam.restore({ ...world.views.bookmarks[world.views.mode], ...(world.views.bookmarks[world.views.mode].zoom ? {} : { zoom: v.start * (innerWidth < 600 ? .8 : 1) }) }, v.zoom); this.wake(); }
+  play(world) { this.show(world); { const w = this.sim.world, at = onMap(this.sim), town = sights(this.sim)[0]; if (w.views.mode === 'adventure' && w.people[w.player.person].origin !== 'chief' && !Object.keys(w.people[w.player.person].known).length && dist(at.x, at.y, town.x, town.y) > town.near) this.guide = town; }   // newcomers are shown the way to the hamlet
     this.ui.clear(); this.playing = true; this.input.enabled = true; this.active = 0; this.wake(); if (!localStorage.getItem('takhta.hint')) { localStorage.setItem('takhta.hint', '1'); this.ui.toast(t(matchMedia('(pointer: coarse)').matches ? 'hintTouch' : 'hintKeys')); } }
 
   // ---- loop: full rate while something moves, slow for idle water, stopped when paused or hidden
@@ -55,7 +55,7 @@ class Game {
     if (this.running) {
       // Direct steering is always at 1x, so fast time never throws the player into a river.
       const n = this.pacer.take(dt, held ? 1 : rest ? (me.pose.job ? 1 : me.pose.lesson ? 6 : 45) : w.clock.speed); for (let i = 0; i < n; i++) { this.prev = {}; for (const id in w.actors) { const a = w.actors[id]; this.prev[id] = { x: a.x, y: a.y }; } sim.tick(); if (rest && !me.pose) { this.pacer.reset(); break; } }
-      while (sim.news.length) { const s = sim.news.shift(); this.ui.toast(t('nw_' + s.key, { n: s.n, k: s.k, d: s.deed && t('de_' + s.deed), i: s.dungeon ? t('pl_' + s.dungeon) : s.party ? t('pa_' + s.party) : s.who ? w.people[s.who].name : s.item ? t('it_' + s.item) : s.family ? t('pf_' + s.family + '_grown') === 'pf_' + s.family + '_grown' ? t('pf_' + s.family + '_grey') : t('pf_' + s.family + '_grown') : s.form ? t('pf_' + s.form) : s.pet ? petName(w.pets[s.pet] || { name: '?' }, t) : s.skill ? t('sk_' + s.skill) : s.rank })); if (s.key === 'down') { this.input.release(); this.then = this.trip = null; } if (s.key === 'woke' || s.key === 'paid') this.active = AUTOSAVE; }
+      while (sim.news.length) { const s = sim.news.shift(); this.ui.toast(t('nw_' + s.key, { n: s.name || s.n, k: s.place ? t('mb_' + s.place) : s.k, d: s.deed && t('de_' + s.deed), i: s.dungeon ? t('pl_' + s.dungeon) : s.party ? t('pa_' + s.party) : s.who ? w.people[s.who].name : s.item ? t('it_' + s.item) : s.family ? t('pf_' + s.family + '_grown') === 'pf_' + s.family + '_grown' ? t('pf_' + s.family + '_grey') : t('pf_' + s.family + '_grown') : s.form ? t('pf_' + s.form) : s.pet ? petName(w.pets[s.pet] || { name: '?' }, t) : s.skill ? t('sk_' + s.skill) : s.rank })); if (s.key === 'down') { this.input.release(); this.then = this.trip = null; } if (s.key === 'woke' || s.key === 'paid') this.active = AUTOSAVE; }
       const risk = danger(w); if (risk && !this.risk) { this.trip = null; if (w.clock.speed > 1) { command(sim, 'speed', { x: 1 }); this.ui.toast(t('easyNow')); } } this.risk = risk; this.near = risk || (!hallOf(sim, me) || hallOf(sim, me).cave) && !!nearestFoe(w, me, 9);
       if (this.near && !localStorage.getItem('takhta.hint2')) { localStorage.setItem('takhta.hint2', '1'); this.ui.toast(t('hintFight')); }
       if (held) this.then = this.trip = null; else if (this.then && !me.order) this.arrive(me); else if (this.trip && !me.order && !rest) this.onward(me);
@@ -63,28 +63,29 @@ class Game {
     }
     this.view.show(sim.sparks.splice(0), this.time);
     const alpha = this.running ? this.pacer.alpha : 1, jump = this.prev[me.id] && Math.abs(this.prev[me.id].y - me.y) + Math.abs(this.prev[me.id].x - me.x) > 4, p = !jump && this.prev[me.id] || me, at = { x: p.x + (me.x - p.x) * alpha, y: p.y + (me.y - p.y) * alpha };
-    const hall = sim.land.inside(me.x, me.y); if (hall) { at.x = (at.x + hall.ox + hall.kind.room[0] / 2) / 2 + .3; at.y = (at.y + hall.oy + hall.kind.room[1] / 2) / 2 + .3; }   // small rooms stay near the middle of the screen
-    if (this.where !== undefined && this.where !== (sim.land.inside(me.x, me.y)?.id || '')) { this.cam.x = at.x - .45; this.cam.y = at.y - .45; this.cam.follow = true; this.target = null; } this.where = sim.land.inside(me.x, me.y)?.id || '';
+    const realm = w.views.mode === 'kingdom', hall = !realm && sim.land.inside(me.x, me.y); if (hall) { at.x = (at.x + hall.ox + hall.kind.room[0] / 2) / 2 + .3; at.y = (at.y + hall.oy + hall.kind.room[1] / 2) / 2 + .3; }   // small rooms stay near the middle of the screen
+    if (realm) this.where = undefined; else { if (this.where !== undefined && this.where !== (sim.land.inside(me.x, me.y)?.id || '')) { this.cam.x = at.x - .45; this.cam.y = at.y - .45; this.cam.follow = true; this.target = null; } this.where = sim.land.inside(me.x, me.y)?.id || ''; }
     // with the bag open, the traveller moves to the part of the screen that is still free
     const sheet = this.ui.stack.at(-1)?.live, side = innerWidth > 700, sx = sheet && side ? 205 / this.cam.zoom / 128 : 0, sy = sheet && !side ? innerHeight * .3 / this.cam.zoom / 64 : 0;
-    const moving = this.cam.step(Math.min(dt, .1), { x: at.x - .45 + sx + sy, y: at.y - .45 - sx + sy }), more = this.view.draw(Math.min(dt, .1), this.time, alpha, this.prev, { target: this.target, labels: this.playing, max: a => vitals(w, sim, a).hp, foe: a => t('foeOf', { n: a.beast ? t('be_' + a.beast) : w.people[a.person].name, l: levelOfActor(w, a) }), missed: t('dodge') });
+    const moving = this.cam.step(Math.min(dt, .1), { x: at.x - .45 + sx + sy, y: at.y - .45 - sx + sy }), more = this.view.draw(Math.min(dt, .1), this.time, alpha, this.prev, { realm: realm && this.playing ? this.ui.realm.view() : null, pick: this.playing && !hall ? w.views.pick : '', target: this.target, labels: this.playing, max: a => vitals(w, sim, a).hp, foe: a => t('foeOf', { n: a.beast ? t('be_' + a.beast) : w.people[a.person].name, l: levelOfActor(w, a) }), missed: t('dodge') });
     if (this.guide && !hall && dist(me.x, me.y, this.guide.x, this.guide.y) < this.guide.near) this.guide = null;
-    { const q = this.guide, p = q && !hall && this.playing && this.cam.toScreen(q.x, q.y); this.ui.guide(p ? { sight: q, x: p[0], y: p[1], n: Math.round(dist(me.x, me.y, q.x, q.y)) } : null); }
-    this.action = nearbyAction(sim, me.id); this.ui.hud({ tick: w.clock.tick, paused: w.clock.paused, speed: w.clock.speed, held: held && w.clock.speed > 1, fight: this.playing && this.near, action: this.playing && !(this.near && ['cairn', 'uncairn', 'clear', 'gather', 'fish', 'pet'].includes(this.action?.type)) ? this.action : null, follow: this.cam.follow, rest: rest && !me.pose?.job && me.pose?.act });
+    { const q = this.guide, p = q && !hall && !realm && this.playing && this.cam.toScreen(q.x, q.y); this.ui.guide(p ? { sight: q, x: p[0], y: p[1], n: Math.round(dist(me.x, me.y, q.x, q.y)) } : null); }
+    this.action = nearbyAction(sim, me.id); this.ui.hud({ tick: w.clock.tick, paused: w.clock.paused, speed: w.clock.speed, held: held && w.clock.speed > 1, crown: this.playing && VIEWS.kingdom.allowed(w), realm, fight: this.playing && this.near && !realm, action: this.playing && !realm && !(this.near && ['cairn', 'uncairn', 'clear', 'gather', 'fish', 'pet'].includes(this.action?.type)) ? this.action : null, follow: this.cam.follow, rest: rest && !me.pose?.job && me.pose?.act });
     this.frames = (this.frames || 0) + 1; this.ui.stick(this.input.stick);
-    if (moving || more || this.running && (me.moving || held || rest || w.clock.speed > 2 || this.near)) { if (this.options.saver) this.later(33); else this.wake(); } else if (this.running) this.later(this.options.saver ? 160 : 66); else this.lastT = 0;
+    if (moving || more || this.running && (me.moving || held || rest || w.clock.speed > 2 || this.near)) { if (this.options.saver) this.later(33); else this.wake(); } else if (this.running) this.later(this.options.saver ? 160 : realm ? 33 : 66); else this.lastT = 0;
   }
   later(ms) { if (!this.timer && !document.hidden) this.timer = setTimeout(() => { this.timer = 0; this.wake(); }, ms - 8); }
 
   // ---- playing
   do(type, args = {}) { const r = command(this.sim, type, args); if (!r.ok) this.ui.toast(t('why_' + r.why)); this.wake(); return r; }
   steer(sx, sy) {
-    if (!this.sim) return; const actor = this.sim.world.player.actor; if (sx === null || !this.playing) { command(this.sim, 'steer', { actor, x: 0, y: 0 }); return; }
+    if (!this.sim) return; if (this.sim.world.views.mode === 'kingdom') { if (sx !== null && this.playing) { this.cam.pan(-sx * 46, -sy * 46); this.wake(); } return; } const actor = this.sim.world.player.actor; if (sx === null || !this.playing) { command(this.sim, 'steer', { actor, x: 0, y: 0 }); return; }
     // screen direction to tile direction; length is kept so a light push walks slowly
     const l = Math.hypot(sx, sy), u = sx / 2 + sy, v = sy - sx / 2, m = Math.hypot(u, v) || 1; command(this.sim, 'steer', { actor, x: u / m * l, y: v / m * l }); this.cam.follow = true; this.target = null; this.wake();
   }
   /** A tap on somebody, a door or your own bed walks there and then does the obvious thing. Anywhere else is just a place to walk to. */
   tap(px, py) {
+    if (this.sim.world.views.mode === 'kingdom') return this.ui.realm.tap(px, py);
     const { sim, cam } = this, w = sim.world, me = playerActor(w), hall = sim.land.inside(me.x, me.y), [x, y] = cam.toWorld(px, py); this.then = this.trip = null; const walk = (X, Y) => { const r = this.do('move', { actor: me.id, x: X, y: Y }); if (r.ok) { this.target = r.to; cam.follow = true; } return r.ok; };
     let hit = null; for (const o of Object.values(w.actors)) if (o !== me && sim.land.inside(o.x, o.y) === hall) { const q = o.pose || o, [sx, sy] = cam.toScreen(q.x, q.y), z = cam.zoom; if (Math.abs(px - sx) < Math.max(22, 26 * z) && py < sy + 8 && py > sy - Math.max(44, 108 * z) && (!hit || o.x + o.y > hit.x + hit.y)) hit = o; }
     if (hit && hostile(w, me, hit)) { this.do('attack', { actor: me.id, foe: hit.id }); cam.follow = true; this.target = null; return; } if (hit && !hit.person) hit = null;
@@ -94,7 +95,7 @@ class Game {
     if (hall) { const door = hall.ox + hall.kind.door, end = hall.oy + hall.kind.room[1]; if (Math.abs(x - door) < .9 && y > end - 1 && y < end + 1.2) return walk(door, end - .2);   // the mat, or the dark just outside it
       const b = hall.cave ? -1 : bedFor(w, hall, me.person), s = b >= 0 && spotOf(sim.land, hall, 'bed' + b); if (s && Math.abs(x - s.sx) < .6 && y > s.sy - 1.4 && y < s.sy + 1) { this.then = { type: 'sleep' }; if (near(me, s, 1)) return this.arrive(me); return walk(s.x, s.y); } }
     if (hall?.place.kind === 'guild') { const r = spotOf(sim.land, hall, 'read'); if (x > r.x - 2.4 && x < r.x + 1.2 && y < hall.oy + .7 && y > hall.oy - 2.4) { this.then = { type: 'board' }; if (near(me, r, .4)) return this.arrive(me); return walk(r.x, r.y); } }
-    if (!hall) for (const h of [...sim.land.houses].sort((p, q) => q.x1 + q.y1 - p.x1 - p.y1)) { const top = SPRITES[h.place.kind].h * .75; for (let up = 0; up <= top; up += 24) { const [u, v] = cam.toWorld(px, py + up * cam.zoom); if (u > h.x0 && u < h.x1 && v > h.y0 && v < h.y1) { this.then = { type: 'enter', place: h.id }; if (near(me, { x: h.door[0], y: h.door[1] }, .5)) return this.arrive(me); return walk(...h.door); } } }
+    if (!hall) for (const h of [...sim.land.houses].sort((p, q) => q.x1 + q.y1 - p.x1 - p.y1)) { const top = SPRITES[h.place.kind].h * .75; for (let up = 0; up <= top; up += 24) { const [u, v] = cam.toWorld(px, py + up * cam.zoom); if (u > h.x0 && u < h.x1 && v > h.y0 && v < h.y1) { this.then = h.place.site ? { type: 'labour' } : { type: 'enter', place: h.id }; if (near(me, { x: h.door[0], y: h.door[1] }, .5)) return this.arrive(me); return walk(...h.door); } } }
     walk(x, y);
   }
   /** Stops in front of somebody, on this side of a counter. */
@@ -103,6 +104,11 @@ class Game {
     const n = this.then; this.then = null; if (!n) return; if (n.type === 'talk') { const o = this.sim.world.actors[this.sim.world.people[n.who].actor]; if (!near(me, o, TALK)) { if (n.tries++ < 3 && this.sim.land.inside(o.x, o.y) === this.sim.land.inside(me.x, me.y)) { this.then = n; this.approach(o, (x, y) => this.do('move', { actor: me.id, x, y })); } return; } }
     this.act(n);
   }
+  /** Between walking and ruling. Only cameras and controls change: orders, journeys and time go on. */
+  kingdom() {
+    const w = this.sim.world, to = w.views.mode === 'kingdom' ? 'adventure' : 'kingdom', first = !w.views.bookmarks.kingdom; if (!switchView(w, to, this.cam)) return; this.input.release(); if (to === 'adventure') { delete this.sim.steer[w.player.actor]; } this.input.glide = to === 'kingdom'; this.ui.realm.reset(); this.where = undefined;
+    if (to === 'adventure') { const a = playerActor(w); if (this.cam.follow) { this.cam.x = a.x - .45; this.cam.y = a.y - .45; } } else if (first) { const L = Object.values(w.land).find(q => q.owner === w.player.person); this.cam.x = L.x + 1; this.cam.y = L.y + 1; if (!localStorage.getItem('takhta.hint3')) { localStorage.setItem('takhta.hint3', '1'); this.ui.toast(t('hintRealm')); } } this.lastT = 0; this.wake();
+  }
   /** Walks to a place on the map, leg by leg. Any tap or push of the stick takes over. */
   travel(to) { const me = playerActor(this.sim.world); this.guide = to; this.then = null; this.trip = { to, last: null, slow: 0 }; this.cam.follow = true; if (me.order) this.do('stop', { actor: me.id }); this.wake(); }
   onward(me) {
@@ -110,7 +116,7 @@ class Game {
     if (dist(me.x, me.y, T.to.x, T.to.y) < Math.min(1, T.to.near)) { this.trip = this.guide = null; return; } T.slow = T.last && dist(me.x, me.y, ...T.last) < 1.5 ? T.slow + 1 : 0; T.last = [me.x, me.y];
     if (T.slow > 1) { this.trip = null; if (dist(me.x, me.y, T.to.x, T.to.y) < 4) this.guide = null; else this.ui.toast(t('tripStuck')); return; } const p = nextLeg(sim.world.seed, me, T.to), r = command(sim, 'move', { actor: me.id, x: p.x, y: p.y }); if (r.ok) this.target = r.to; else T.slow = 9;
   }
-  act(n = this.action) { if (!n) return; this.trip = null; const r = this.do(n.type, { ...n, actor: this.sim.world.player.actor }); if (r.ok && n.type === 'talk') { this.halt(); this.ui.hush(); this.ui.talk(n.who, r.first); } if (r.ok && n.type === 'board') { this.halt(); this.ui.hush(); this.ui.guild(); } if (r.ok && n.type === 'bench') { this.halt(); this.ui.hush(); this.ui.bench(n.station); } if (r.ok && n.type === 'pet') { this.input.release(); this.input.enabled = false; this.ui.hush(); this.ui.bag('bandTab'); } if (r.liking) this.ui.toast(t('liking', { n: Math.min(99, r.liking) })); if (r.got) this.ui.toast(n.type === 'reel' ? t('caught', { i: t('it_' + r.got).toLowerCase() }) : '+ ' + t('it_' + r.got)); if (r.ok && n.type === 'mend') this.ui.hush(); if (r.gold) this.ui.toast(t('gotGold', { n: r.gold })); }
+  act(n = this.action) { if (!n) return; this.trip = null; const r = this.do(n.type, { ...n, actor: this.sim.world.player.actor }); if (r.ok && n.type === 'talk') { this.halt(); this.ui.hush(); this.ui.talk(n.who, r.first); } if (r.ok && n.type === 'board') { this.halt(); this.ui.hush(); this.ui.guild(); } if (r.ok && n.type === 'bench') { this.halt(); this.ui.hush(); this.ui.bench(n.station); } if (r.ok && n.type === 'settle') { this.halt(); this.ui.hush(); this.ui.found(); } if (r.ok && n.type === 'store') { this.halt(); this.ui.hush(); this.ui.store(); } if (r.ok && n.type === 'enter' && this.sim.world.places[n.place]?.town) this.sim.world.views.pick = n.place; if (r.ok && n.type === 'pet') { this.input.release(); this.input.enabled = false; this.ui.hush(); this.ui.bag('bandTab'); } if (r.liking) this.ui.toast(t('liking', { n: Math.min(99, r.liking) })); if (r.got) this.ui.toast(n.type === 'reel' ? t('caught', { i: t('it_' + r.got).toLowerCase() }) : '+ ' + t('it_' + r.got)); if (r.ok && n.type === 'mend') this.ui.hush(); if (r.gold) this.ui.toast(t('gotGold', { n: r.gold })); }
   attack() { const r = this.do('attack', { actor: this.sim.world.player.actor }); if (r.ok) { this.then = this.trip = this.target = null; this.cam.follow = true; } }
   drink() { const w = this.sim.world, i = Object.values(w.items).find(q => q.kind === 'potion_red' && q.at.person === w.player.person); if (i) this.do('use', { actor: w.player.actor, item: i.id }); }
   togglePause() { this.do('pause', { on: !this.sim.world.clock.paused }); this.pacer.reset(); }
@@ -119,7 +125,7 @@ class Game {
   key(c) {
     const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (i >= 0) { this.do('speed', { x: SPEEDS[i] }); return true; }
     const k = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB'].indexOf(c); if (k >= 0) { document.querySelectorAll('#skills button')[k]?.click(); return true; }
-    const f = { KeyJ: () => this.attack(), KeyK: () => this.do('dodge', { actor: this.sim.world.player.actor }), KeyQ: () => this.drink(), Space: () => this.togglePause(), KeyE: () => this.act(), KeyI: () => this.openBag(), KeyM: () => this.openMap(), KeyF: () => this.follow(), Equal: () => this.zoom(1.25), NumpadAdd: () => this.zoom(1.25), Minus: () => this.zoom(.8), NumpadSubtract: () => this.zoom(.8) }[c]; if (f) f(); return !!f;
+    const f = { KeyJ: () => this.attack(), KeyK: () => this.do('dodge', { actor: this.sim.world.player.actor }), KeyQ: () => this.drink(), Space: () => this.togglePause(), KeyE: () => this.act(), KeyI: () => this.openBag(), KeyM: () => this.openMap(), KeyR: () => this.kingdom(), KeyF: () => this.follow(), Equal: () => this.zoom(1.25), NumpadAdd: () => this.zoom(1.25), Minus: () => this.zoom(.8), NumpadSubtract: () => this.zoom(.8) }[c]; if (f) f(); return !!f;
   }
   openBag() { this.input.release(); this.input.enabled = false; this.ui.hush(); this.ui.bag(); }
   openMap() { this.trip = null; this.halt(); this.ui.hush(); this.ui.map(); }

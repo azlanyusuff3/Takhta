@@ -11,6 +11,7 @@ export class Ground {
   clear() { this.map.clear(); }
   /** Copies visible tiles into g, which is already in logical pixels. Returns true if some are still to be painted. */
   draw(g, view, px, budget = 2) {
+    if (this.paved !== this.land.paved) { this.paved = this.land.paved; this.map.clear(); }
     const s = LODS.find(l => l >= px * .8) || 3, size = PX / s, m = 150 / px * Math.min(2, px), [x0, y0, x1, y1] = [view[0] - m, view[1] - m, view[2] + m, view[3] + m];   // a margin, so ground is ready before it scrolls in
     let left = false, seen = 0;
     const todo = [], mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
@@ -46,6 +47,10 @@ export class Ground {
       if (pts.length < 2) continue; ribbon(pts, .92); g.fillStyle = 'rgba(168,140,82,.42)'; g.fill(); ribbon(pts, .72); g.fillStyle = paint('meadow_02', '#d9bd8b'); g.fill();
     }
     { const t = hamletOf(seed); if (this.land.houses.length && x1 > t.x0 && x0 < t.x1 && y1 > t.y0 && y0 < t.y1) for (const [w, col] of [[.92, 'rgba(168,140,82,.42)'], [.74, paint('meadow_02', '#d9bd8b')]]) for (const p of t.paths) { ribbon([[p.x0 - .3, p.y, 0, 1], [p.x1 + .3, p.y, 0, 1]], w * .85); g.fillStyle = col; g.fill(); } }
+    // roads people have laid: every tile meets its neighbours
+    for (const L of Object.values(this.land.world.land)) { const here = Object.keys(L.roads).map(k => k.split(',').map(Number)).filter(([x, y]) => x > x0 - 2 && x < x1 + 1 && y > y0 - 2 && y < y1 + 1); if (!here.length) continue; const has = (x, y) => L.roads[x + ',' + y];
+      for (const [m, col] of [[.02, 'rgba(120,96,58,.6)'], [.1, paint('road', '#cbb894')]]) { g.fillStyle = col; for (const [x, y] of here) { const a = x + (has(x - 1, y) ? -.01 : m), b = x + 1 - (has(x + 1, y) ? -.01 : m), c = y + (has(x, y - 1) ? -.01 : m), d = y + 1 - (has(x, y + 1) ? -.01 : m); g.beginPath(); for (const [u, v] of [[a, c], [b, c], [b, d], [a, d]]) g.lineTo(isoX(u, v), isoY(u, v)); g.closePath(); g.fill(); } }
+      if (!texture('road')) { g.strokeStyle = 'rgba(110,88,56,.4)'; g.lineWidth = 1.6; for (const [x, y] of here) for (const [u, v] of [[.3, .3], [.7, .55], [.35, .75]]) { g.beginPath(); g.ellipse(isoX(x + u, y + v), isoY(x + u, y + v), 13, 6.5, 0, 0, 7); g.stroke(); } } }
     for (const k of bands) {
       const pts = []; for (let x = Math.floor(x0) - 2; x <= x1 + 2; x += .1) { const r = streamAt(seed, k, x); pts.push([x, r.y, 0, 1, r.h]); }
       const strip = more => { g.beginPath(); pts.forEach(([x, y, , , h], i) => g[i ? 'lineTo' : 'moveTo'](isoX(x, y - h - more), isoY(x, y - h - more))); for (let i = pts.length; i--;) { const [x, y, , , h] = pts[i]; g.lineTo(isoX(x, y + h + more), isoY(x, y + h + more)); } g.closePath(); };

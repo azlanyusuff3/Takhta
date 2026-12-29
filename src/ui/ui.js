@@ -6,6 +6,7 @@ import { openTalk } from './talk.js';
 import { openBench } from './craft.js';
 import { openGuild } from './guild.js';
 import { CombatHud } from './combat.js';
+import { Realm, openFound, openStore } from './town.js';
 import { openMap, sightName } from './map.js';
 import { SPEEDS, readClock } from '../core/clock.js';
 
@@ -15,10 +16,10 @@ export class UI {
   bind() {
     const g = this.game;
     $('pause').onclick = () => g.togglePause(); $('speed').onclick = () => { const s = g.sim.world.clock.speed; g.do('speed', { x: SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length] }); };
-    $('menu').onclick = () => g.openMenu(); $('act').onclick = () => g.act(); $('chart').onclick = () => g.openMap(); $('bag').onclick = () => g.openBag(); $('follow').onclick = () => g.follow(); $('zin').onclick = () => g.zoom(1.25); $('zout').onclick = () => g.zoom(.8);
-    this.fight = new CombatHud(g); this.relabel();
+    $('menu').onclick = () => g.openMenu(); $('act').onclick = () => g.act(); $('crown').onclick = () => g.kingdom(); $('chart').onclick = () => g.openMap(); $('bag').onclick = () => g.openBag(); $('follow').onclick = () => g.follow(); $('zin').onclick = () => g.zoom(1.25); $('zout').onclick = () => g.zoom(.8);
+    this.fight = new CombatHud(g); this.realm = new Realm(g); this.relabel();
   }
-  relabel() { for (const [id, k] of [['menu', 'menu'], ['bag', 'bag'], ['chart', 'mapOf'], ['follow', 'follow'], ['zin', 'zoomIn'], ['zout', 'zoomOut'], ['world', 'map']]) $(id).setAttribute('aria-label', t(k)); $('paused').textContent = t('paused'); this.last = {}; this.fight.relabel(); }
+  relabel() { for (const [id, k] of [['menu', 'menu'], ['bag', 'bag'], ['chart', 'mapOf'], ['crown', 'govern'], ['follow', 'follow'], ['zin', 'zoomIn'], ['zout', 'zoomOut'], ['world', 'map']]) $(id).setAttribute('aria-label', t(k)); $('paused').textContent = t('paused'); this.last = {}; this.realm.key = ''; this.fight.relabel(); }
   /** Writes to the page only when something visible changed. */
   hud(s) {
     const set = (k, v, f) => { if (this.last[k] !== v) { this.last[k] = v; f(v); } }, c = readClock(s.tick), z = n => String(n).padStart(2, '0');
@@ -26,7 +27,7 @@ export class UI {
     set('hand', Math.round(c.t * 360 / 3) * 3, v => $('sun').style.transform = `rotate(${v}deg)`);
     set('paused', s.paused, v => { $('pause').dataset.on = v; $('pause').setAttribute('aria-label', t(v ? 'play' : 'pause')); $('paused').hidden = !v; });
     set('speed', s.speed + (s.held ? 'h' : ''), () => { $('speed').textContent = (s.held ? 1 : s.speed) + '×'; $('speed').classList.toggle('held', s.held); $('speed').setAttribute('aria-label', t('speed', { n: s.speed })); });
-    { const a = s.action, i = a && (a.kind ? t('it_' + a.kind).toLowerCase() : a.foe ? t('be_' + a.foe).toLowerCase() : a.name ? t('pl_' + a.name) : a.who ? this.game.sim.world.people[a.who].name : ''); $('act').classList.toggle('hot', !!a?.hot); set('act', a ? a.type + i : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + a.type, { i }); }); } set('rest', s.rest || '', v => { $('rest').hidden = !v; if (v) $('rest').textContent = t({ work: 'working', sit: 'studying' }[v] || 'sleeping'); }); this.fight.draw(!!s.fight); set('follow', s.follow, v => $('follow').hidden = v);
+    { const a = s.action, i = a && (a.kind ? t('it_' + a.kind).toLowerCase() : a.foe ? t('be_' + a.foe).toLowerCase() : a.name ? t('pl_' + a.name) : a.who ? this.game.sim.world.people[a.who].name : ''); $('act').classList.toggle('hot', !!a?.hot); set('act', a ? a.type + i : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + a.type, { i }); }); } set('rest', s.rest || '', v => { $('rest').hidden = !v; if (v) $('rest').textContent = t({ work: 'working', sit: 'studying' }[v] || 'sleeping'); }); this.fight.draw(!!s.fight); set('crown', s.crown + ':' + s.realm, () => { $('crown').hidden = !s.crown; $('crown').setAttribute('aria-pressed', String(s.realm)); $('crown').setAttribute('aria-label', t(s.realm ? 'walkMode' : 'govern')); }); this.realm.draw(); set('follow', s.follow, v => $('follow').hidden = v);
   }
   /** The guide: an arrow at the edge of the screen, or a pin once the place is in view. s: { sight, x, y (on screen), n (steps) } */
   guide(s) {
@@ -60,6 +61,10 @@ export class UI {
   create() { return openCreator(this); }
   bag(page) { return openBag(this, page); }
   map() { return openMap(this); }
+  found() { return openFound(this); }
+  store() { return openStore(this); }
+  /** Closes everything and hands the world back. */
+  clearTo() { while (this.stack.length && this.back()); }
   bench(at) { return openBench(this, at); }
   guild(line) { return openGuild(this, line); }
   talk(who, first) { return openTalk(this, who, first); }

@@ -40,7 +40,7 @@ const empty = (w, k) => { const L = w.lairs[k]; return !!L && L.left < 1 && L.ba
 /** Dens of a rank that still hold something and that nobody is asked about yet, nearest first. */
 function dens(w, rank, what) {
   const h = hamletOf(w.seed), used = new Set(Object.values(w.quests).map(q => q.lair)), at = []; if (rank < 2) at.push([h.cx, h.cy, 110]); else { const d = 34 + 32 * (LV[rank] - 1); for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) at.push([h.cx + x * d, h.cy + y * d, 34]); }
-  const all = at.flatMap(([x, y, R]) => lairsNear(w.seed, x, y, R)); if (rank < 1 && !all.some(l => l.key === 'first')) all.push(firstLair(w.seed));
+  const all = at.flatMap(([x, y, R]) => lairsNear(w.seed, x, y, R)).filter(l => !Object.values(w.land).some(q => dist(l.x, l.y, q.x, q.y) < q.r + 2)); if (rank < 1 && !all.some(l => l.key === 'first')) all.push(firstLair(w.seed));
   return all.filter(l => (!what || l.kind === what) && lairRank(l) === rank && !empty(w, l.key) && !used.has(l.key)).sort((a, b) => dist(a.x, a.y, h.cx, h.cy) - dist(b.x, b.y, h.cx, h.cy) || (a.key < b.key ? -1 : 1));
 }
 const thickets = (w, land) => { const h = hamletOf(w.seed); return land.props(h.x0 - 14, h.y0 - 6, h.x1 + 14, h.y1 + 12).filter(p => p.kind === 'bramble' && !p.gone).length; };

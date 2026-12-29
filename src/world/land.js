@@ -30,6 +30,11 @@ export class Land {
       D.plan.forEach((r, n) => { const slot = CAVE_SLOT + D.n * 8 + n; this.caves.push({ id: `${D.key}:${n}`, key: D.key, n, cave: true, end: r.end, chest: r.chest, dungeon: D, place: { kind: 'cave', key: D.key, slot }, kind: r, door, ox: slot * ROOM_X, oy: ROOM_Y, prev: this.caves.at(-1)?.key === D.key ? this.caves.at(-1) : null }); }); } }
   /** Call when a building is added, moved or removed. */
   survey() { this.houses = Object.values(this.world.places || {}).map(p => ({ id: p.id, place: p, kind: BUILDINGS[p.kind], x0: p.x, y0: p.y, x1: p.x + p.w, y1: p.y + p.d, door: [p.x + p.w / 2, p.y + p.d + .55], ox: p.slot * ROOM_X, oy: ROOM_Y })); }
+  /** Call after a road or a bridge changes: the ground is painted again. */
+  repaved() { this.paved = (this.paved || 0) + 1; }
+  road(x, y) { const k = Math.floor(x) + ',' + Math.floor(y); for (const id in this.world.land) if (this.world.land[id].roads[k]) return true; return false; }
+  /** The bridge at hand: one that people have built, or else the nearest old one. */
+  bridge(x, y) { for (const id in this.world.spans) { const s = this.world.spans[id]; if (!s.site && x > s.x - 2 && x < s.x + 2 && y > s.y - 3.5 && y < s.y + 3.5) return { id, x: s.x, y: s.y, x0: s.x - 1, x1: s.x + 1, y0: s.y - BRIDGE.l / 2, y1: s.y + BRIDGE.l / 2 }; } return nearestBridge(this.world.seed, x, y); }
   house(id) { return this.houses.find(h => h.id === id); }
   /** The building whose room holds this point, or null outside. */
   inside(x, y) { if (y < ROOM_Y - 8) return null; const slot = Math.floor(x / ROOM_X); return slot >= CAVE_SLOT ? this.caves.find(h => h.place.slot === slot) || null : this.houses.find(h => h.place.slot === slot && h.kind.room) || null; }
@@ -43,14 +48,15 @@ export class Land {
     }
     return out;
   }
-  /** Nothing grows in front of a dungeon. */
-  blocked(p) { for (const m of this.mouths) if (p.x > m.x0 - .8 && p.x < m.x1 + .8 && p.y > m.y0 - .8 && p.y < m.y1 + 2) return true; return false; }
+  /** Nothing grows in front of a dungeon, under a new house or on a road. */
+  blocked(p) { for (const m of this.mouths) if (p.x > m.x0 - .8 && p.x < m.x1 + .8 && p.y > m.y0 - .8 && p.y < m.y1 + 2) return true;
+    for (const h of this.houses) if (h.place.town && p.x > h.x0 - .7 && p.x < h.x1 + .7 && p.y > h.y0 - .7 && p.y < h.y1 + 1.6) return true; for (const id in this.world.spans) { const s = this.world.spans[id]; if (Math.abs(p.x - s.x) < 1.6 && Math.abs(p.y - s.y) < 4) return true; } return this.road(p.x, p.y); }
   /** Can a body of radius r stand here? Water, bridge rails and solid props all block. */
   free(x, y, r = .22) {
     if (y > ROOM_Y - 8) return this.roomFree(x, y, r);
     for (const h of this.mouths) if (x > h.x0 - r && x < h.x1 + r && y > h.y0 - r && y < h.y1 + r) return false;
     for (const h of this.houses) if (x > h.x0 - r && x < h.x1 + r && y > h.y0 - r && y < h.y1 + r) return false;
-    const { seed } = this.world, b = nearestBridge(seed, x, y), onSpan = y > b.y0 - r && y < b.y1 + r;
+    const { seed } = this.world, b = this.bridge(x, y), onSpan = y > b.y0 - r && y < b.y1 + r;
     if (onSpan && (Math.abs(x - b.x0) < r || Math.abs(x - b.x1) < r)) return false;         // rails
     const deck = x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1;
     if (!deck) for (const [ox, oy] of RING) if (shore(seed, x + ox * r, y + oy * r) < .12) {  // .12: feet stay off the lip
@@ -66,7 +72,7 @@ export class Land {
   lineFree(ax, ay, bx, by, r = .24) {
     const n = Math.ceil(dist(ax, ay, bx, by) / .15); for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; if (!this.free(ax + (bx - ax) * t, ay + (by - ay) * t, r)) return false; } return true;
   }
-  onBridge(x, y) { if (y > ROOM_Y - 8) return null; const b = nearestBridge(this.world.seed, x, y); return x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1 ? b : null; }
+  onBridge(x, y) { if (y > ROOM_Y - 8) return null; const b = this.bridge(x, y); return x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1 ? b : null; }
 }
 const CAIRN = { r: 0 }, S = .7071067811865476, RING = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [S, S], [S, -S], [-S, S], [-S, -S]];
 export { CHUNK, BRIDGE };

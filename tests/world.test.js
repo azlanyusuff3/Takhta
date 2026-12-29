@@ -89,8 +89,8 @@ test('events fire in order, once, including ones queued by a handler', () => {
 });
 test('views: Kingdom is closed without land; switching mid-journey changes nothing but the camera', () => {
   const cam = { b: { x: 1, y: 2, zoom: 1, follow: true }, bookmark() { return this.b; }, restore(b) { this.b = b; } };
-  const go = swap => { const w = createWorld({ seed: 'v' }), s = new Sim(w), a = playerActor(w), b = bridgeAt(w.seed, 0, 0); w.land.x = { id: 'x', owner: swap === 'none' ? '' : w.player.person };
-    command(s, 'move', { actor: a.id, x: b.x, y: b.y0 - 4 }); s.run(40); if (swap === true) { assert.ok(switchView(w, 'kingdom', cam)); s.run(20); assert.ok(switchView(w, 'adventure', cam)); s.run(20); } else { if (swap === 'none') { assert.equal(switchView(w, 'kingdom', cam), false); w.land.x.owner = w.player.person; } s.run(40); } return simHash(w); };
+  const go = swap => { const w = createWorld({ seed: 'v' }), s = new Sim(w), a = playerActor(w), b = bridgeAt(w.seed, 0, 0); const L = Object.values(w.land)[0]; L.owner = swap === 'none' ? null : w.player.person;
+    command(s, 'move', { actor: a.id, x: b.x, y: b.y0 - 4 }); s.run(40); if (swap === true) { assert.ok(switchView(w, 'kingdom', cam)); s.run(20); assert.ok(switchView(w, 'adventure', cam)); s.run(20); } else { if (swap === 'none') { assert.equal(switchView(w, 'kingdom', cam), false); L.owner = w.player.person; } s.run(40); } return simHash(w); };
   assert.equal(go(true), go(false)); assert.equal(go('none'), go(false));
 });
 test('chunk and path cost', () => {

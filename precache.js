@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "5d9e1144248e",
+ "version": "c40fc17338ee",
  "files": [
   "./",
   "assets/art/academy.webp",
@@ -67,6 +67,7 @@ self.TAKHTA_PRECACHE = {
   "src/data/items.js",
   "src/data/manifest.js",
   "src/data/people.js",
+  "src/data/town.js",
   "src/data/village.js",
   "src/i18n/combat.en.js",
   "src/i18n/combat.ms.js",
@@ -81,10 +82,13 @@ self.TAKHTA_PRECACHE = {
   "src/i18n/ms.js",
   "src/i18n/people.en.js",
   "src/i18n/people.ms.js",
+  "src/i18n/town.en.js",
+  "src/i18n/town.ms.js",
   "src/i18n/village.en.js",
   "src/i18n/village.ms.js",
   "src/input/input.js",
   "src/main.js",
+  "src/render/arms.js",
   "src/render/assets.js",
   "src/render/camera.js",
   "src/render/fight.js",
@@ -112,6 +116,7 @@ self.TAKHTA_PRECACHE = {
   "src/sim/quests.js",
   "src/sim/routine.js",
   "src/sim/sim.js",
+  "src/sim/town.js",
   "src/sim/trade.js",
   "src/sim/village.js",
   "src/ui/bag.js",
@@ -124,6 +129,7 @@ self.TAKHTA_PRECACHE = {
   "src/ui/guild.js",
   "src/ui/map.js",
   "src/ui/talk.js",
+  "src/ui/town.js",
   "src/ui/ui.js",
   "src/vendor/three.LICENSE.txt",
   "src/vendor/three.js",
@@ -137,6 +143,7 @@ self.TAKHTA_PRECACHE = {
   "src/world/path.js",
   "src/world/route.js",
   "src/world/settle.js",
+  "src/world/town.js",
   "src/world/world.js",
   "style.css"
  ]

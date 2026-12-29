@@ -138,6 +138,7 @@ function wild(w, sim, a) {
   const f = w.actors[a.foe]; if (a.foe && (!f || !hostile(w, a, f) || has(w, f, 'hidden') || !same(a, f))) a.foe = null; const off = home ? dist(a.x, a.y, home.x, home.y) : 0; if (!a.owner && a.foe && off > LEASH) { a.foe = null; a.back = true; }
   if (a.back) { step(w, sim, a, home.x, home.y, B.speed * 1.3); a.hp = Math.min(vitals(w, sim, a).hp, a.hp + 1); if (off < 3) { a.back = false; a.tally = {}; } return; }
   if (!a.foe && !has(w, a, 'calm') && w.clock.tick % 5 === 0) { const n = a.owner ? w.actors[home.foe] && hostile(w, a, w.actors[home.foe]) ? w.actors[home.foe] : nearestFoe(w, a, B.sees) : nearestFoe(w, a, B.sees); if (n) a.foe = n.id; }
+  if (a.liking && !a.owner && has(w, a, 'calm')) { a.moving = false; return; }   // it stays for the next bite
   if (a.foe && !has(w, a, 'calm')) return fight(w, sim, a, B.does, B.speed, false);
   if (a.owner) { if (off > 1.8) step(w, sim, a, home.x, home.y, Math.max(B.speed, 2.7)); else a.moving = false; return; }
   // idle: a few steps now and then, never far from home
@@ -149,7 +150,7 @@ export function fill(w, sim, key, L, who, [rx, ry]) {
 }
 function lairs(w, sim) {
   const me = playerActor(w); if (me.y > ROOM_Y - 8) return;
-  for (const l of lairsNear(w.seed, me.x, me.y, UP)) { let L = w.lairs[l.key]; if (L && (L.out.length || L.left < 1 && L.back > w.clock.tick)) continue; if (!L || L.left < 1) L = w.lairs[l.key] = { x: l.x, y: l.y, n: l.n, left: l.n, back: 0, out: [] };
+  for (const l of lairsNear(w.seed, me.x, me.y, UP)) { if (Object.values(w.land).some(q => dist(l.x, l.y, q.x, q.y) < q.r + 2)) continue; let L = w.lairs[l.key]; if (L && (L.out.length || L.left < 1 && L.back > w.clock.tick)) continue; if (!L || L.left < 1) L = w.lairs[l.key] = { x: l.x, y: l.y, n: l.n, left: l.n, back: 0, out: [] };
     for (let i = 0; i < L.left; i++) { let x = l.x, y = l.y; for (let t = 0; t < 12; t++) { const u = l.x + (roll(w, 'lairs') - .5) * 5, q = l.y + (roll(w, 'lairs') - .5) * 5; if (sim.land.free(u, q, .4) && dist(u, q, me.x, me.y) > 5) { x = u; y = q; break; } } if (!sim.land.free(x, y, .3)) continue; const id = newId(w, 'a'), b = w.actors[id] = body(x, y, { id, beast: l.kind === 'goblin' && i % 3 === 2 ? 'slinger' : l.kind, lv: l.lv, lair: l.key, tally: {} }); b.hp = vitals(w, sim, b).hp; b.sp = b.mp = 100; L.out.push(id); } }
   for (const k in w.lairs) { const L = w.lairs[k]; if (L.out.length && dist(L.x, L.y, me.x, me.y) > GONE) { for (const id of L.out) { delete w.actors[id]; delete sim.vital[id]; } L.out = []; } if (!L.out.length && L.back <= w.clock.tick && dist(L.x, L.y, me.x, me.y) > UP) delete w.lairs[k]; }
 }

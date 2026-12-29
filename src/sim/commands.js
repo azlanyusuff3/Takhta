@@ -20,6 +20,8 @@ import { CRAFT, atWater, biting, crystalAt, nodeAt, own as ownKind, plotAt, ripe
 import { PETS_DO, familyOf, treatFor, withMe } from './pets.js';
 import { CROPS, NODES } from '../data/craft.js';
 import { GUILD } from './guild.js';
+import { TOWN, siteAt } from './town.js';
+import { grounds, townOf } from '../world/town.js';
 
 export const REACH = 1.5;
 const no = why => ({ ok: false, why }), yes = (more = {}) => ({ ok: true, ...more });
@@ -84,6 +86,7 @@ const COMMANDS = {
   ...DELVE,
   ...CRAFT,
   ...PETS_DO,
+  ...TOWN,
   board() { return yes(); },
   bench() { return yes(); },
   pet() { return yes(); },
@@ -97,6 +100,7 @@ function change(sim, person, move) {
   if (now.used > now.room && now.used - now.room > before.used - before.room) { for (const [i, at] of was) i.at = at; return no('full'); }
   sim.changed(person); return yes();
 }
+for (const [i, set] of [VILLAGE, CRAFT, COMBAT, DELVE, GUILD, PETS_DO, TOWN].entries()) for (const k in set) if (COMMANDS[k] !== set[k]) throw new Error(`Command ${k} (${i}) is defined twice`);
 export function command(sim, type, args = {}) { const f = Object.hasOwn(COMMANDS, type) && COMMANDS[type]; if (!f) throw new Error('Unknown command ' + type); const a = sim.world.actors[args.actor]; if (a && down(a) && !['steer', 'stop'].includes(type)) return no('busy'); return f(sim, args); }
 
 /** What the action button would do here. */
@@ -111,8 +115,9 @@ export function nearbyAction(sim, actor) {
   if (room && !room.cave) { const b = bedFor(w, room, a.person); if (b >= 0) { const s = spotOf(sim.land, room, 'bed' + b); if (dist(a.x, a.y, s.x, s.y) < 1) return { type: 'sleep' }; } }
   if (room?.place.kind === 'guild') { const s = spotOf(sim.land, room, 'read'); if (dist(a.x, a.y, s.x, s.y) < 1.1) return { type: 'board' }; }
   for (const o of Object.values(w.actors)) if (o !== a && o.person && !follows(w, o.person) && o.pose?.act !== 'sleep' && !down(o)) { const d = dist(a.x, a.y, o.x, o.y); if (d < bd) { bd = d; best = { type: 'talk', who: o.person }; } } if (room?.cave && best?.type === 'talk' && dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3) return { type: 'leave' };
-  if (!room) for (const h of sim.land.houses) { const d = dist(a.x, a.y, ...h.door) * 1.2; if (d < Math.min(bd, 1.3)) { bd = d; best = { type: h.place.wreck && !w.breakout ? 'mend' : 'enter', place: h.id, name: h.place.kind }; } }
-  if (best) return best; if (room && dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) >= 1.3) { const s = stationAt(sim, a); if (s) return { type: 'bench', station: s }; } if (room) return dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3 ? { type: 'leave' } : null; bd = REACH;
+  if (!room) { const s = siteAt(sim, a); if (s) return { type: 'labour', site: s }; }
+  if (!room) for (const h of sim.land.houses) { if (h.place.site) continue; const d = dist(a.x, a.y, ...h.door) * 1.2; if (d < Math.min(bd, 1.3)) { bd = d; best = { type: h.place.wreck && !w.breakout ? 'mend' : 'enter', place: h.id, name: h.place.kind }; } }
+  if (best) return best; { const L = townOf(w, a.person); if (L && room?.id === L.seat) { const c = room.kind.furniture.find(f => f[0] === 'chest'); if (dist(a.x - room.ox, a.y - room.oy, c[1] + .45, c[2] + .9) < 1.25) return { type: 'store' }; } if (!L && !room && w.people[a.person].deed) { const d = grounds(w.seed).deeds.find(q => q.key === w.people[a.person].deed); if (dist(a.x, a.y, d.x, d.y) < 5) return { type: 'settle' }; } } if (room && dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) >= 1.3) { const s = stationAt(sim, a); if (s) return { type: 'bench', station: s }; } if (room) return dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3 ? { type: 'leave' } : null; bd = REACH;
   { const p = plotAt(w, a), seeds = Object.values(CROPS).some(C => ownKind(w, a.person, C.seed).length); if (p) { if (ripe(p)) return { type: 'harvest' }; if (!p.crop && seeds) return { type: 'sow' }; if (p.crop && !p.wet) return { type: 'water' }; } const q = nodeAt(sim, a); if (q && (!NODES[q.kind].tool || ownKind(w, a.person, NODES[q.kind].tool).length)) return { type: 'gather', node: q.kind }; }
   for (const p of sim.land.props(a.x - 2, a.y - 2, a.x + 2, a.y + 2)) {
     const type = p.kind === 'cairn' ? 'uncairn' : PROPS[p.kind].clear && !p.gone ? 'clear' : null, d = dist(a.x, a.y, p.x, p.y);

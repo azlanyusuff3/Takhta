@@ -157,3 +157,16 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0}dd{margin:0
 
 /* craft and creatures */
 #hud #act.hot{background:#c23a28;box-shadow:0 3px 0 #7a1f14;animation:low .35s infinite}.goodsline{display:flex;flex-wrap:wrap;gap:0 10px}.goodsline .ok{color:var(--teal)}.goodsline .bad{color:#a5341f;font-weight:500}.fine{color:#9a6a12;font-weight:700}.mate input{height:44px;font-weight:700}.mate .step2{grid-column:1/-1}.mate .step2 button{display:grid;line-height:1.15;padding:6px 14px}
+
+/* settlements and Kingdom Mode */
+#crown[aria-pressed=true]{background:var(--gold)!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hud.realm :is(#vitals,#bag,#act,#pad,#stick,#rest,#guide){display:none}
+#realm{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;padding:0 var(--r) var(--b) var(--l)}#realm>*{pointer-events:auto;width:min(100%,460px)}
+.rtop{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:4px 12px 4px 8px;border-radius:14px;background:var(--paper);box-shadow:0 2px 0 #3a2c2240;order:-1}.rtop span{display:flex;align-items:center;gap:1px;position:relative}.rtop b{font-variant-numeric:tabular-nums}.rtop .rname{font:700 18px/1.2 "Alegreya",serif;flex:1 1 calc(100% - 48px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rbar{display:grid;grid-template-columns:repeat(3,1fr);border-radius:16px;overflow:hidden;box-shadow:0 2px 0 #3a2c2240}#hud .rbar button{height:58px;align-content:center;gap:1px;font-weight:700;font-size:15px}.rbar button+button{border-left:1px solid var(--edge)}#hud .rbar [aria-pressed=true]{background:var(--teal);color:#fff}
+#hud .rbody{max-height:min(46dvh,420px);overflow:auto;align-content:start;padding:12px 14px;gap:8px;box-shadow:0 6px 24px #2f315740}.rbody h2{font-size:22px}
+#hud .rbody button{display:block;height:auto;min-height:46px;background:#fffaf0}#hud .rbody button.main{background:var(--teal)}#hud .rbody button.x{background:none;font-size:26px;width:44px;min-width:44px}#hud .rbody button.opt{display:flex;align-items:center}#hud .rbody [aria-pressed=true]:not(.opt){background:var(--teal);color:#fff;outline:0}#hud .rbody button:disabled{opacity:.5}
+.goods.works li{grid-template-columns:minmax(0,1fr) auto}.chips.wrap{flex-wrap:wrap;overflow:visible}.stock{display:flex;flex-wrap:wrap;gap:4px 10px}.stock span{display:flex;align-items:center;position:relative}.log{list-style:none;margin:0;padding:0;color:var(--soft)}
+.crest{display:block;flex:none}.townhead{display:flex;gap:14px;align-items:center}.townhead>div{display:grid}.townhead b{font:700 24px/1.1 "Alegreya",serif}.townhead small{color:var(--soft)}
+.crestbox{justify-self:center}.crests{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px}.card .crests button{padding:4px;min-height:0;width:54px;display:grid;place-items:center}.plot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:700px){#hud.realm :is(#zin,#zout){display:none}}#hud.realm~#toast{bottom:auto;top:calc(var(--t) + 62px)}@media (min-width:900px){#realm{justify-items:start}}@media (max-height:480px){#hud .rbody{max-height:42dvh}}

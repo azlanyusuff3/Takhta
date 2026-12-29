@@ -36,7 +36,7 @@ export function offers(sim, person, who) {
   if (k && !t && p.did[k] !== today(w) && purse(w, who).gold >= WORK[k].pay && (k !== 'shift' || h && hourOf(w) <= h.kind.hours[1] - WORK.shift.hours && hourOf(w) >= h.kind.hours[0])) out.work = k; return out;
 }
 /** Moves n pieces of an item. Whole piles keep their identity; a part becomes, or joins, another pile. */
-function moveSome(w, i, n, at) {
+export function moveSome(w, i, n, at) {
   const max = ITEMS[i.kind].stack, onto = max && Object.values(w.items).find(o => o !== i && o.kind === i.kind && !o.at.slot && (at.person ? o.at.person === at.person : o.at.place === at.place) && o.n + n <= max);
   if (onto) { onto.n += n; if (n === i.n) delete w.items[i.id]; else i.n -= n; } else if (n === i.n) i.at = at; else { i.n -= n; addItem(w, i.kind, at, n, i.dye); }
 }
@@ -90,7 +90,7 @@ HANDLERS.taskdue = (w, { task }, sim) => { const t = w.tasks[task]; if (t) { end
 /** Six in the morning: shelves are topped up out of the till, other customers leave a little money, people get their share. */
 HANDLERS.morning = (w, _, sim) => {
   schedule(w, DAY_TICKS, 'morning', {}); const day = today(w);
-  for (const h of sim.land.houses) { const p = h.place; if (!h.kind.stock) continue; p.gold = Math.max(p.gold, Math.min(60, p.gold + 5)); for (const [kind, want] of Object.entries(h.kind.stock)) { const have = Object.values(w.items).reduce((n, i) => n + (i.at.place === p.id && i.kind === kind ? i.n : 0), 0), daily = kind === 'bread' || kind.startsWith('seed_') ? 8 : kind === 'potion_red' ? 1 : day % 3 === 0 ? 1 : 0, cost = Math.max(1, Math.floor(ITEMS[kind].worth * .5)); let n = 0; while (n < daily && have + n < want && (kind === 'bread' || p.gold >= cost + 12)) { if (kind !== 'bread') p.gold -= cost; n++; } if (n) stockUp(w, p, kind, n); } }
+  for (const h of sim.land.houses) { const p = h.place; if (!h.kind.stock || p.town && (p.site || !p.keeper)) continue; p.gold = Math.max(p.gold, Math.min(60, p.gold + 5)); for (const [kind, want] of Object.entries(h.kind.stock)) { const have = Object.values(w.items).reduce((n, i) => n + (i.at.place === p.id && i.kind === kind ? i.n : 0), 0), daily = kind === 'bread' || kind.startsWith('seed_') ? 8 : kind === 'potion_red' ? 1 : day % 3 === 0 ? 1 : 0, cost = Math.max(1, Math.floor(ITEMS[kind].worth * .5)); let n = 0; while (n < daily && have + n < want && (kind === 'bread' || p.gold >= cost + 12)) { if (kind !== 'bread') p.gold -= cost; n++; } if (n) stockUp(w, p, kind, n); } }
   grow(w); petsMorning(w);
   for (const p of Object.values(w.people)) if (p.who && p.gold < 40) p.gold += 3;
 };

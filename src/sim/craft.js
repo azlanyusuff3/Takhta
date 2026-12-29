@@ -15,6 +15,8 @@ import { schedule } from './events.js';
 import { finishOrder } from './movement.js';
 import { regrowIn } from './nature.js';
 import { wornBy } from './person.js';
+import { workOn } from '../world/town.js';
+import { HELP } from '../data/town.js';
 
 const no = why => ({ ok: false, why }), yes = (more = {}) => ({ ok: true, ...more }), REACH = 1.6;
 export const own = (w, person, kind) => Object.values(w.items).filter(i => i.at.person === person && !i.at.slot && i.kind === kind);
@@ -26,8 +28,8 @@ export function hand(w, sim, a, kind, n, more = {}) {
   const max = ITEMS[kind].stack || 1; while (n > 0) { const pile = max > 1 && own(w, a.person, kind).find(i => i.n < max), t = Math.min(n, pile ? max - pile.n : max); if (pile) pile.n += t; else { const s = sim.space(a.person), id = addItem(w, kind, s.used < s.room ? { person: a.person } : { x: a.x, y: a.y }, t); Object.assign(w.items[id], more); } n -= t; } sim.changed(a.person);
 }
 const skilled = (p, k) => { p.craft ||= {}; p.craft[k] = (p.craft[k] || 0) + 1; };
-function begin(w, sim, a, job, secs, tool) { finishOrder(w, a); delete sim.steer[a.id]; a.moving = false; a.foe = null; a.auto = false; a.pose = { act: 'work', x: a.x, y: a.y, from: w.clock.tick, until: w.clock.tick + Math.round(secs * TPS), job, ...(tool ? { tool } : {}) }; return yes(); }
-const idle = (w, a) => !a || down(a) ? 'busy' : a.pose?.job ? 'busy' : danger(w) ? 'in_fight' : a.riding ? 'riding' : '';
+export function begin(w, sim, a, job, secs, tool) { finishOrder(w, a); delete sim.steer[a.id]; a.moving = false; a.foe = null; a.auto = false; a.pose = { act: 'work', x: a.x, y: a.y, from: w.clock.tick, until: w.clock.tick + Math.round(secs * TPS), job, ...(tool ? { tool } : {}) }; return yes(); }
+export const idle = (w, a) => !a || down(a) ? 'busy' : a.pose?.job ? 'busy' : danger(w) ? 'in_fight' : a.riding ? 'riding' : '';
 const yieldOf = (w, gives) => gives.flatMap(([k, c, most]) => roll(w, 'gather') < c ? [[k, 1 + Math.floor(roll(w, 'gather') * most)]] : []);
 
 /** Which kind of work can be done at this spot of a room? Returns 'forge', 'hearth', 'lab', 'rune' or null. */
@@ -64,6 +66,7 @@ export function finishJob(w, sim, a, job) {
   if (job.k === 'fish') return say('fish_gone');
   if (job.k === 'till') { if (Object.keys(w.plots).length >= PLOTS || Object.values(w.plots).some(q => dist(job.x, job.y, q.x, q.y) < .9)) return; const id = newId(w, 'g'); w.plots[id] = { id, x: job.x, y: job.y, crop: null, grown: 0, wet: false }; return say('tilled'); }
   if (job.k === 'craft') { const R = RECIPES[job.recipe]; if (!hasAll(w, p.id, R.need)) return say('job_short'); spend(w, p.id, R.need); const fine = ITEMS[R.out].slot && roll(w, 'craft') < fineChance(p); skilled(p, R.at); p.xp += 3; hand(w, sim, a, R.out, R.n, fine ? { fine: true } : {}); return say(fine ? 'made_fine' : 'made', { item: R.out, n: R.n }); }
+  if (job.k === 'labour') { workOn(w, sim, job.site, HELP.hours * (p.talent === 'authority' ? 1.5 : 1)); p.xp += 1; return; }
   if (job.k === 'rune') { const R = RUNES[job.rune], i = w.items[job.item]; if (!i || i.at.person !== p.id || !hasAll(w, p.id, R.need)) return say('job_short'); spend(w, p.id, R.need); i.rune = job.rune; skilled(p, 'rune'); sim.changed(p.id); return say('runed', { item: i.kind }); }
 }
 /** Every morning: crops grow, more if they were watered. */

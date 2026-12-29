@@ -1,8 +1,44 @@
 # TAKHTA | Progress
 
-Save version: 7. Versions 1 to 6 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 08, Land and Kingdom Mode.
+Save version: 8. Versions 1 to 7 open automatically (real ones are kept in `tests/fixtures`). Next: the polish checkpoint. Batch 09 waits until the adventuring part feels right.
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
+
+## Batch 08 · Land and Kingdom Mode · playable, art pending
+
+| Criterion | State | Checked by |
+|---|---|---|
+| Found and name a village; colours and banner | Done | `npm test`; by touch |
+| Three ways to land: deed, open ground, asked by a village | Done | Deed also by touch from the plot on; buying it at the desk in `npm test` |
+| Chief start | Done | 60 worlds: Embun is dry, ten people with a bed each, a way to every door |
+| Build a smithy, appoint the smith, change view, walk in, buy from the same stock | Done | `npm test`; by touch |
+| Change view during a journey, reload: no jump, nothing twice | Done | 1,500 ticks with 16 switches and 2 reloads end in the same world as none |
+| Cottage, smithy, shop, roads, bridges; tent, hall, keep, palace | Done | Footprint, cost, work and access are checked; refusals cost nothing |
+| Zoomed-out controls, one selection for both views | Done | By touch: slide, place, choose, order |
+| Steward with standing orders | Done | Eight days far away: reserve kept, work given, cottages built |
+| Older saves | Done | A real version 7 save opens and gains Embun |
+| Art | 6 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+
+### Decisions
+
+- One settlement per person for now. Royal grant, marriage, party settlement and conquest belong to Batches 10, 11 and 13.
+- Embun has existed from the first day in every world, about 90 tiles from the hamlet. It asks for the player at 25 reputation.
+- Goods and coins are carried into the store by hand; the store is the ruler's house. People bring wood, stone, ore and food once a morning until Batch 09 brings real logistics. Nobody needs food yet.
+- Builders work 8 to 18, near or far. The ruler can take up a hammer too.
+- The seat grows on the same doorstep, so its place in the village is kept free up to palace size.
+- Royal Authority works now: building is a quarter faster, helping by hand half as strong again, and two people may arrive in a day.
+- Creatures' dens inside a claim stay empty for good.
+- A creature being fed now waits for the next bite instead of wandering off.
+- External references: Autonomous World (its overview only) and Beyond Nations are listed for this batch. They were not opened this time, so nothing is claimed from them; the comparison is the first step of the polish checkpoint.
+
+### Manual route
+
+New world, "Ketua kampung": the crown button is there at once. "Bina", "Bengkel besi", tap a spot, "Bina". Speed 5x until it stands, choose somebody to keep it, "Jalan ke sana", crown again. Otherwise Bag, "Tanah" shows the three ways. Key R changes view.
+
+### Not tested
+
+- Checked with 125 unit tests and 64 browser checks (emulated phone with touch, and desktop), 29 December 2026
+- A real phone; costs, building times and deed prices by hand; a village grown to palace by play alone
 
 ## Batch 07 · Crafting and familiars · playable, art pending
 
