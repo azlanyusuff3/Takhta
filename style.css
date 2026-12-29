@@ -153,3 +153,4 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0}dd{margin:0
 .mate{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 12px}.mate>div{display:grid;gap:3px}.mate nav{grid-column:1/-1}.mate small,.noticebody small{color:var(--soft)}.notice.noticebody{padding-top:10px}
 .life{height:9px;border-radius:5px;background:#3a2c2226;overflow:hidden}.life i{display:block;height:100%;background:#3f9a5a}.life.press i{background:var(--gold)}.life.press.hot i{background:#c23a28}
 .mate .chips{flex-wrap:wrap;overflow:visible}
+.rankmark{position:relative;width:44px}.rankmark b{position:absolute;inset:0;display:grid;place-items:center;padding-top:7px;font:700 17px/1 "Alegreya",serif;color:#fffaf0;text-shadow:0 1px 2px #2b1a10,0 0 3px #2b1a10}.rankmark .onE{padding-top:14px}

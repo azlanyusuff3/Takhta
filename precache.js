@@ -1,8 +1,9 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "17b74135f03f",
+ "version": "5553e2a2d22d",
  "files": [
   "./",
+  "assets/art/academy.webp",
   "assets/art/bridge.webp",
   "assets/art/bridge_02.webp",
   "assets/art/bubbleback.webp",
@@ -18,12 +19,14 @@ self.TAKHTA_PRECACHE = {
   "assets/art/interiors.webp",
   "assets/art/interiors_02.webp",
   "assets/art/interiors_03.webp",
+  "assets/art/interiors_04.webp",
   "assets/art/ironjaw.webp",
   "assets/art/lantern_wisp.webp",
   "assets/art/meadow.webp",
   "assets/art/meadow_02.webp",
   "assets/art/meadow_03.webp",
   "assets/art/mossfang.webp",
+  "assets/art/rank_badge.webp",
   "assets/art/residents.webp",
   "assets/art/river_bank.webp",
   "assets/art/river_bank_02.webp",

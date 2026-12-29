@@ -4,7 +4,7 @@ import { BEASTS, levelOf } from '../data/combat.js';
 import { FOES, KNOW, RANKS, REP, SPONSORS, SPONSOR_DAYS, TRIALS } from '../data/guild.js';
 import { RESIDENT } from '../data/village.js';
 import { art } from '../render/fight.js';
-import { sprite } from '../render/assets.js';
+import { isArt, sprite } from '../render/assets.js';
 import { canReport } from '../sim/guild.js';
 import { byKey, earned, ix, mine, partyOf, progress, promotion, ranking, ready, spoiled } from '../sim/quests.js';
 import { wearOf, wornBy } from '../sim/person.js';
@@ -20,7 +20,7 @@ const task = q => t('qt_' + q.kind, { i: thing(q), n: q.n });
 /** The words that go with a notice: 'a' when it is asked, 'e' when it has ended. */
 export const story = (w, q, part) => t(q.tale ? `qs_${q.tale}${q.step}_${part}` : `qg_${q.far ? 'hunt_far' : ['scout', 'clear', 'delve'].includes(q.kind) ? q.kind : q.kind + '_' + q.what}_${w.people[q.giver].who}_${part}`, { i: thing(q).toLowerCase() });
 export const rewardText = r => t('questEarned', { n: r.pay, r: r.rep, x: r.xp }) + (r.gift ? ' ' + t('questGift') : '');
-const badge = r => h('span', { className: 'rankmark', role: 'img', 'aria-label': t('rank', { r }) }, icon('badge_' + r.toLowerCase(), 40));
+const badge = r => h('span', { className: 'rankmark', role: 'img', 'aria-label': t('rank', { r }) }, icon('badge_' + r.toLowerCase(), 44), isArt('icon/badge_f') && h('b', { className: 'on' + r, 'aria-hidden': 'true' }, r));
 const state = (w, q, me) => spoiled(q, me) ? t('questSpoiled') : ready(w, q, me) ? q.tale ? t('questDoneTale', { i: w.people[q.giver].name }) : t('questDone') : t('questProgress', { a: progress(w, q, me)[0], b: progress(w, q, me)[1] });
 /** Shows the way to a den, on the map's own guide. */
 const lead = (ui, q) => btn(t('questShow'), () => { ui.game.guide = { key: 'quest', x: q.x, y: q.y, near: 7 }; while (ui.stack.length && ui.back()); });

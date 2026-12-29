@@ -27,6 +27,8 @@ Save version: 6. Versions 1 to 5 open automatically (real ones are kept in `test
 - Chest coins are shared equally with whoever is along.
 - Ancient Language now works: 30% more coins from dungeon chests.
 
+- External references: the list in CLAUDE.md arrived after this batch was built, so none was studied for it. Batch 07 starts with them.
+
 ### Manual route
 
 Finish "Lutut Oswin" and "Cincin Mira", talk to Nessa and Teo, "Ajak ikut mengembara". The first dungeon, Lubang Akar, lies about 54 tiles from the hamlet; it appears on the map once found or warned about. Bag, "Geng" shows friends and dungeons.
@@ -43,7 +45,7 @@ Finish "Lutut Oswin" and "Cincin Mira", talk to Nessa and Teo, "Ajak ikut mengem
 - About half of all dens changed their inhabitants, in old worlds too. Beaten dens and saves are otherwise unaffected.
 - Checked: 86 unit tests, 50 browser checks (emulated), and every creature looked at in the game. Not tested: a real phone, and balance of the new creatures by hand.
 
-## Batch 05 · Guild and reputation · playable, art pending
+## Batch 05 · Guild and reputation · complete
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -58,7 +60,7 @@ Finish "Lutut Oswin" and "Cincin Mira", talk to Nessa and Teo, "Ajak ikut mengem
 | Reputation, 6 titles, 3 sponsors, bestiary, ranking | Done | `npm test` and touch |
 | Academy, lessons, student start | Done | Own bed, first spell, free lessons |
 | Older saves | Done | The academy is built and 6 people move in; belongings and names stay |
-| Art | 3 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+| Art | Done (0.9.0) | All 3 images imported, clean, viewed in the game |
 
 ### Decisions
 
