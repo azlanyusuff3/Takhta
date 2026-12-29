@@ -7,7 +7,12 @@
 <title>TAKHTA 2D (cubaan)</title>
 <link rel="icon" href="assets/icons/icon-192.png">
 <link rel="stylesheet" href="cuba.css">
-<script type="module" src="src/cuba/main.js"></script>
+<script>
+// Anything that goes wrong before the title is said out loud instead of leaving an empty screen.
+function oops(e) { var w = document.getElementById('wait'); if (window.started || !w) return; w.className = 'bad'; w.querySelector('p').textContent = 'Tak dapat mula: ' + ((e.reason && e.reason.message) || e.message || 'fail tak sampai'); w.querySelector('button').hidden = false; }
+setTimeout(function () { oops({ message: 'terlalu lama. Semak internet' }); }, 45000); addEventListener('error', oops); addEventListener('unhandledrejection', oops);
+</script>
+<script type="module" src="src/cuba/main.js" onerror="oops({})"></script>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -15,6 +20,7 @@
 <div id="spots"></div>
 <main id="panel" aria-live="polite"></main>
 <div id="sheet" hidden></div>
+<div id="wait"><img src="assets/ui/logo.webp" alt="TAKHTA" width="720" height="387"><i><b></b></i><p>Sedang memuatkan gambar…</p><button type="button" hidden onclick="location.reload()">Cuba lagi</button></div>
 <noscript>TAKHTA perlukan JavaScript.</noscript>
 </body>
 </html>

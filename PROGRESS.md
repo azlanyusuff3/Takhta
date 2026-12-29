@@ -12,6 +12,7 @@ Azlan, 29 December 2026: the walking world still feels empty and is not what he 
 - 8 places, 30 scenes and daily jobs, a story from the first bell to the first tent, two companions, turn fights in which foes show their next blow, different endings.
 - Only pictures the game already had. If the trial is accepted, painted scenes are worth asking ChatGPT for. Malay only for now.
 - Checked: `tests/cuba.test.js` (60 random lives reach the end), one browser check by touch, three random plays through the real screens at 390x844, 844x390 and 1366x768. Untested: a real phone.
+- 0.15.1: Azlan saw only an empty green screen. The page showed nothing while pictures loaded, and one refused picture stopped it for good. Now there is a loading screen, a refused picture falls back, and any failure before the title is shown with a retry button. Tried with refused decoding, no WebGL, no storage, no pictures and a missing file.
 - Reference looked at: King of Dragon Pass and A Dark Room, by description only; the idea of illustrated scenes with lasting choices. No code or art taken.
 
 ## Chapter 1 and a fuller world · complete (0.14.0)

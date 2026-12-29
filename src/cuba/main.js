@@ -1,5 +1,5 @@
 // The 2D trial on screen: map, village, scenes and fights. The rules are in game.js, the pictures in stage.js.
-import { loadArt } from '../render/assets.js';
+import { loadArt, ready } from '../render/assets.js';
 import { FIGHT, STAND } from '../render/figure.js';
 import { STAGES } from '../render/model.js';
 import { btn, h } from '../ui/dom.js';
@@ -27,7 +27,7 @@ const edge = () => { const b = $('panel').firstElementChild?.getBoundingClientRe
 const frame = () => wide() ? [0, 0, view.k === 'fight' ? W : W * .56, H] : [0, 0, W, edge()];
 function draw(now = performance.now()) {
   const d = cv.width / W, time = now / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high';
-  if (view.k === 'title') { const k = Math.max(cv.width / 1536, cv.height / 1024), w = 1536 * k, hh = 1024 * k; g.drawImage(painting, (cv.width - w) * (wide() ? .6 : .93), 0, w, hh); const f = g.createLinearGradient(0, 0, 0, cv.height); f.addColorStop(.3, '#0a2f3300'); f.addColorStop(.75, '#0a2f33e0'); g.fillStyle = f; g.fillRect(0, 0, cv.width, cv.height); return; }
+  if (view.k === 'title') { if (!painting.naturalWidth) return; const k = Math.max(cv.width / 1536, cv.height / 1024), w = 1536 * k, hh = 1024 * k; g.drawImage(painting, (cv.width - w) * (wide() ? .6 : .93), 0, w, hh); const f = g.createLinearGradient(0, 0, 0, cv.height); f.addColorStop(.3, '#0a2f3300'); f.addColorStop(.75, '#0a2f33e0'); g.fillStyle = f; g.fillRect(0, 0, cv.width, cv.height); return; }
   if (view.k === 'map' || view.k === 'village') {
     const full = view.k === 'map'; if (!still) still = full ? paintMap(cv.width, cv.height, k => G.open(s, k), s.flags.takhta) : paintVillage(cv.width, cv.height); g.drawImage(still, 0, 0); g.scale(d, d);
     if (full && token) { const u = Math.min(W, H) / 390; person(g, specOf('kau', s), token[0], token[1], .5 * u, { dir: token[2] || 'SE', frame: token[3] ?? STAND }); } if (!full) for (const p of view.folk) person(g, specOf(p.k, s), p.x, p.y, p.u, { dir: p.dir });
@@ -135,5 +135,6 @@ async function done() { const won = G.over(F) === 'win'; $('spots').replaceChild
 // ---------- beginning
 function fresh() { s = G.START(); s.slot = 2; scene('loceng'); }
 function title() { const old = saved(); view = { k: 'title' }; $('top').hidden = true; $('spots').replaceChildren(); panel('', h('div', { className: 'titlebox' }, h('img', { className: 'logo', src: 'assets/ui/logo.webp', alt: 'TAKHTA', width: 720, height: 387 }), h('p', {}, 'Cubaan 2D: peta, babak dan pilihan. Tak perlu berjalan.'), old && pick('Sambung', `Hari ${old.day}`, () => { s = old; s.scene ? scene(s.scene) : s.done ? map() : s.at === 'seri' ? village() : map(); }, true), pick('Mula baru', '', fresh, !old))); draw(); }
-await Promise.all([loadArt(), painting.decode(), document.fonts.load('700 16px "Alegreya"').catch(() => { })]); addEventListener('resize', size); size(); title(); requestAnimationFrame(loop);
+const step = k => { const b = document.querySelector('#wait b'); if (b) b.style.transform = `scaleX(${k})`; };
+await Promise.all([loadArt(step), ready(painting).catch(() => { }), Promise.race([document.fonts.load('700 16px "Alegreya"').catch(() => { }), nap(4000)])]); addEventListener('resize', size); size(); title(); $('wait').remove(); globalThis.started = true; requestAnimationFrame(loop);
 globalThis.cuba = { get s() { return s; }, get F() { return F; }, set: o => { Object.assign(s, o); }, map, village, scene, war, get busy() { return busy; } };
