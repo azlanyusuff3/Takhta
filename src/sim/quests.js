@@ -3,7 +3,7 @@
 import { DAY_TICKS } from '../core/clock.js';
 import { dist } from '../core/math.js';
 import { roll } from '../core/rng.js';
-import { STEPS_UP, levelOf } from '../data/combat.js';
+import { BEASTS, STEPS_UP, levelOf } from '../data/combat.js';
 import { ASKS, DAYS, JOB_XP, KINDS, MAKES, NEED, PARTIES, PAY, RANKS, RANK_UP, REP, TALE, TALES, TITLES } from '../data/guild.js';
 import { hamletOf, outdoors } from '../world/hamlet.js';
 import { firstLair, lairsNear } from '../world/lairs.js';
@@ -30,7 +30,7 @@ export function openGuild(w) {
 export const until = (w, h) => ((h / 24 - w.clock.tick % DAY_TICKS / DAY_TICKS + 1) % 1 || 1) * DAY_TICKS;
 
 /* ---- what there is to do ---- */
-export const lairRank = l => l.kind === 'slime' ? Math.max(0, bandOf(l.lv) - 1) : bandOf(l.lv);
+export const lairRank = l => Math.min(6, Math.max(0, bandOf(l.lv) + (BEASTS[l.kind].tier ?? 1) - 1));
 const bandOf = lv => lv < 4 ? 1 : lv < 9 ? 2 : lv < 15 ? 3 : lv < 21 ? 4 : lv < 27 ? 5 : 6, LV = [1, 1, 5, 11, 17, 23, 29];
 const empty = (w, k) => { const L = w.lairs[k]; return !!L && L.left < 1 && L.back > w.clock.tick; };
 /** Dens of a rank that still hold something and that nobody is asked about yet, nearest first. */

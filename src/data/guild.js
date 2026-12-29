@@ -11,7 +11,7 @@ export const REP = [4, 7, 12, 20, 35, 60, 100], PAY = [6, 14, 35, 80, 160, 320, 
 export const HOLD = 3;   // jobs one person may hold at once
 export const KINDS = ['hunt', 'scout', 'gather', 'clear'];
 /** Titles are earned by what is on record, and each does one small thing while worn. beast: a tenth more harm to these. charm: better prices. */
-export const TITLES = { friend: { charm: .1 }, sweeper: { beast: ['slime'] }, wolfward: { beast: ['wolf'] }, goblinbane: { beast: ['goblin', 'slinger'] }, scholar: { mp: 8 }, first: {} };
+export const TITLES = { friend: { charm: .1 }, sweeper: { beast: ['slime'] }, wolfward: { beast: ['wolf', 'mossfang'] }, goblinbane: { beast: ['goblin', 'slinger'] }, scholar: { mp: 8 }, first: {} };
 export const NEED = { friend: 3, sweeper: 15, wolfward: 10, goblinbane: 15, scholar: 6 };
 /** rep: what they ask before they offer. Whoever finishes nothing for SPONSOR_DAYS days loses them. */
 export const SPONSORS = { mira: { rep: 15 }, borin: { rep: 15 }, edric: { rep: 15 } }, SPONSOR_DAYS = 5;
@@ -35,5 +35,5 @@ export const TALES = [
 ];
 export const TALE = Object.fromEntries(TALES.map(t => [t.id, t]));
 /** Everyday work, each with who asks and why: one text per giver. */
-export const ASKS = { hunt_slime: ['oswin', 'hilda'], hunt_wolf: ['teo', 'rosa'], hunt_goblin: ['mira', 'nessa'], scout: ['liora', 'teo'], gather_gel: ['nessa'], gather_pelt: ['hilda'], gather_fang: ['borin'], clear: ['oswin', 'pip'], hunt_far: ['maelis', 'liora'] };
-export const FOES = ['slime', 'wolf', 'goblin', 'slinger'], KNOW = { ways: 3, loot: 8 };   // the bestiary opens page by page
+export const ASKS = { hunt_slime: ['oswin', 'hilda'], hunt_wolf: ['teo', 'rosa'], hunt_goblin: ['mira', 'nessa'], hunt_sporecap: ['nessa'], hunt_bubbleback: ['teo'], hunt_mossfang: ['oswin'], hunt_cloudray: ['hilda'], hunt_ember_mite: ['borin'], hunt_lantern_wisp: ['pip'], scout: ['liora', 'teo'], gather_gel: ['nessa'], gather_pelt: ['hilda'], gather_fang: ['borin'], clear: ['oswin', 'pip'], hunt_far: ['maelis', 'liora'] };
+export const FOES = ['slime', 'sporecap', 'bubbleback', 'wolf', 'mossfang', 'goblin', 'slinger', 'cloudray', 'ember_mite', 'lantern_wisp', 'thornhorn', 'ironjaw'], KNOW = { ways: 3, loot: 8 };   // the bestiary opens page by page

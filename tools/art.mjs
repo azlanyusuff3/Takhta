@@ -37,6 +37,13 @@ async function process({ a, k, src }) {
       for (let i = 0; i < d.length; i += 4) { const m = Math.min(d[i], d[i + 2]) - d[i + 1]; if (m <= 40) continue; const al = Math.max(0, 1 - (m - 40) / 175); d[i + 3] = al * 255; if (al > .02) { const cut = Math.max(0, m - 20); d[i] = Math.max(0, d[i] - cut); d[i + 2] = Math.max(0, d[i + 2] - cut); } }
       warn.push('magenta key removed: look at the edges');
     }
+    // some paintings come with a pale, nearly solid mist behind them: below haze[0] nothing is kept, above haze[1] everything
+    if (a.pale && A(2, 2) < 250) {   // mist as dense as the painting itself: follow it in from the edges of each cell, stopping at the outline
+      const n = a.cell, low = i => Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]), gone = new Uint8Array(W * H), todo = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x % n < 3 || y % n < 3 || x % n > n - 4 || y % n > n - 4) { gone[y * W + x] = 1; todo.push(y * W + x); }
+      while (todo.length) { const i = todo.pop(), x = i % W, y = i / W | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + u, Y = y + v, j = Y * W + X; if (X < 0 || Y < 0 || X >= W || Y >= H || gone[j] || low(j) < a.pale) continue; gone[j] = 1; todo.push(j); } }
+      for (let i = 0; i < W * H; i++) if (gone[i]) d[i * 4 + 3] = 0; for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { const i = y * W + x; if (gone[i] || !(gone[i - 1] || gone[i + 1] || gone[i - W] || gone[i + W] || gone[i - 2] || gone[i + 2] || gone[i - 2 * W] || gone[i + 2 * W])) continue; d[i * 4 + 3] *= Math.max(0, Math.min(1, (a.pale + 6 - low(i)) / 70)); }
+    }
+    if (a.haze) { const [lo, hi] = a.haze; for (let i = 3; i < d.length; i += 4) d[i] = Math.max(0, Math.min(1, (d[i] - lo) / (hi - lo))) * 255; const n = a.cell; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x % n < 4 || y % n < 4 || x % n > n - 5 || y % n > n - 5) d[(y * W + x) * 4 + 3] = 0; }
     for (let i = 3; i < d.length; i += 4) if (d[i] < 8) d[i] = 0;   // dust that nobody can see
     const n = a.cell || 0, boxes = []; if (n) for (let y = 0; y < H; y += n) for (let x = 0; x < W; x += n) boxes.push([x, y, n, n]); else boxes.push([0, 0, W, H]);
     boxes.forEach(([X, Y, w, h], i) => {

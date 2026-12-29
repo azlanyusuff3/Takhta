@@ -4,6 +4,13 @@ Save version: 5. Versions 1 to 4 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## 0.8.0 · Creature art and eight new creatures
+
+- All Batch 04 paintings are in the game. Several came with a pale mist and grid lines behind them; `npm run art` now removes both while importing (`haze` and `pale` in the manifest). The sources are untouched.
+- New: bubbleback, sporecap, mossfang, cloudray, ember mite, lantern wisp, thornhorn, ironjaw. Each has its own attack, home, drops, bestiary page and, for six of them, a small guild story. Thornhorn and ironjaw live far out and rank as harder work.
+- About half of all dens changed their inhabitants, in old worlds too. Beaten dens and saves are otherwise unaffected.
+- Checked: 86 unit tests, 50 browser checks (emulated), and every creature looked at in the game. Not tested: a real phone, and balance of the new creatures by hand.
+
 ## Batch 05 · Guild and reputation · playable, art pending
 
 | Criterion | State | Checked by |
@@ -40,7 +47,7 @@ Guild (map, "Guild"): tap the board or talk to Liora. Register, take "Lutut Oswi
 - A real phone
 - D to S by hand: criteria, pay and trial difficulty are first guesses, to be tuned in the polish after Batch 08
 
-## Batch 04 · Combat and classes · playable, creature art pending
+## Batch 04 · Combat and classes · complete
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -56,7 +63,7 @@ Guild (map, "Guild"): tap the board or talk to Liora. Register, take "Lutut Oswi
 | Talent limits | Done | Mana Absorption once a second; Skill Evolution two abilities at most |
 | Everybody fights | Done | All 9 residents beat a slime with their own tool and class; practice bouts outdoors |
 | Same result after a reload in the middle of a fight | Done | `npm test` |
-| Art | 6 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+| Art | Done (0.8.0) | All 6 images imported and viewed in the game |
 
 ### Decisions
 

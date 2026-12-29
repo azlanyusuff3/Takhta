@@ -24,10 +24,10 @@ export const ART = [
   { id: 'interiors_03', kind: 'sheet', batch: 3, size: [1536, 1024], cell: 512, anchor: [256, 360], use: 'Work furniture', cells: cells([['counter', .68, 56], ['shelf', .6, 124], ['barrel', .28, 52], ['crate', .3, 44], ['anvil', .32, 50], ['forge', .66, 130]]) },
   { id: 'residents', kind: 'sheet', batch: 3, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(['shirt_linen', 'dress_linen', 'apron_leather', 'hammer', 'parcel'].map(n => ['icon/' + n, .085, 32])) },
   // Batch 04. One still picture per pose; the game squashes, tilts and lifts it. f: seen from the front, facing down-left; b: from behind, facing up-left. 0 calm, 1 winding up, 2 striking.
-  ...[['slime', .16, 44], ['wolf', .22, 64], ['goblin', .22, 80]].map(([id, scale, h]) => ({ id, kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Creature, six poses', cells: cells(['f0', 'f1', 'f2', 'b0', 'b1', 'b2'].map(k => [id + '_' + k, scale, h])) })),
-  { id: 'class_kit', kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Called helpers: wisp, stone warden, brass automaton', cells: cells([['wisp', .1, 30], ['golem', .31, 116], ['automaton', .29, 106]]) },
-  { id: 'spoils', kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(['gel', 'pelt', 'fang', 'charm_bone'].map(n => ['icon/' + n, .085, 32])) },
-  { id: 'combat_fx', kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 384], use: 'Bursts', cells: cells(['fire', 'ice', 'light', 'dark', 'earth', 'acid'].map(n => ['fx/' + n, .5, 160])) },
+  ...[['slime', .16, 44], ['wolf', .22, 64, [236, 244]], ['goblin', .22, 80, [120, 230]], ['bubbleback', .19, 62, [237, 244]], ['sporecap', .17, 62], ['mossfang', .24, 94], ['cloudray', .22, 80, [232, 243]], ['ember_mite', .18, 50], ['lantern_wisp', .19, 74], ['thornhorn', .27, 92, [200, 240], 224], ['ironjaw', .26, 104]].map(([id, scale, h, haze = [90, 230], pale]) => ({ haze, pale, id, kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Creature, six poses', cells: cells(['f0', 'f1', 'f2', 'b0', 'b1', 'b2'].map(k => [id + '_' + k, scale, h])) })),
+  { id: 'class_kit', haze: [215, 243], kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Called helpers: wisp, stone warden, brass automaton', cells: cells([['wisp', .1, 30], ['golem', .31, 116], ['automaton', .29, 106]]) },
+  { id: 'spoils', haze: [236, 244], kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(['gel', 'pelt', 'fang', 'charm_bone'].map(n => ['icon/' + n, .085, 32])) },
+  { id: 'combat_fx', haze: [200, 240], pale: 236, kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 384], use: 'Bursts', cells: cells(['fire', 'ice', 'light', 'dark', 'earth', 'acid'].map(n => ['fx/' + n, .5, 160])) },
   // Batch 05.
   { id: 'academy', kind: 'sprite', house: true, batch: 5, size: [1536, 1536], scale: .4, anchor: [768, 1100], footprint: [4, 3], h: 270, use: 'Small academy, slate-blue roof, book sign, tall windows' },
   { id: 'interiors_04', kind: 'sheet', batch: 5, size: [1536, 1024], cell: 512, anchor: [256, 360], use: 'Guild and academy furniture', cells: cells([['board', .5, 120], ['slate', .45, 120]]) },
@@ -42,6 +42,8 @@ export const ART = [
 export const SPRITES = {};
 /** Where the painted footprint really lies, compared with the guide: source pixels right and down. */
 const DRIFT = { cottage: [-5, 26], blanket: [30, -15] };
+/** Creatures whose feet were painted above or below the guide line. */
+for (const [id, front, back] of [['goblin', [32, 32, 32], [28, 26, 26]], ['sporecap', [26, 26, 20], [12, 8, 0]], ['ironjaw', [32, 32, 20], [36, 32, 28]], ['bubbleback', [0, -8, 0], [-14, -46, -14]], ['ember_mite', [0, -6, 0], [-28, -46, -40]], ['wolf', [0, 0, -20], [6, -14, 0]]]) [front, back].forEach((row, b) => row.forEach((y, n) => { DRIFT[`${id}_${'fb'[b]}${n}`] = [0, y]; }));
 for (const a of ART) {
   if (a.kind === 'sheet') a.cells.forEach((c, i) => { SPRITES[c.name] = { art: a.id, rect: [i % 3 * a.cell, Math.floor(i / 3) * a.cell, a.cell, a.cell], anchor: a.anchor.map((v, j) => v + (DRIFT[c.name]?.[j] || 0)), scale: c.scale, h: c.h }; });
   if (a.kind === 'sprite') SPRITES[a.name || a.id] = { art: a.id, rect: [0, 0, ...a.size], anchor: a.anchor.map((v, i) => v + (DRIFT[a.id]?.[i] || 0)), scale: a.scale, h: a.h || 200, fade: a.fade };

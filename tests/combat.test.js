@@ -89,3 +89,6 @@ test('data: every ability and creature is complete', () => {
   for (const [k, A] of Object.entries({ ...ABILITIES, ...WEAPONS })) { assert.ok(A.wind >= .15 && A.rest > 0 && A.pose, k); } for (const [k, B] of Object.entries(BEASTS)) for (const d of B.does) { assert.ok(ABILITIES[d], k); if (B.xp) assert.ok(ABILITIES[d].wind >= .4, `${d} gives fair warning`); }
   assert.equal(nearbyAction(new Sim(createWorld()), 'nobody'), null);
 });
+test('all twelve wild creatures strike, can be dodged by walking off, fall, and leave the world sound', () => {
+  for (const kind of Object.keys(BEASTS).filter(k => BEASTS[k].xp)) { const s = fresh(), { w, sim, a, p } = s, b = put(s, kind, 1.6); a.hp = 60; let hurt = false; for (let i = 0; i < 260 && !hurt; i++) { a.pose = null; sim.tick(); if (a.hp < 60 - .01 && a.hurt) hurt = true; if (i % 40 === 0) sound(w); } assert.ok(hurt, kind + ' hits'); a.hp = 60; a.pose = null; for (const id in w.shots) delete w.shots[id]; harm(w, sim, b, { n: 1e5 }, a); assert.equal(p.beaten[kind], 1); sound(w); }
+});

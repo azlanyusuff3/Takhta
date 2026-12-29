@@ -5,7 +5,7 @@ import { SPRITES } from '../data/manifest.js';
 import { readClock } from '../core/clock.js';
 import { clamp, lerp } from '../core/math.js';
 import { Ground } from './ground.js';
-import { bar, beast, shots, sparks, targetRing, warnings } from './fight.js';
+import { art, bar, beast, shots, sparks, targetRing, warnings } from './fight.js';
 import { ABILITIES, WEAPONS } from '../data/combat.js';
 import { gripOf } from '../sim/body.js';
 import { CLASSES } from '../data/people.js';
@@ -144,7 +144,7 @@ const it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy }); item
   labels(items, hero, z) {
     const g = this.g, seen = new Set(), used = []; g.font = `600 ${10 / z}px "Alegreya Sans", sans-serif`; g.textAlign = 'center';
     for (const i of [...items].sort((a, b) => Math.abs(a.x - hero.x) + Math.abs(a.y - hero.y) - Math.abs(b.x - hero.x) - Math.abs(b.y - hero.y))) {
-      const name = i.beast ? (i.beast === 'slinger' ? 'goblin' : i.beast) + (SPRITES[i.beast] ? '' : '_f0') : i.name, S = SPRITES[name], n = S && `${S.art} · ${i.beast || i.name}`; if (i.actor || seen.has(n) || isArt(name) || Math.abs(i.x - hero.x) + Math.abs(i.y - hero.y) > 7) continue;
+      const name = i.beast ? art(i.beast) + (SPRITES[i.beast] ? '' : '_f0') : i.name, S = SPRITES[name], n = S && `${S.art} · ${i.beast || i.name}`; if (i.actor || seen.has(n) || isArt(name) || Math.abs(i.x - hero.x) + Math.abs(i.y - hero.y) > 7) continue;
       const y = i.sy + 15 / z, w = g.measureText(n).width / 2 + 4 / z; if (used.some(u => Math.abs(u[0] - i.sx) < u[2] + w && Math.abs(u[1] - y) < 14 / z)) continue; seen.add(n); used.push([i.sx, y, w]); g.fillStyle = 'rgba(253,246,228,.82)'; g.fillRect(i.sx - w, y - 10 / z, w * 2, 13 / z); g.fillStyle = '#4a3527'; g.fillText(n, i.sx, y);
     }
   }
