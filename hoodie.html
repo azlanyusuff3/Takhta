@@ -1,0 +1,162 @@
+<!doctype html><html lang="ms"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Takhta · Rimba</title>
+<style>
+*{box-sizing:border-box}body{background:#092d30;color:#ffeabe;font:15px system-ui;margin:0}
+main{max-width:840px;margin:auto;padding:12px}header,nav,footer{display:flex;align-items:center;gap:8px;justify-content:space-between}
+b{font: bold 20px Georgia;letter-spacing:2px}button,select{font:inherit;color:inherit;border:1px solid #be9254;background:#104749;border-radius:12px;padding:10px;cursor:pointer;touch-action:none;user-select:none}
+button:active,.on{background:#edbd71;color:#382815}section{margin:12px 0;position:relative;border-radius:20px;border:2px solid #bd914d;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#fff7d9,#eed197 66%,#bf8555)}
+canvas{width:100%;height:clamp(300px,54dvh,600px);display:block;touch-action:none}
+#msg{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#593622;font-weight:650;pointer-events:none}
+#gear{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}label{display:grid;gap:4px;font-size:13px}select{width:100%;min-width:0;font-size:15px}footer{margin:14px 0;font-size:13px;opacity:.85}
+nav button{flex:1}#hit{background:#983e28;color:white}#gear[hidden]{display:none}
+</style>
+<main><header><b>TAKHTA</b><button id="arena">Arena</button><button id="bag">Peralatan</button></header>
+<section><canvas></canvas><div id="msg">Seret untuk pusing 360°</div></section>
+<nav><button id="walk">Jalan</button><button id="block">Tahan</button><button id="hit">Serang</button><button id="reset">Reset</button></nav>
+<div id="gear" hidden></div><footer>WASD / anak panah · Space serang · Shift tahan</footer></main>
+<script type="module">
+import * as T from './src/vendor/three.js';
+import {hero,oval} from './hoodie.js';
+import {pose,discard,STAGES} from './src/render/model.js';
+import {ITEMS,SLOTS} from './src/data/items.js';
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas');
+const wear={head:'hood_leaf',torso:'tunic_worn',legs:'trousers_patched',hands:'gloves_hide',boots:'boots_travel',main:'dagger',off:'buckler'};
+const scene=new T.Scene(), cam=new T.OrthographicCamera(-2,2,2,-2,.1,50);
+let renderer;
+try {renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})}
+catch(e){$('msg').textContent='Aktifkan WebGL 2 untuk bermain';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+new ResizeObserver(()=>renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)).observe(canvas);
+scene.add(new T.HemisphereLight(0xfff5eb,0xbc867b,1.7));
+for(const [x,y,z,c,i] of [[-4,6,4,0xffefd9,2.2],[3,4,-4,0xffcf83,3.3],[4,2,3,0xd4edff,.65]]){
+ const light=new T.DirectionalLight(c,i);light.position.set(x,y,z);scene.add(light);
+}
+let p=hero(wear), angle=-.48, arena=false, walking=false, guarding=false, time=0, step=0, strike=null;
+scene.add(p.root);
+const shade=oval(scene,0xa47e55,0,0,0,.63,.012,.36);
+const foe=new T.Group();scene.add(foe);
+const jelly=oval(foe,0x409d93,0,.33,0,.48,.39,.48);
+for(const s of [-1,1]){
+ oval(foe,0x212336,s*.15,.4,.43,.045,.074,.035);
+ oval(foe,0xffffff,s*.15,.427,.459,.017,.02,.012);
+}
+oval(foe,0x69c5af,.12,.73,0,.13,.1,.11);
+const floor=new T.Group();scene.add(floor);
+oval(floor,0x778549,0,-.09,0,3,.09,3);
+for(let i=0;i<32;i++)oval(floor,0xe6be6e,2.85*Math.cos(i*.19635),-.046,2.85*Math.sin(i*.19635),.046,.04,.046);
+let hp,enemy,cooldown,flash,dead,notice='',until=0;
+function reset(){
+ hp=100;enemy=75;cooldown=1;flash=dead=0;strike=null;until=0;
+ p.root.position.set(arena?-.72:0,0,0);foe.position.set(.72,0,0);
+ walking=guarding=false;angle=arena?Math.PI/2:-.48;
+ $('arena').textContent=arena?'Studio':'Arena';
+}
+reset();
+$('arena').onclick=()=>{arena=!arena;reset()};
+$('reset').onclick=reset;
+$('bag').onclick=()=>{$('gear').hidden=!$('gear').hidden};
+const labels=['Kepala','Baju','Seluar','Tangan','Kasut','Jubah','Beg','Senjata','Perisai','Cincin'];
+const names='Pedang lama|Belati|Tongkat|Busur pendek|Perisai kayu|Tunik|Seluar tampal|Kemeja|Gaun|Apron|Tukul|But lama|But kembara|Jubah lumut|Jubah biru|Hood hijau|Sarung kulit|Beg kanvas|Cincin loyang|Pedang besi|Belati besi|Busur panjang|Perisai besi'.split('|');
+const ids=Object.keys(ITEMS).filter(k=>ITEMS[k].slot);
+SLOTS.forEach((slot,i)=>{
+ const label=document.createElement('label'),sel=document.createElement('select');
+ label.textContent=labels[i];sel.id=slot;sel.add(new Option('Kosong',''));
+ ids.forEach((id,n)=>{if(ITEMS[id].slot===slot)sel.add(new Option(names[n]||id,id))});
+ sel.value=wear[slot]||'';
+ sel.onchange=()=>{
+   wear[slot]=sel.value;
+   $('off').disabled=!!ITEMS[wear.main]?.two;
+   if($('off').disabled)wear.off=$('off').value='';
+   const next=hero(wear);next.root.position.copy(p.root.position);
+   discard(p);scene.remove(p.root);scene.add(next.root);p=next;strike=null;sel.blur();
+ };
+ label.append(sel);$('gear').append(label);
+});
+const keys=new Set();
+function attack(){
+ if(strike||dead)return;
+ const type=ITEMS[wear.main]?.hold,act=({bow:'draw',staff:'cast',dagger:'stab'})[type]||(type?'swing':'punch');
+ strike={act,start:time,duration:act==='stab'?.42:.66,hit:false};
+}
+$('hit').onclick=attack;
+$('walk').onclick=()=>walking=!walking;
+$('block').onclick=()=>guarding=!guarding;
+onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return;
+ if(e.code==='Space'){e.preventDefault();attack()}
+ keys.add(e.code);
+};
+onkeyup=e=>keys.delete(e.code);
+let drag=null,dx=0,dz=0;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle]};
+canvas.onpointermove=e=>{
+ if(!drag)return;
+ if(arena){dx=(e.clientX-drag[0])/42;dz=(e.clientY-drag[1])/42}
+ else angle=drag[2]+(e.clientX-drag[0])*.016;
+};
+canvas.onlostpointercapture=()=>{drag=null;dx=dz=0};
+onblur=()=>{keys.clear();drag=null;dx=dz=0;walking=guarding=false};
+const held=(k,a)=>Number(keys.has('Key'+k)||keys.has('Arrow'+a));
+function feedback(s){notice=s;until=time+.45}
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.08,(now-last)/1000);last=now;time+=dt;
+ const pos=p.root.position,target=foe.position;
+ const x=dx+held('D','Right')-held('A','Left'),z=dz+held('S','Down')-held('W','Up'),len=Math.hypot(x,z);
+ const guard=guarding||keys.has('ShiftLeft')||keys.has('ShiftRight');
+ const moving=(walking||len>.1)&&!strike&&!dead;
+ if(moving){
+   if(len>.1)angle=Math.atan2(x,z);
+   step+=dt*1.55;
+   if(arena){pos.x+=Math.sin(angle)*dt*1.65;pos.z+=Math.cos(angle)*dt*1.65;pos.clampLength(0,2.45)}
+ }
+ if(arena&&enemy&&pos.distanceTo(target)<.78){const away=pos.clone().sub(target);if(!away.length())away.x=-1;pos.copy(target).addScaledVector(away.normalize(),.78).clampLength(0,2.45)}
+ const distance=pos.distanceTo(target),aim=Math.atan2(target.x-pos.x,target.z-pos.z);
+ if(arena&&!dead&&distance>1.02)target.lerp(pos,Math.min(.7*dt/distance,1));
+ if(arena&&(strike||guard&&!moving))angle=aim;
+ p.root.rotation.y=angle;shade.position.copy(pos);
+ foe.visible=arena&&enemy>0;floor.visible=arena;foe.rotation.y=aim+Math.PI;
+ foe.position.y=0;foe.scale.y=1+.055*Math.sin(time*6);
+ if(arena&&cooldown>1.35)foe.scale.y*=.72+1.12*(1.6-cooldown);
+ if(strike){
+   const a=strike,progress=(time-a.start)/a.duration;
+   pose(p,a.act,Math.min(STAGES[a.act]-1,Math.floor(progress*STAGES[a.act])));
+   if(progress>=.48&&!a.hit){
+     a.hit=true;
+     if(arena){
+       const range=['draw','cast'].includes(a.act)?6:a.act==='punch'?1.2:1.65;
+       if(distance<=range){
+         const damage=Math.round((wear.main?21:11)*(ITEMS[wear.main]?.power||1));
+         enemy=Math.max(0,enemy-damage);flash=time+.18;feedback('Kena −'+damage);
+       }else feedback('Terlalu jauh');
+     }
+   }
+   if(progress>=1)strike=null;
+ }else{
+   pose(p,hp<=0?'down':moving?'walk':guard?'ready':'idle',moving?step%1:0,time%4<.11);
+   if(!moving&&!dead){
+     p.hip.position.y+=.009*Math.sin(time*3);
+     p.legs.forEach(([leg],i)=>leg.rotation.z=(i?1:-1)*.15);
+     if(!guard)p.arms.forEach(([arm],i)=>arm.rotation.z=(i?1:-1)*.34);
+   }
+ }
+ jelly.scale.x=flash>time?.62:.48;
+ if(arena&&!dead){
+   cooldown-=dt;
+   if(enemy&&distance<1.23&&cooldown<=0){
+     const armor=Object.values(wear).reduce((v,k)=>v+(ITEMS[k]?.guard||0),0);
+     const damage=guard&&!strike?(wear.off?0:5):Math.max(3,17-armor);
+     hp=Math.max(0,hp-damage);cooldown=1.6;feedback(damage?'Cedera −'+damage:'Ditangkis');
+   }
+   dead=!hp||!enemy;
+ }
+ $('walk').classList.toggle('on',walking);$('block').classList.toggle('on',guard);
+ $('msg').textContent=arena?(dead?(hp?'Menang!':'Kalah')+' · Reset':('HP '+hp+'   /   Slime '+enemy+'  ·  '+(until>time?notice:'Seret untuk jalan'))):'Seret untuk pusing 360°';
+ const ratio=canvas.clientWidth/canvas.clientHeight,half=arena?Math.max(2.65,3.12/ratio):Math.max(1.34,.95/ratio);
+ Object.assign(cam,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});
+ cam.position.set(0,arena?9:2.35,10);cam.lookAt(0,arena?.62:1.05,0);cam.updateProjectionMatrix();
+ renderer.render(scene,cam);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></html>
