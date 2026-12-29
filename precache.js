@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "b1758eac346c",
+ "version": "73e0e44bb05b",
  "files": [
   "./",
   "assets/art/academy.webp",
@@ -83,11 +83,17 @@ self.TAKHTA_PRECACHE = {
   "assets/ui/paper.webp",
   "assets/ui/primary.webp",
   "assets/ui/settings.webp",
+  "cuba.css",
+  "cuba.html",
   "index.html",
   "manifest.webmanifest",
   "src/core/clock.js",
   "src/core/math.js",
   "src/core/rng.js",
+  "src/cuba/data.js",
+  "src/cuba/game.js",
+  "src/cuba/main.js",
+  "src/cuba/stage.js",
   "src/data/art-ready.js",
   "src/data/combat.js",
   "src/data/craft.js",

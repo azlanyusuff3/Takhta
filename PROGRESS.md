@@ -4,6 +4,16 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## 2D trial · waiting for Azlan's verdict (0.15.0)
+
+Azlan, 29 December 2026: the walking world still feels empty and is not what he wants; look for an easier 2D way. He agreed to a small trial beside the game: a map, pictures, choices and party fights, no walking.
+
+- `cuba.html` (title screen, *Cuba versi 2D*). Code in `src/cuba`: `data.js` (places, scenes, foes), `game.js` (rules, no screen), `stage.js` (pictures), `main.js` (screens). Its save is its own (`takhta.cuba`); the main game and its saves are untouched.
+- 8 places, 30 scenes and daily jobs, a story from the first bell to the first tent, two companions, turn fights in which foes show their next blow, different endings.
+- Only pictures the game already had. If the trial is accepted, painted scenes are worth asking ChatGPT for. Malay only for now.
+- Checked: `tests/cuba.test.js` (60 random lives reach the end), one browser check by touch, three random plays through the real screens at 390x844, 844x390 and 1366x768. Untested: a real phone.
+- Reference looked at: King of Dragon Pass and A Dark Room, by description only; the idea of illustrated scenes with lasting choices. No code or art taken.
+
 ## Chapter 1 and a fuller world · complete (0.14.0)
 
 Azlan, 29 December 2026: the map is big but empty, the town feels bare, and a newcomer does not know what to do. Agreed: a story for the first hour and things to find first; Batch 09 waits. Next, once he has played: a livelier town, then different regions (needs new art).
