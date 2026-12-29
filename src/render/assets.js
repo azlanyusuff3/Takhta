@@ -4,10 +4,11 @@ import { drawPlaceholder } from './placeholders.js';
 
 const images = {}, cache = new Map();
 /** A missing or broken file is not an error: that art keeps its placeholder. */
-export async function loadArt() {
+export async function loadArt(step = () => { }) {
+  let n = 0; const all = ART.filter(a => READY[a.id]).length;
   await Promise.all(ART.filter(a => READY[a.id]).map(async a => {
     const i = new Image(); i.src = new URL(`../../assets/art/${a.id}.webp`, import.meta.url).href;
-    try { await i.decode(); images[a.id] = i; } catch { console.warn('Art not loaded, using placeholder:', a.id); }
+    try { await i.decode(); images[a.id] = i; } catch { console.warn('Art not loaded, using placeholder:', a.id); } step(++n / all);
   }));
 }
 export const image = id => images[id];

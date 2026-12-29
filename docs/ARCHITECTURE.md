@@ -48,6 +48,8 @@ A person is one jointed 3D model, built in code by [model.js](../src/render/mode
 
 The ground is painted once into 512 px squares at a few detail levels and then copied. Objects and actors are sorted by depth each frame; long thin objects (rails now, walls later) are cut into one-tile slices. Art and placeholders go through the same `sprite()` call with bounds from [manifest.js](../src/data/manifest.js). The loop runs at full rate only while something moves, slowly for idle water, and not at all when paused or hidden.
 
+The painted interface is `ui.css` over the plain `style.css`: panels opened with kind `sys` get the frame, `#backdrop` holds the painting behind loading and title, and pieces of art lie in `assets/ui`, copied unchanged from `art/ui/kit`.
+
 ## Saves
 
 `pack` and `unpack` are the only way in and out for slots, backups and files. Order: checksum, migrate, validate every reference, and only then replace. The replaced save becomes the slot's backup in the same transaction. A save that cannot be read is kept aside and can be exported. To change the format, raise `SAVE_VERSION`, add one function to `MIGRATIONS` and keep an old save as a test fixture.

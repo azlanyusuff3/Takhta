@@ -37,7 +37,7 @@ class Game {
     this.applyOptions();
   }
   async start() {
-    await Promise.all([loadArt(), document.fonts.load('500 16px "Alegreya Sans"').catch(() => { })]);
+    await Promise.all([loadArt(k => this.ui.progress(k)), document.fonts.load('500 16px "Alegreya Sans"').catch(() => { })]);
     await this.recover(); let auto = null; try { auto = await this.saves.read('auto'); } catch { /* listed as damaged under Saves */ }
     this.show(auto ? auto.world : createWorld()); await this.ui.title(auto && (await this.saves.list())[0].main); this.serviceWorker();
   }

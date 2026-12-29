@@ -4,6 +4,19 @@ Save version: 8. Versions 1 to 7 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## Painted interface · Phase 1 of 5 (0.12.0)
+
+ChatGPT designs the interface and paints it ([art/ui/README.md](art/ui/README.md)); Claude builds it. All four boards and all twelve pieces of the kit were looked at first.
+
+- Done: loading with real progress, title, menu, save slots, settings, confirmations, and naming a village.
+- Look only. No rule, number or save changed; the character creator is as it was.
+- Buttons wear the painted skins, cut in three. Art in use lies in `assets/ui`, works offline, and the boards are not shipped. Styles are in `ui.css`.
+- Focus returns to the control that opened a panel. The battery saver, language and other options are the same ones as before; the sliders on the board are not in the game.
+- Frames and heads of panels are plain CSS until their paintings arrive: [art/ui/ART_REQUESTS.md](art/ui/ART_REQUESTS.md).
+- Checked at 360 x 800, 390 x 844, 844 x 390 and 1366 x 768, in Malay and English, by touch and keyboard. Emulated; not on a real phone.
+- 125 unit tests and 65 browser checks passed, 29 December 2026.
+- Next: Phase 2, exploration and fighting, once Azlan has seen this one.
+
 ## Batch 08 · Land and Kingdom Mode · playable, art pending
 
 | Criterion | State | Checked by |

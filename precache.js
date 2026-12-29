@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "c40fc17338ee",
+ "version": "bb0212862814",
  "files": [
   "./",
   "assets/art/academy.webp",
@@ -54,6 +54,16 @@ self.TAKHTA_PRECACHE = {
   "assets/icons/icon-180.png",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
+  "assets/ui/continue.webp",
+  "assets/ui/danger.webp",
+  "assets/ui/import.webp",
+  "assets/ui/kingdom.webp",
+  "assets/ui/load.webp",
+  "assets/ui/logo.webp",
+  "assets/ui/new.webp",
+  "assets/ui/paper.webp",
+  "assets/ui/primary.webp",
+  "assets/ui/settings.webp",
   "index.html",
   "manifest.webmanifest",
   "src/core/clock.js",
@@ -145,6 +155,7 @@ self.TAKHTA_PRECACHE = {
   "src/world/settle.js",
   "src/world/town.js",
   "src/world/world.js",
-  "style.css"
+  "style.css",
+  "ui.css"
  ]
 };

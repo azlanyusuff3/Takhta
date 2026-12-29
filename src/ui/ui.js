@@ -11,6 +11,9 @@ import { openMap, sightName } from './map.js';
 import { SPEEDS, readClock } from '../core/clock.js';
 
 const $ = id => document.getElementById(id);
+/** A painted sign beside a label that already says the same. */
+const sign = k => h('img', { className: 'sign', src: `assets/ui/${k}.webp`, alt: '', draggable: false }), withSign = (k, ...text) => [sign(k), h('span', {}, ...text)];
+const FIELDS = 'button, select, input';
 export class UI {
   constructor(game) { this.game = game; this.stack = []; this.last = {}; this.bind(); }
   bind() {
@@ -38,25 +41,30 @@ export class UI {
   hush() { const e = $('toast'); if (!e.querySelector('button')) e.hidden = true; }
   toast(text, action) { const e = $('toast'); clearTimeout(this.tt); e.replaceChildren(h('span', {}, text), ...(action ? [btn(action[0], action[1])] : [])); e.hidden = false; if (!action) this.tt = setTimeout(() => e.hidden = true, 3200); }
 
+  /** Real progress of the pictures being read. */
+  progress(k) { const e = $('loading'); if (!e) return; e.setAttribute('aria-valuenow', Math.round(k * 100)); e.querySelector('b').style.transform = `scaleX(${k})`; }
+
   // Panels: a stack, so Back and Escape always return to the previous one.
-  open(draw, { closable = true, title = false, kind = '', live = false } = {}) { this.stack.push({ draw, closable, title, kind, live, from: document.activeElement }); return this.paint(); }
+  open(draw, { closable = true, title = false, kind = '', live = false } = {}) { const from = document.activeElement, at = [...$('panel').querySelectorAll(FIELDS)].indexOf(from); this.stack.push({ draw, closable, title, kind, live, from, at, keys: !!from?.matches?.(':focus-visible') }); return this.paint(); }
   async paint() {
-    const top = this.stack.at(-1), box = $('panel'); $('hud').inert = !!top; $('hud').classList.toggle('away', !!this.stack.find(s => s.title)); if (!top) { box.hidden = true; box.replaceChildren(); return; }
-    const kids = await top.draw(); if (this.stack.at(-1) !== top) return;
-    box.className = top.title ? 'title' : top.kind; box.replaceChildren(h('div', { className: 'card', role: 'dialog', 'aria-modal': 'true', tabIndex: -1 }, kids)); box.hidden = false; box.firstElementChild.focus({ preventScroll: true });
+    const top = this.stack.at(-1), box = $('panel'); $('hud').inert = !!top; $('hud').classList.toggle('away', !!this.stack.find(s => s.title)); $('backdrop').hidden = !this.stack.some(s => s.title) && !$('loading'); if (!top) { box.hidden = true; box.replaceChildren(); return; }
+    const kids = await top.draw(); if (this.stack.at(-1) !== top) return; $('loading')?.remove(); const parts = top.kind.startsWith('sys') ? [kids[0], h('div', { className: 'sysbody' }, kids.slice(1))] : kids;
+    box.className = top.title ? 'title' : top.kind; box.replaceChildren(h('div', { className: 'card', role: 'dialog', 'aria-modal': 'true', tabIndex: -1 }, parts)); box.hidden = false; box.firstElementChild.focus({ preventScroll: true });
   }
-  back() { const top = this.stack.at(-1); if (!top || !top.closable) return false; this.stack.pop(); top.onback?.(); this.paint(); if (!this.stack.length) this.game.closed(); else top.from?.isConnected && top.from.focus(); return true; }
+  back() { const top = this.stack.at(-1); if (!top || !top.closable) return false; this.stack.pop(); top.onback?.(); this.paint().then(() => this.refocus(top)); if (!this.stack.length) this.game.closed(); return true; }
+  /** Focus goes back to the control that opened a panel. On the road only for keyboard users, so Space keeps its meaning. */
+  refocus(top) { if (this.stack.length) $('panel').querySelectorAll(FIELDS)[top.at]?.focus({ preventScroll: true }); else if (top.keys && top.from?.isConnected) top.from.focus({ preventScroll: true }); }
   clear() { this.stack = []; this.paint(); }
   head(text) { return h('header', {}, h('h2', {}, text), btn('×', () => this.back(), 'x')); }
 
   title(auto) {
-    const g = this.game; return this.open(async () => [h('h1', {}, 'TAKHTA'), h('p', { className: 'tag' }, t('tagline')),
-      auto && btn([h('b', {}, t('continue')), h('small', {}, `${auto.name} · ${t('day', { n: auto.day })}`)], () => g.load('auto'), 'main'),
-      btn(t('newWorld'), () => this.create(), auto ? '' : 'main'), btn(t('load'), () => this.saves('open')), btn(t('import'), () => g.pickFile()), btn(t('settings'), () => this.settings()), h('p', { className: 'ver' }, t('version', { v: g.version }))], { closable: false, title: true });
+    const g = this.game; return this.open(async () => [h('h1', {}, h('img', { src: 'assets/ui/logo.webp', alt: 'TAKHTA', width: 720, height: 387, draggable: false })), h('p', { className: 'tag' }, t('tagline')),
+      auto && btn(withSign('continue', h('b', {}, t('continue')), h('small', {}, `${t('day', { n: auto.day })} · ${auto.name}`)), () => g.load('auto'), 'main'),
+      btn(withSign('new', t('newWorld')), () => this.create(), auto ? '' : 'main'), btn(withSign('load', t('load')), () => this.saves('open')), btn(withSign('import', t('import')), () => g.pickFile()), btn(withSign('settings', t('settings')), () => this.settings()), h('p', { className: 'ver' }, t('version', { v: g.version }))], { closable: false, title: true });
   }
   menu() {
     const g = this.game, w = g.sim.world; return this.open(() => [this.head(w.name), h('p', { className: 'meta' }, `${t('day', { n: readClock(w.clock.tick).day })} · ${t('seed')} `, h('code', {}, w.seedText)),
-      btn(t('resume'), () => this.back(), 'main'), h('div', { className: 'two' }, btn(t('saveGame'), () => this.saves('save')), btn(t('load'), () => this.saves('open')), btn(t('export'), () => g.exportWorld()), btn(t('import'), () => g.pickFile())), btn(t('settings'), () => this.settings()), btn(t('refresh'), () => g.checkVersion()), btn(t('toTitle'), () => g.toTitle())]);
+      h('div', { className: 'stackmenu' }, btn(withSign('continue', t('resume')), () => this.back(), 'main'), btn(t('saveGame'), () => this.saves('save'), 'main'), btn(withSign('load', t('load')), () => this.saves('open'), 'main'), btn(t('export'), () => g.exportWorld(), 'main'), btn(withSign('import', t('import')), () => g.pickFile(), 'main'), btn(withSign('settings', t('settings')), () => this.settings(), 'main'), btn(t('refresh'), () => g.checkVersion(), 'main'), btn(t('toTitle'), () => g.toTitle(), 'main'))], { kind: 'sys' });
   }
   create() { return openCreator(this); }
   bag(page) { return openBag(this, page); }
@@ -75,15 +83,15 @@ export class UI {
       const line = s => s.bad ? t('bad_' + s.bad) : `${s.name} · ${t('day', { n: s.day })}`;
       return [this.head(t(mode === 'open' ? 'saves' : mode === 'save' ? 'pickSave' : 'pickImport')), h('ul', { className: 'slots' }, list.map(s => h('li', {},
         h('div', {}, h('b', {}, s.slot === 'auto' ? t('slot_auto') : t('slot', { n: s.slot })), h('span', {}, s.main ? line(s.main) : t('empty')), s.main && h('small', {}, when(s.main)), s.aside && h('small', {}, t('aside'))),
-        h('div', { className: 'do' }, mode === 'open' ? [s.main && !s.main.bad && btn(t('open'), () => g.load(s.slot)), s.main?.bad && btn(t('rescue'), () => g.exportRaw(s.slot)), s.backup && !s.backup.bad && btn(t('useBackup'), () => g.load(s.slot, true), 'quiet')]
-          : btn(t(s.main ? 'replace' : 'put'), async () => { const name = pending ? pending.world.name : g.sim.world.name; if (s.main && !await this.ask(t('askReplace', { old: s.main.bad ? line(s.main) : s.main.name, new: name }), t('replace'))) return; await (pending ? g.keepImport(s.slot, pending) : g.save(s.slot)); })))))];
-    });
+        h('div', { className: 'do' }, mode === 'open' ? [s.main && !s.main.bad && btn(t('open'), () => g.load(s.slot), 'main'), s.main?.bad && btn(t('rescue'), () => g.exportRaw(s.slot)), s.backup && !s.backup.bad && btn(t('useBackup'), () => g.load(s.slot, true), 'quiet')]
+          : btn(t(s.main ? 'replace' : 'put'), async () => { const name = pending ? pending.world.name : g.sim.world.name; if (s.main && !await this.ask(t('askReplace', { old: s.main.bad ? line(s.main) : s.main.name, new: name }), t('replace'))) return; await (pending ? g.keepImport(s.slot, pending) : g.save(s.slot)); }, 'main')))))];
+    }, { kind: 'sys' });
   }
   settings() {
-    const g = this.game, o = g.options, sw = k => btn([h('span', {}, t(k)), h('b', {}, t(o[k] ? 'on' : 'off'))], () => { g.option(k, !o[k]); this.paint(); }, 'opt');
-    return this.open(() => [this.head(t('settings')), h('label', {}, h('span', {}, t('lang')), h('select', { onchange: e => { g.option('lang', e.target.value); setLang(e.target.value); this.relabel(); this.paint(); } }, Object.entries(LANGS).map(([k, [n]]) => h('option', { value: k, selected: k === o.lang }, n)))),
-      sw('saver'), sw('labels'), sw('debug'), btn(t('refresh'), () => g.checkVersion()), h('p', { className: 'meta' }, `${t('version', { v: g.version + (g.build ? ' (' + g.build.slice(0, 6) + ')' : '') })} · ${t(g.offline ? 'offlineYes' : 'offlineNo')}`)]);
+    const g = this.game, o = g.options, sw = k => btn([h('span', {}, t(k)), h('b', { className: 'switch' + (o[k] ? ' on' : '') }, t(o[k] ? 'on' : 'off'))], e => { const i = [...$('panel').querySelectorAll(FIELDS)].indexOf(e.currentTarget); g.option(k, !o[k]); this.paint().then(() => $('panel').querySelectorAll(FIELDS)[i]?.focus({ preventScroll: true })); }, 'opt');
+    return this.open(() => [this.head(t('settings')), h('div', { className: 'langs', role: 'group', 'aria-label': t('lang') }, h('span', {}, t('lang')), h('div', { className: 'seg' }, Object.entries(LANGS).map(([k, [n]]) => h('button', { type: 'button', lang: k, 'aria-pressed': String(k === o.lang), onclick: () => { g.option('lang', k); setLang(k); this.relabel(); this.paint().then(() => $('panel').querySelector(`[lang=${k}]`)?.focus({ preventScroll: true })); } }, n)))),
+      sw('saver'), sw('labels'), sw('debug'), h('div', { className: 'two' }, btn(t('refresh'), () => g.checkVersion()), btn(t('back'), () => this.back(), 'main')), h('p', { className: 'meta' }, `${t('version', { v: g.version + (g.build ? ' (' + g.build.slice(0, 6) + ')' : '') })} · ${t(g.offline ? 'offlineYes' : 'offlineNo')}`)], { kind: 'sys' });
   }
   /** Resolves true for yes, or the text key of the extra button; false for Cancel, Back or Escape. */
-  ask(text, yes, extra) { return new Promise(done => { const end = v => { const top = this.stack.at(-1); if (top) top.onback = null; done(v); this.stack.pop(); this.paint(); }; this.open(() => [h('p', { className: 'ask' }, text), extra && btn(extra, () => end('extra'), 'main'), btn(yes, () => end(true), extra ? '' : 'main'), btn(t('cancel'), () => end(false), 'quiet')]); this.stack.at(-1).onback = () => done(false); }); }
+  ask(text, yes, extra) { return new Promise(done => { const end = v => { const top = this.stack.at(-1); if (top) top.onback = null; done(v); this.stack.pop(); this.paint().then(() => { if (top) this.refocus(top); }); }; this.open(() => [h('header', { className: 'plain' }, h('h2', {}, t('sure'))), h('p', { className: 'ask' }, text), extra && btn(extra, () => end('extra'), 'main'), h('div', { className: 'two' }, btn(t('cancel'), () => end(false)), btn(yes, () => end(true), 'danger'))], { kind: 'sys small' }); this.stack.at(-1).onback = () => done(false); }); }
 }

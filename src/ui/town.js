@@ -37,7 +37,7 @@ export function openNaming(ui, { name = '', arms = { a: 0, b: 6, div: 1, sign: 0
     const face = h('div', { className: 'crestbox' }), picks = h('div', { className: 'bagpage' }), set = (k, v) => { o.arms[k] = v; show(); }, tints = k => h('fieldset', {}, h('legend', {}, t('arms_' + k)), h('div', { className: 'swatches' }, TINTS.map((c, i) => { const e = b(k + i, '', () => set(k, i), { 'aria-label': t('pickN', { k: t('arms_' + k), n: i + 1 }), 'aria-pressed': String(o.arms[k] === i) }); e.style.background = c; return e; })));
     const show = () => { refill(face, [flag(o.arms, 96)]); refill(picks, [tints('a'), tints('b'), ...[['div', DIVISIONS], ['sign', SIGNS.length]].map(([k, n]) => h('fieldset', {}, h('legend', {}, t('arms_' + k)), h('div', { className: 'crests' }, Array.from({ length: n }, (_, i) => b(k + i, flag({ ...o.arms, [k]: i }, 38), () => set(k, i), { 'aria-label': t('pickN', { k: t('arms_' + k), n: i + 1 }), 'aria-pressed': String(o.arms[k] === i) })))))]); }; show();
     return [ui.head(t(first ? 'foundTitle' : 'nameIt')), face, h('label', {}, h('span', {}, t('townName')), h('input', { name: 'town', value: o.name, maxLength: 24, autocomplete: 'off', placeholder: t('townNameEg'), oninput: e => { o.name = e.target.value; } })), picks, btn(t(first ? 'raiseTent' : 'doneOk'), () => { if (save({ name: o.name, arms: o.arms }).ok) ui.back(); }, 'main')];
-  }, { kind: '' });
+  }, { kind: 'sys' });
 }
 export function openFound(ui) { const g = ui.game, a = playerActor(g.sim.world); return openNaming(ui, { first: true, save: o => { const r = g.do('found', { actor: a.id, ...o }); if (r.ok) { g.guide = null; ui.toast(t('founded', { i: o.name.trim() })); setTimeout(() => ui.clearTo(), 0); } return r; } }); }
 

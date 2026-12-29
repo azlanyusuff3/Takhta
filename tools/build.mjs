@@ -3,7 +3,7 @@
 // `--check` fails if precache.js is out of date.
 import fs from 'node:fs/promises'; import path from 'node:path'; import crypto from 'node:crypto'; import { ROOT } from './serve.mjs';
 const walk = async d => (await Promise.all((await fs.readdir(path.join(ROOT, d), { withFileTypes: true })).map(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]))).flat();
-const files = ['index.html', 'style.css', 'manifest.webmanifest', 'sw.js', ...await walk('src'), ...await walk('assets')].filter(f => !path.basename(f).startsWith('.')).sort();
+const files = ['index.html', 'style.css', 'ui.css', 'manifest.webmanifest', 'sw.js', ...await walk('src'), ...await walk('assets')].filter(f => !path.basename(f).startsWith('.')).sort();
 const hash = crypto.createHash('sha256'); for (const f of files) hash.update(f).update(await fs.readFile(path.join(ROOT, f)));
 const text = `// Written by npm run build. Do not edit.\nself.TAKHTA_PRECACHE = ${JSON.stringify({ version: hash.digest('hex').slice(0, 12), files: ['./', ...files.filter(f => f !== 'sw.js')] }, null, 1)};\n`, out = path.join(ROOT, 'precache.js');
 if (process.argv.includes('--check')) { if (await fs.readFile(out, 'utf8').catch(() => '') !== text) { console.error('precache.js is out of date: run npm run build'); process.exit(1); } console.log('precache.js is current'); process.exit(); }
