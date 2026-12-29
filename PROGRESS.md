@@ -4,7 +4,17 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
-## Handheld game, M1 · waiting for Azlan's playtest (0.17.0)
+## Handheld game · pending list
+
+- **How villagers talk (Azlan, 30 December 2026):** the Malay reads jumbled. Rewrite every line in `src/nds/text.js` (and its scenes) as ordinary spoken Malay, short and natural. Not urgent; do it before new story is added.
+- Portrait and battle picture of the hero still come from the temporary figure; they follow after the style is approved (N04).
+
+## Handheld game, M1 · played by Azlan (0.17.1)
+
+Azlan, 30 December 2026: walking is fine though it feels like an NDS game, keep it so for now; fighting is fine; the village feels alive. The talk is on the pending list above.
+
+- 0.17.1: ChatGPT's hero sheet N01 passed every check in `npm run nds:art` and walks in the game.
+
 
 Azlan, 29 December 2026: the tile trial is right; build the game this way. The approved plan is [docs/TAKHTA_NDS.md](docs/TAKHTA_NDS.md). This is its M1 only. Batch 09 waits, nothing of the main game is migrated.
 

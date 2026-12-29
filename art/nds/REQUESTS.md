@@ -4,7 +4,7 @@ ChatGPT paints, Claude cuts and places. Work through the requests **in order**. 
 
 | ID | What | File to deliver | Status |
 |---|---|---|---|
-| N01 | Hero in the green hood, walking | `art/nds/source/N01-hero-walk.png` | **OPEN: style test** |
+| N01 | Hero in the green hood, walking | `art/nds/source/N01-hero-walk.png` | in the game, waits for Azlan's yes on the style |
 | N02 | Teo and Maelis walking, same grid as N01 | later | waits for N01 |
 | N03 | Village folk walking, same grid | later | waits for N01 |
 | N04 | Hero and Teo in battle | later | waits for N01 |
