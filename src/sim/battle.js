@@ -10,9 +10,12 @@ import { ROOM_Y } from '../world/land.js';
 import { addItem, newId, playerActor } from '../world/world.js';
 import { WALK, facing, finishOrder, moveBody } from './movement.js';
 import { body, evolved, gripOf, levelOfActor, skillsOf, vitals } from './body.js';
+import { wornBy } from './person.js';
 import { spotOf, take } from './places.js';
 import { onKill } from './quests.js';
 import { carriedOut, lostMate, onFall, quarry } from './dungeon.js';
+import { RUNES } from '../data/craft.js';
+import { petFell, petLearns, ramble } from './pets.js';
 import { bond, follows } from './bond.js';
 import { BOND } from '../data/dungeon.js';
 import { TITLES } from '../data/guild.js';
@@ -28,12 +31,12 @@ const side = (w, a) => a.beast && !a.owner ? 'wild' : 'folk';
 export function hostile(w, a, b) { if (a === b || down(b) || down(a)) return false; const d = w.duel; if (d && (a.id === d.a && b.id === d.b || a.id === d.b && b.id === d.a)) return true; if (yard(a) !== yard(b)) { const c = yard(a) ? b : a; return c.id === w.player.actor || c.owner === w.player.person; } return side(w, a) !== side(w, b); }
 const yard = a => a.lair === 'trial';   // training constructs fight only the one on trial
 const same = (a, b) => (a.y > ROOM_Y - 8) === (b.y > ROOM_Y - 8);
-export function nearestFoe(w, a, R) { let best = null, bd = R; for (const id in w.actors) { const b = w.actors[id]; if (Math.abs(b.x - a.x) > R || Math.abs(b.y - a.y) > R || !hostile(w, a, b) || has(w, b, 'hidden') || b.pose?.act === 'sleep' && a.beast) continue; const d = dist(a.x, a.y, b.x, b.y); if (d < bd) { bd = d; best = b; } } return best; }
+export function nearestFoe(w, a, R) { let best = null, bd = R; for (const id in w.actors) { const b = w.actors[id]; if (Math.abs(b.x - a.x) > R || Math.abs(b.y - a.y) > R || !hostile(w, a, b) || has(w, b, 'hidden') || b.beast && a.id !== w.player.actor && b.liking && has(w, b, 'calm') || b.pose?.act === 'sleep' && a.beast) continue; const d = dist(a.x, a.y, b.x, b.y); if (d < bd) { bd = d; best = b; } } return best; }
 const rOf = a => a.beast ? BEASTS[a.beast].r : .28;
 
 /* ---- harm and help ---- */
 function power(w, sim, a, A) {
-  const v = vitals(w, sim, a); let n; if (a.beast) n = (A.base || 5) * (1 + .14 * (a.lv - 1)) * (a.boss ? 1.2 : 1); else { const W = WEAPONS[gripOf(w, a)], base = A.base ?? 8 + W.base * .15; n = (base + v.at[A.stat] * .8 + v.lv * 1.1) * (A.mul ?? 1); }
+  const v = vitals(w, sim, a); let n; if (a.beast) n = (A.base || 5) * (1 + .14 * (a.lv - 1)) * (a.boss ? 1.2 : 1) * (a.might || 1); else { const W = WEAPONS[gripOf(w, a)], base = A.base ?? 8 + W.base * .15; n = (base + v.at[A.stat] * .8 + v.lv * 1.1) * (A.mul ?? 1) * v.edge; }
   n *= .9 + .2 * roll(w, 'combat'); if (has(w, a, 'might')) n *= 1.3; if (a.move?.plus) n *= EVOLVE.power;
   const sly = has(w, a, 'hidden'), crit = !a.beast && (sly || roll(w, 'combat') < .03 + v.at.agi * .008); return { n: crit ? n * 1.7 : n, crit };
 }
@@ -55,9 +58,9 @@ function give(w, a, k, s, from) { const until = w.clock.tick + T(s); a.fx[k] = {
 function fall(w, sim, b) {
   b.move = b.next = null; b.foe = null; b.auto = false; b.via = null; b.fx = {}; finishOrder(w, b); delete sim.steer[b.id];
   if (!b.beast) { b.hp = 0; b.moving = false; b.pose = { act: 'down', x: b.x, y: b.y, until: w.clock.tick + T(follows(w, b.person) ? 18 : 3) }; if (b.id === w.player.actor) sim.news.push({ key: 'down' }); return; }
-  spark(sim, { t: 'fall', x: b.x, y: b.y, beast: b.beast, dir: b.dir }); delete w.actors[b.id]; delete sim.vital[b.id]; if (b.owner) return;
+  spark(sim, { t: 'fall', x: b.x, y: b.y, beast: b.beast, dir: b.dir }); delete w.actors[b.id]; delete sim.vital[b.id]; if (b.owner) { petFell(w, sim, b); return; }
   const L = w.lairs[b.lair]; if (L) { L.out = L.out.filter(i => i !== b.id); L.left--; L.back = w.clock.tick + Math.round(DAY_TICKS * (1 + roll(w, 'lairs'))); if (yard(b)) return; onKill(w, b, L); onFall(w, sim, b, L); }
-  const K = BEASTS[b.beast], xp = Math.round((K.xp || 40) * (b.boss ? 3 : 1) * (1 + .3 * (b.lv - 1))); for (const id in b.tally) if (w.people[id]) reward(w, sim, w.people[id], xp, b, L);
+  const K = BEASTS[b.beast], xp = Math.round((K.xp || 40) * (b.boss ? 3 : 1) * (1 + .3 * (b.lv - 1))); if (b.tally[w.player.person]) petLearns(w, sim, xp); for (const id in b.tally) if (w.people[id]) reward(w, sim, w.people[id], xp, b, L);
   K.drops.forEach(([kind, chance, most], i) => { if (roll(w, 'loot') < chance) { const n = 1 + Math.floor(roll(w, 'loot') * most), [ox, oy] = [[0, 0], [.4, 0], [0, .4]][i], ok = sim.land.free(b.x + ox, b.y + oy, .1); addItem(w, kind, { x: b.x + (ok ? ox : 0), y: b.y + (ok ? oy : 0) }, ITEMS[kind].stack ? n : 1); } });
 }
 function reward(w, sim, p, xp, b, L) {
@@ -70,7 +73,7 @@ export function deed(w, sim, k) { const p = w.people[w.player.person]; if (!DEED
 export function carry(w, sim, a) {
   if (a.id === w.player.actor) { if (carriedOut(w, sim, a)) return; } else lostMate(w, sim, a.person);
   const me = a.id === w.player.actor, p = w.people[a.person], h = sim.land.houses.find(q => me ? q.place.kind === 'inn' : q.id === p.home), v = vitals(w, sim, a); a.hp = Math.ceil(v.hp * .5); a.sp = v.sp; a.fx = {}; a.move = null; if (!h) { a.pose = null; return; }
-  for (const id in w.actors) { const o = w.actors[id]; if (o.foe === a.id) o.foe = null; if (o.owner === a.person) delete w.actors[id]; }
+  for (const id in w.actors) { const o = w.actors[id]; if (o.foe === a.id) o.foe = null; if (o.owner === a.person && !o.pet) delete w.actors[id]; }
   const s = spotOf(sim.land, h, 'bed' + (me ? h.kind.bed : p.bed)); a.x = s.x; a.y = s.y; take(a, s, { until: w.clock.tick + Math.round(DAY_TICKS / 12) }); if (me) { const fee = Math.min(3, p.gold); p.gold -= fee; h.place.gold += fee; p.touched = false; sim.news.push({ key: 'carried', n: fee }); }
 }
 
@@ -88,7 +91,7 @@ export function begin(w, sim, a, k, foe) {
   const now = w.clock.tick, A = abilityOf(w, a, k); if (a.move || down(a)) return no('busy'); if (has(w, a, 'stun')) return no('stunned'); if (a.cd[k] > now) return no('cooling'); if (a.sp < (A.sp || 0)) return no('tired'); if (a.mp < (A.mp || 0)) return no('no_mana');
   const far = A.range || A.reach; if (['shot', 'zone', 'chain', 'blink', 'bolt'].includes(A.type) && !(foe && dist(a.x, a.y, foe.x, foe.y) <= far + 1)) return no('no_foe'); if (A.beasts && !foe.beast) return no('not_beast'); if (A.pose === 'draw' && !a.beast && gripOf(w, a) !== 'bow') return no('need_bow');
   let [ux, uy] = AIM[a.dir]; if (foe) { const d = dist(a.x, a.y, foe.x, foe.y); if (d > .01) { ux = (foe.x - a.x) / d; uy = (foe.y - a.y) / d; a.dir = facing(ux, uy, a.dir); } }
-  if (a.pose) sim.rouse(w, a, sim); finishOrder(w, a); a.moving = false; const p = w.people[a.person], plus = !!p && evolved(p).includes(k); a.sp -= A.sp || 0; a.mp -= A.mp || 0; if (A.sp) a.cd.tired = now + T(.8); if (A.cd) a.cd[k] = now + T(A.cd * (plus ? EVOLVE.haste : 1));
+  a.riding = null; if (a.pose) sim.rouse(w, a, sim); finishOrder(w, a); a.moving = false; const p = w.people[a.person], plus = !!p && evolved(p).includes(k); a.sp -= A.sp || 0; a.mp -= A.mp || 0; if (A.sp) a.cd.tired = now + T(.8); if (A.cd) a.cd[k] = now + T(A.cd * (plus ? EVOLVE.haste : 1));
   if (p && k !== 'basic') p.uses[k] = (p.uses[k] || 0) + 1; const wind = T(A.wind); a.move = { k, t0: now, hit: now + wind, end: now + wind + T(A.rest) + (A.hits ? (A.hits - 1) * 3 : 0) + T(A.run || 0), ux, uy, n: 0, seen: [] }; if (foe) Object.assign(a.move, { foe: foe.id, x: foe.x, y: foe.y }); if (plus) a.move.plus = true; return yes();
 }
 export function dodge(w, sim, a, x, y) {
@@ -96,9 +99,11 @@ export function dodge(w, sim, a, x, y) {
   const l = Math.sqrt(x * x + y * y); let ux, uy; if (l > .01) { ux = x / l; uy = y / l; } else { const f = w.actors[a.foe], d = f ? dist(a.x, a.y, f.x, f.y) : 0; if (d > .01) { ux = (a.x - f.x) / d; uy = (a.y - f.y) / d; } else { const v = AIM[a.dir]; ux = -v[0]; uy = -v[1]; } }
   if (a.pose) sim.rouse(w, a, sim); finishOrder(w, a); a.sp -= 18; a.cd.tired = now + T(.8); a.cd.dodge = now + T(.7); a.move = { k: 'dodge', t0: now, hit: now + 99, end: now + 7, safe: now + 7, ux, uy, n: 0, seen: [] }; if (l > .01) a.dir = facing(ux, uy, a.dir); return yes();
 }
+/** The mark on the weapon in hand works with every plain blow. */
+const runeOf = (w, a) => a.person ? RUNES[wornBy(w, a.person).main?.rune]?.fx : undefined;
 const foes = (w, a) => Object.values(w.actors).filter(b => hostile(w, a, b) && same(a, b)), friends = (w, a, r) => Object.values(w.actors).filter(b => (b === a || side(w, a) === side(w, b) && !hostile(w, a, b) && same(a, b) && dist(a.x, a.y, b.x, b.y) <= r) && !down(b));
 function resolve(w, sim, a, m, A) {
-  const hit = (b, k = 1) => { const q = power(w, sim, a, A); q.n *= k; const n = harm(w, sim, b, q, a, A.fx); if (n && A.push && w.actors[b.id]) { const d = dist(a.x, a.y, b.x, b.y) || 1; for (let i = 0; i < 4; i++) moveBodyKeep(sim, b, (b.x - a.x) / d * A.push / 4, (b.y - a.y) / d * A.push / 4); } return n; };
+  const hit = (b, k = 1) => { const q = power(w, sim, a, A); q.n *= k; const n = harm(w, sim, b, q, a, m.k === 'basic' ? runeOf(w, a) : A.fx); if (n && A.push && w.actors[b.id]) { const d = dist(a.x, a.y, b.x, b.y) || 1; for (let i = 0; i < 4; i++) moveBodyKeep(sim, b, (b.x - a.x) / d * A.push / 4, (b.y - a.y) / d * A.push / 4); } return n; };
   switch (A.type) {
     case 'strike': spark(sim, { t: 'arc', x: a.x, y: a.y, ux: m.ux, uy: m.uy, r: A.reach, arc: A.arc, look: A.look }); for (const b of foes(w, a)) { const d = dist(a.x, a.y, b.x, b.y); if (d <= A.reach + rOf(b) && (d < .35 || ((b.x - a.x) * m.ux + (b.y - a.y) * m.uy) / d >= A.arc)) hit(b); } if (++m.n < (A.hits || 1)) m.hit += 3; break;
     case 'nova': spark(sim, { t: 'ring', x: a.x, y: a.y, r: A.r, look: A.look }); for (const b of foes(w, a)) if (dist(a.x, a.y, b.x, b.y) <= A.r + rOf(b)) hit(b); if (A.heal) for (const b of friends(w, a, A.r)) heal(w, sim, b, gift(w, sim, a, A.heal)); if (A.self) for (const k in A.self) give(w, a, k, A.self[k]); break;
@@ -129,7 +134,7 @@ function fight(w, sim, a, list, v, basic) {
   const A = basic && WEAPONS[gripOf(w, a)], want = A ? (A.range ? A.range * .85 : A.reach * .85 + rOf(f) * .5) : Math.max(...list.map(k => ABILITIES[k].range || ABILITIES[k].reach)) * .8; if (A && d <= (A.range || A.reach) + rOf(f) * .8) { if (begin(w, sim, a, 'basic', f).ok) return; } if (d > want) step(w, sim, a, f.x, f.y, v); else { a.moving = false; a.step = 0; a.dir = facing(f.x - a.x, f.y - a.y, a.dir); }
 }
 function wild(w, sim, a) {
-  const B = BEASTS[a.beast], L = w.lairs[a.lair], home = a.owner ? w.actors[w.people[a.owner]?.actor] : L && { x: L.x, y: L.y }; if (a.owner && (!home || a.until <= w.clock.tick || down(home) || !same(home, a))) { spark(sim, { t: 'ring', x: a.x, y: a.y, r: .7, look: 'light' }); delete w.actors[a.id]; return; }
+  const B = BEASTS[a.beast], L = w.lairs[a.lair], home = a.owner ? w.actors[w.people[a.owner]?.actor] : L && { x: L.x, y: L.y }; if (a.pet) { if (ramble(w, sim, a, B.speed)) return; if (!home || !same(home, a) || down(home)) { a.foe = null; a.moving = false; return; } } else if (a.owner && (!home || a.until <= w.clock.tick || down(home) || !same(home, a))) { spark(sim, { t: 'ring', x: a.x, y: a.y, r: .7, look: 'light' }); delete w.actors[a.id]; return; }
   const f = w.actors[a.foe]; if (a.foe && (!f || !hostile(w, a, f) || has(w, f, 'hidden') || !same(a, f))) a.foe = null; const off = home ? dist(a.x, a.y, home.x, home.y) : 0; if (!a.owner && a.foe && off > LEASH) { a.foe = null; a.back = true; }
   if (a.back) { step(w, sim, a, home.x, home.y, B.speed * 1.3); a.hp = Math.min(vitals(w, sim, a).hp, a.hp + 1); if (off < 3) { a.back = false; a.tally = {}; } return; }
   if (!a.foe && !has(w, a, 'calm') && w.clock.tick % 5 === 0) { const n = a.owner ? w.actors[home.foe] && hostile(w, a, w.actors[home.foe]) ? w.actors[home.foe] : nearestFoe(w, a, B.sees) : nearestFoe(w, a, B.sees); if (n) a.foe = n.id; }
@@ -155,7 +160,7 @@ function shots(w, sim) {
     s.x += s.vx; s.y += s.vy; let gone = now >= s.until || sim.land.houses.some(h => s.x > h.x0 && s.x < h.x1 && s.y > h.y0 && s.y < h.y1);
     if (!gone) for (const b of foes(w, by)) if (!s.seen.includes(b.id) && dist(s.x, s.y, b.x, b.y) < .3 + rOf(b)) {
       if (b.move?.k === 'dodge' && now < b.move.safe) { s.seen.push(b.id); harm(w, sim, b, { n: 0 }, by); continue; }
-      if (A.blast) { spark(sim, { t: 'ring', x: s.x, y: s.y, r: A.blast, look: A.look }); for (const c of foes(w, by)) if (dist(s.x, s.y, c.x, c.y) <= A.blast + rOf(c)) harm(w, sim, c, { n: s.n * (c === b ? 1 : .7), crit: s.crit }, by, A.fx); } else harm(w, sim, b, { n: s.n, crit: s.crit }, by, A.fx); if (A.drain) by.mp = Math.min(vitals(w, sim, by).mp, by.mp + A.drain); s.seen.push(b.id); if (!A.pierce) { gone = true; break; }
+      if (A.blast) { spark(sim, { t: 'ring', x: s.x, y: s.y, r: A.blast, look: A.look }); for (const c of foes(w, by)) if (dist(s.x, s.y, c.x, c.y) <= A.blast + rOf(c)) harm(w, sim, c, { n: s.n * (c === b ? 1 : .7), crit: s.crit }, by, A.fx); } else harm(w, sim, b, { n: s.n, crit: s.crit }, by, s.k === 'basic' ? runeOf(w, by) : A.fx); if (A.drain) by.mp = Math.min(vitals(w, sim, by).mp, by.mp + A.drain); s.seen.push(b.id); if (!A.pierce) { gone = true; break; }
     } if (gone) delete w.shots[id];
   }
 }
@@ -188,7 +193,7 @@ export const COMBAT = {
   attack(sim, { actor, foe }) { const w = sim.world, a = w.actors[actor]; if (!a || down(a)) return no('busy'); const f = foe ? w.actors[foe] : a.foe && w.actors[a.foe] && hostile(w, a, w.actors[a.foe]) && dist(a.x, a.y, w.actors[a.foe].x, w.actors[a.foe].y) < 9 ? w.actors[a.foe] : nearestFoe(w, a, 9); if (!f || !hostile(w, a, f)) return no('no_foe'); if (a.pose) sim.rouse(w, a, sim); a.foe = f.id; finishOrder(w, a); a.auto = !sim.steer[actor]; const W = WEAPONS[gripOf(w, a)]; if (dist(a.x, a.y, f.x, f.y) <= (W.range || W.reach) + rOf(f) * .8 + (a.auto ? 0 : .4)) begin(w, sim, a, 'basic', f); return yes({ foe: f.id }); },
   cast(sim, { actor, skill }) { const w = sim.world, a = w.actors[actor]; if (!a || !skillsOf(w.people[a.person]).includes(skill)) return no('unknown_skill'); const A = ABILITIES[skill]; if (a.move) { if (a.cd[skill] > w.clock.tick) return no('cooling'); if (a.sp < (A.sp || 0)) return no('tired'); if (a.mp < (A.mp || 0)) return no('no_mana'); a.next = { k: skill, until: w.clock.tick + T(1.2) }; return yes({ queued: true }); } let f = w.actors[a.foe]; if (!f || !hostile(w, a, f)) f = nearestFoe(w, a, (A.range || A.reach || 6) + 1); const r = begin(w, sim, a, skill, f); if (r.ok && f && A.type !== 'gift' && A.type !== 'bolt') a.foe = f.id; return r; },
   dodge(sim, { actor }) { const w = sim.world, a = w.actors[actor], s = sim.steer[actor]; if (!a) return no('no_actor'); return dodge(w, sim, a, s?.x || 0, s?.y || 0); },
-  use(sim, { actor, item }) { const w = sim.world, a = w.actors[actor], i = a && Object.hasOwn(w.items, item) && w.items[item]; if (!i || i.at.person !== a.person) return no('not_yours'); const U = USABLE[i.kind]; if (!U) return no('nothing'); if (down(a)) return no('busy'); if (a.cd.use > w.clock.tick) return no('cooling'); if (U.calm && danger(w)) return no('in_fight'); const v = vitals(w, sim, a); if (a.hp >= v.hp) return no('healthy'); a.cd.use = w.clock.tick + T(U.cd); const n = heal(w, sim, a, U.heal); if (--i.n < 1) delete w.items[i.id]; sim.changed(a.person); return yes({ healed: n }); },
+  use(sim, { actor, item }) { const w = sim.world, a = w.actors[actor], i = a && Object.hasOwn(w.items, item) && w.items[item]; if (!i || i.at.person !== a.person) return no('not_yours'); const U = USABLE[i.kind]; if (!U) return no('nothing'); if (down(a)) return no('busy'); if (a.cd.use > w.clock.tick) return no('cooling'); if (U.calm && danger(w)) return no('in_fight'); const v = vitals(w, sim, a); if (U.calm || !U.mp && !U.fx ? a.hp >= v.hp && !U.fx : U.mp && a.mp >= v.mp) return no('healthy'); if (U.mp) a.mp = Math.min(v.mp, a.mp + U.mp); for (const k in U.fx || {}) give(w, a, k, U.fx[k]); a.cd.use = w.clock.tick + T(U.cd); const n = heal(w, sim, a, U.heal); if (--i.n < 1) delete w.items[i.id]; sim.changed(a.person); return yes({ healed: n }); },
   spar(sim, { actor, who }) { const w = sim.world, a = w.actors[actor], b = w.actors[w.people[who]?.actor]; if (!a || !b || a === b || dist(a.x, a.y, b.x, b.y) > 1.8) return no('far'); if (w.duel || w.trial || danger(w)) return no('in_fight'); if (b.pose?.act === 'sleep' || down(b)) return no('asleep'); if (sim.land.inside(a.x, a.y)) return no('outside'); startDuel(w, sim, a, b); return yes(); },
   advance(sim, { actor }) { const w = sim.world, a = w.actors[actor], p = a && w.people[a.person]; if (!p) return no('no_actor'); const n = nextStep(p); if (!n) return no('mastered'); if (!n.ok) return no('not_ready'); p.stage++; sim.changed(p.id); sim.news.push({ key: 'advanced' }); return yes({ stage: p.stage }); },
   secret(sim, { actor, path }) { const w = sim.world, a = w.actors[actor], p = a && w.people[a.person], H = Object.hasOwn(HIDDEN, path) && HIDDEN[path]; if (!p || !H || p.secret) return no('not_ready'); if (!H.deeds.every(k => p.deeds[k])) return no('not_ready'); p.secret = path; return yes(); },

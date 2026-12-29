@@ -8,7 +8,7 @@ import { finishOrder } from './movement.js';
 export const hourOf = w => readClock(w.clock.tick).t * 24;
 /** Through a door. The body keeps its identity; only its position changes, and leaving always leads to the same building's own doorstep. */
 export function cross(w, a, h, into) {
-  finishOrder(w, a); a.pose = null; a.moving = false; a.step = 0;
+  finishOrder(w, a); a.pose = null; a.moving = false; a.step = 0; if (a.riding) a.riding = null;
   if (!into && h.prev) { Object.assign(a, { x: h.prev.ox + h.prev.kind.gate, y: h.prev.oy + .9, dir: 'SW' }); return; }   // back up through the dungeon
   if (into) Object.assign(a, { x: h.ox + h.kind.door, y: h.oy + h.kind.room[1] - .9, dir: 'NE' }); else Object.assign(a, { x: h.door[0], y: h.door[1], dir: 'SW' });
 }

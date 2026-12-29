@@ -6,6 +6,7 @@ import { hash, noise2 } from '../core/rng.js';
 import { bandsIn, bridgeAt, laneDistance, laneX, shore, streamAt } from '../world/gen.js';
 import { hamletGround, hamletOf } from '../world/hamlet.js';
 import { firstLair } from '../world/lairs.js';
+import { pastureOf } from '../sim/pets.js';
 import { playerActor } from '../world/world.js';
 import { t } from '../i18n/i18n.js';
 import { btn, h, refill } from './dom.js';
@@ -13,7 +14,7 @@ import { btn, h, refill } from './dom.js';
 /** Where the player is on the land, also while indoors. */
 export function onMap(sim) { const a = playerActor(sim.world), r = sim.land.inside(a.x, a.y); return r ? { x: r.door[0], y: r.door[1] } : { x: a.x, y: a.y }; }
 /** Everything with a name. near: how close counts as having arrived. */
-export function sights(sim) { const { cx, cy } = hamletOf(sim.world.seed); return [{ key: 'town', x: cx, y: cy, near: 9 }, ...sim.land.houses.map(q => ({ key: q.place.key, x: q.door[0], y: q.door[1], near: 1.5, house: q })), { key: 'field', ...pos(firstLair(sim.world.seed)), near: 4 }, ...sim.land.mouths.filter(m => sim.world.dungeons[m.key].found).map(m => ({ key: m.key, x: m.door[0], y: m.door[1], near: 1.5, cave: true }))]; }
+export function sights(sim) { const { cx, cy } = hamletOf(sim.world.seed); return [{ key: 'town', x: cx, y: cy, near: 9 }, ...sim.land.houses.map(q => ({ key: q.place.key, x: q.door[0], y: q.door[1], near: 1.5, house: q })), { key: 'field', ...pos(firstLair(sim.world.seed)), near: 4 }, { key: 'pasture', ...pos({ x: pastureOf(sim.world, sim.land)[0], y: pastureOf(sim.world, sim.land)[1] }), near: 3 }, ...sim.land.mouths.filter(m => sim.world.dungeons[m.key].found).map(m => ({ key: m.key, x: m.door[0], y: m.door[1], near: 1.5, cave: true }))]; }
 const pos = ({ x, y }) => ({ x, y });
 export const sightName = s => t(s.key === 'point' ? 'mp_point' : 'mp_' + s.key);
 

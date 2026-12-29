@@ -16,6 +16,9 @@ import { load, wornBy } from './person.js';
 import { COMBAT, down } from './battle.js';
 import { DELVE, chestAt, isClear } from './dungeon.js';
 import { bandOf, follows } from './bond.js';
+import { CRAFT, atWater, biting, crystalAt, nodeAt, own as ownKind, plotAt, ripe, stationAt } from './craft.js';
+import { PETS_DO, familyOf, treatFor, withMe } from './pets.js';
+import { CROPS, NODES } from '../data/craft.js';
 import { GUILD } from './guild.js';
 
 export const REACH = 1.5;
@@ -79,7 +82,11 @@ const COMMANDS = {
   ...COMBAT,
   ...GUILD,
   ...DELVE,
+  ...CRAFT,
+  ...PETS_DO,
   board() { return yes(); },
+  bench() { return yes(); },
+  pet() { return yes(); },
   pause(sim, { on }) { sim.world.clock.paused = !!on; return yes(); },
   speed(sim, { x }) { if (!SPEEDS.includes(x)) return no('speed'); Object.assign(sim.world.clock, { speed: x, paused: false }); return yes(); },
 };
@@ -96,18 +103,20 @@ export function command(sim, type, args = {}) { const f = Object.hasOwn(COMMANDS
 export function nearbyAction(sim, actor) {
   const a = sim.world.actors[actor]; if (!a) return null; let best = null, bd = 1.1;
   for (const i of Object.values(sim.world.items)) if (onGround(i)) { const d = dist(a.x, a.y, i.at.x, i.at.y); if (d < bd) { bd = d; best = { type: 'pickup', item: i.id, kind: i.kind }; } }
+  { const w = sim.world; if (a.pose?.job?.k === 'fish') return { type: 'reel', hot: biting(w, a) }; for (const id in w.actors) { const b = w.actors[id]; if (b.beast && !b.owner && !b.boss && !down(b) && dist(a.x, a.y, b.x, b.y) < 2.4) { const f = familyOf(b.beast); if (f && treatFor(w, a.person, f)) return { type: 'tame', beast: id, foe: b.beast }; } } }
   if (best) return best; const w = sim.world, room = sim.land.inside(a.x, a.y); if (a.pose) return null; bd = TALK;
   { const b = bandOf(w); for (const m of b?.members || []) { const o = w.actors[w.people[m].actor]; if ((down(o) || b.trip?.lost !== null && b.trip) && dist(a.x, a.y, o.x, o.y) < TALK) return { type: 'help', who: m }; } }
-  if (room?.cave) { const c = room.chest && !w.dungeons[room.key].open[room.n] && isClear(w, room) && chestAt(room); if (c && dist(a.x, a.y, c.x, c.y) < 1.7) return { type: 'open' }; if (room.kind.gate !== null && isClear(w, room) && dist(a.x, a.y, room.ox + room.kind.gate, room.oy) < 1.5) return { type: 'deeper' }; }
+  if (room?.cave) { const c = room.chest && !w.dungeons[room.key].open[room.n] && isClear(w, room) && chestAt(room); if (c && dist(a.x, a.y, c.x, c.y) < 1.7) return { type: 'open' }; if (crystalAt(sim, a) && ownKind(w, a.person, 'pick').length) return { type: 'gather' }; if (room.kind.gate !== null && isClear(w, room) && dist(a.x, a.y, room.ox + room.kind.gate, room.oy) < 1.5) return { type: 'deeper' }; }
   else if (!room) for (const m of sim.land.mouths) if (dist(a.x, a.y, ...m.door) < 1.5) return { type: 'delve', key: m.key, name: m.key };
   if (room && !room.cave) { const b = bedFor(w, room, a.person); if (b >= 0) { const s = spotOf(sim.land, room, 'bed' + b); if (dist(a.x, a.y, s.x, s.y) < 1) return { type: 'sleep' }; } }
   if (room?.place.kind === 'guild') { const s = spotOf(sim.land, room, 'read'); if (dist(a.x, a.y, s.x, s.y) < 1.1) return { type: 'board' }; }
   for (const o of Object.values(w.actors)) if (o !== a && o.person && !follows(w, o.person) && o.pose?.act !== 'sleep' && !down(o)) { const d = dist(a.x, a.y, o.x, o.y); if (d < bd) { bd = d; best = { type: 'talk', who: o.person }; } } if (room?.cave && best?.type === 'talk' && dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3) return { type: 'leave' };
   if (!room) for (const h of sim.land.houses) { const d = dist(a.x, a.y, ...h.door) * 1.2; if (d < Math.min(bd, 1.3)) { bd = d; best = { type: h.place.wreck && !w.breakout ? 'mend' : 'enter', place: h.id, name: h.place.kind }; } }
-  if (best) return best; if (room) return dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3 ? { type: 'leave' } : null; bd = REACH;
+  if (best) return best; if (room && dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) >= 1.3) { const s = stationAt(sim, a); if (s) return { type: 'bench', station: s }; } if (room) return dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3 ? { type: 'leave' } : null; bd = REACH;
+  { const p = plotAt(w, a), seeds = Object.values(CROPS).some(C => ownKind(w, a.person, C.seed).length); if (p) { if (ripe(p)) return { type: 'harvest' }; if (!p.crop && seeds) return { type: 'sow' }; if (p.crop && !p.wet) return { type: 'water' }; } const q = nodeAt(sim, a); if (q && (!NODES[q.kind].tool || ownKind(w, a.person, NODES[q.kind].tool).length)) return { type: 'gather', node: q.kind }; }
   for (const p of sim.land.props(a.x - 2, a.y - 2, a.x + 2, a.y + 2)) {
     const type = p.kind === 'cairn' ? 'uncairn' : PROPS[p.kind].clear && !p.gone ? 'clear' : null, d = dist(a.x, a.y, p.x, p.y);
     if (type && d <= bd) { bd = d; best = type === 'clear' ? { type, prop: p.id } : { type, id: p.id }; }
   }
-  return best || (sim.land.onBridge(a.x, a.y) ? null : { type: 'cairn' });
+  if (!best && atWater(sim, a) && ownKind(w, a.person, 'rod').length) return { type: 'fish' }; { const p = withMe(w), b = p && w.actors[p.actor]; if (!best && !a.riding && b && dist(a.x, a.y, b.x, b.y) < 1.2) return { type: 'pet' }; } if (a.riding && !best) return { type: 'ride' }; return best || (sim.land.onBridge(a.x, a.y) ? null : { type: 'cairn' });
 }

@@ -2,15 +2,22 @@
 // Checks each image against src/data/manifest.js, removes a flat #FF00FF key if
 // there is no alpha, reports anything off, writes assets/art/*.webp and
 // src/data/art-ready.js. Never writes to art/source.
-import fs from 'node:fs/promises'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { chromium } from './pw.mjs'; import { ROOT } from './serve.mjs'; import { ART } from '../src/data/manifest.js';
+import fs from 'node:fs/promises'; import path from 'node:path'; import { crc32 } from 'node:zlib'; import { fileURLToPath } from 'node:url'; import { chromium } from './pw.mjs'; import { ROOT } from './serve.mjs'; import { ART } from '../src/data/manifest.js';
 const KEEP = { texture: 1, sheet: .5, sprite: .75, picture: 1 };   // runtime size compared with the source
+
+/* A browser shows a damaged PNG as far as it can read it, so half a picture would slip through. */
+export function broken(b) {
+  for (let p = 8; p + 12 <= b.length;) { const n = b.readUInt32BE(p), end = p + 12 + n; if (end > b.length || crc32(b.subarray(p + 4, end - 4)) !== b.readUInt32BE(end - 4)) return true; if (b.toString('latin1', p + 4, p + 8) === 'IEND') return false; p = end; }
+  return true;
+}
 
 export async function importArt({ src = path.join(ROOT, 'art/source'), out = path.join(ROOT, 'assets/art'), ready = path.join(ROOT, 'src/data/art-ready.js') } = {}) {
   const files = {}; for (const d of (await fs.readdir(src).catch(() => [])).sort()) for (const f of await fs.readdir(path.join(src, d)).catch(() => [])) if (f.endsWith('.png')) files[f.slice(0, -4)] = path.join(src, d, f);
   const b = await chromium.launch(), p = await b.newPage(), report = [], done = {}; await fs.mkdir(out, { recursive: true });
   for (const a of ART) {
     if (!files[a.id]) { report.push([a.id, 'missing']); continue; } if (a.kind === 'reference') { report.push([a.id, 'reference only']); continue; }
-    const r = await p.evaluate(process, { a, k: KEEP[a.kind], src: 'data:image/png;base64,' + (await fs.readFile(files[a.id])).toString('base64') });
+    const png = await fs.readFile(files[a.id]); if (broken(png)) { report.push([a.id, 'REJECTED: the file is damaged, upload it again']); continue; }
+    const r = await p.evaluate(process, { a, k: KEEP[a.kind], src: 'data:image/png;base64,' + png.toString('base64') });
     if (r.stop) { report.push([a.id, 'REJECTED: ' + r.stop]); continue; }
     await fs.writeFile(path.join(out, a.id + '.webp'), Buffer.from(r.url.split(',')[1], 'base64')); done[a.id] = { k: KEEP[a.kind] }; 
     report.push([a.id, r.warn.length ? 'imported, CHECK: ' + r.warn.join('; ') : 'imported']);
@@ -21,7 +28,7 @@ export async function importArt({ src = path.join(ROOT, 'art/source'), out = pat
 }
 /* runs in the page */
 async function process({ a, k, src }) {
-  const im = new Image(); im.src = src; await im.decode(); const [W, H] = a.size, warn = [];
+  const im = new Image(); im.src = src; await im.decode(); const [W, H] = a.size, warn = []; let stop = '';
   if (im.width !== W || im.height !== H) return { stop: `size is ${im.width}x${im.height}, needs ${W}x${H}` };
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const D = g.getImageData(0, 0, W, H), d = D.data, A = (x, y) => d[(y * W + x) * 4 + 3];
   if (a.kind === 'picture') return { url: (g.canvas.toDataURL('image/webp', .86)), warn };
@@ -48,10 +55,10 @@ async function process({ a, k, src }) {
     const n = a.cell || 0, boxes = []; if (n) for (let y = 0; y < H; y += n) for (let x = 0; x < W; x += n) boxes.push([x, y, n, n]); else boxes.push([0, 0, W, H]);
     boxes.forEach(([X, Y, w, h], i) => {
       let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (A(X + x, Y + y) > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      const name = n ? `cell ${i + 1}` : 'image'; if (x1 < 0) { warn.push(name + ' is empty'); return; } const m = n ? 24 : 20; if (x0 < m || y0 < m || x1 > w - m || y1 > h - m) warn.push(name + ' is too close to its edge');
-      if (a.id !== 'bridge' && a.id !== 'bridge_02') { const off = Math.round(y1 - a.anchor[1] - (a.house ? (a.footprint[0] + a.footprint[1]) * 16 / a.scale : 0)), ok = 45; if (!a.id.startsWith('interiors_') && Math.abs(off) > ok) warn.push(`${name} lowest pixel is ${Math.abs(off)} px ${off > 0 ? 'below' : 'above'} the anchor line`); }
+      const name = n ? `cell ${i + 1}` : 'image'; if (a.house && x0 < 3 && x1 > w - 4) { stop = 'it fills the whole width, so it is not a free-standing building'; return; } if (x1 < 0) { warn.push(name + ' is empty'); return; } const m = n ? 24 : 20; if (x0 < m || y0 < m || x1 > w - m || y1 > h - m) warn.push(name + ' is too close to its edge');
+      if (a.id !== 'bridge' && a.id !== 'bridge_02') { const off = Math.round(y1 - (a.cells?.[i]?.y ? a.cells[i].y + 114 : a.anchor[1]) - (a.house ? (a.footprint[0] + a.footprint[1]) * 16 / a.scale : 0)), ok = 45; if (!a.id.startsWith('interiors_') && Math.abs(off) > ok) warn.push(`${name} lowest pixel is ${Math.abs(off)} px ${off > 0 ? 'below' : 'above'} the anchor line`); }
     });
-    g.putImageData(D, 0, 0);
+    if (stop) return { stop }; g.putImageData(D, 0, 0);
   }
   const o = document.createElement('canvas'); o.width = W * k; o.height = H * k; const q = o.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, o.width, o.height); return { url: o.toDataURL('image/webp', .92), warn };
 }

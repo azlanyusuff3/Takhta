@@ -7,7 +7,7 @@ import { settle } from './settle.js';
 import { openDungeons, openGuild } from '../sim/quests.js';
 import { body, novice, rested } from '../sim/body.js';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** The one authoritative world. Plain JSON only: no classes, functions, DOM or
  *  images, and nothing here depends on which view is open. Adventure and
@@ -30,6 +30,8 @@ export function createWorld({ name = 'Takhta', seed = 'takhta', hero = {}, id = 
     trial: null,               // a promotion trial under way
     dungeons: {},              // pressure, cleared rooms and opened chests of each dungeon
     breakout: null,            // creatures that have come out and stand at the hamlet
+    pets: {},                  // creatures that live with the player: who they are, wherever their body is
+    plots: {},                 // tilled ground
     lairs: {},                 // creatures' dens near which somebody has been: how many are left, when they return
     shots: {},                 // arrows, spells and marked ground still on their way
     duel: null,                // a friendly bout under way

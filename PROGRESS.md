@@ -1,10 +1,40 @@
 # TAKHTA | Progress
 
-Save version: 6. Versions 1 to 5 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 07, Crafting and familiars.
+Save version: 7. Versions 1 to 6 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 08, Land and Kingdom Mode.
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
-## Batch 06 · Party and dungeons · playable, art pending
+## Batch 07 · Crafting and familiars · playable, art pending
+
+| Criterion | State | Checked by |
+|---|---|---|
+| Gather ore, craft a usable blade | Done | Rock to iron bar to sword, worn and stronger in a real fight; digging and forging also by touch |
+| Interrupt crafting without duplication | Done | Walking off, a blow and a reload in the middle: materials leave and the result arrives in one step, or neither does |
+| Gathering, fishing, farming, cooking, smithing, alchemy, enchanting, tools | Done | Every recipe made in `npm test`; fishing by touch |
+| Taming, trust, feeding, pasture, breeding, riding | Done | `npm test`; taming and riding by touch |
+| Raise a wolf to one exclusive evolution | Done | Four forms, one choice, for good; the same creature after riding, travel and a reload |
+| Bestiary through data | Partly | Wolf, slime and bubbleback families can be tamed; only the wolf evolves so far. More are entries in `src/data/craft.js` |
+| Older saves | Done | A real version 6 save opens |
+| Art | 9 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+
+### Decisions
+
+- Creatures are won with food, not blows. Keepers with the right talent or class need fewer meals. Companions do not strike a creature the player is feeding.
+- One creature travels along; the others stay in the pasture. A fallen one goes home and loses some trust, it does not die.
+- Any blow ends a ride. Riding needs a saddle and trust.
+- The action button prefers what the player's tools can work: a log no longer hides the ore beside it.
+- External references: the table in CLAUDE.md names none for this batch, so none was studied. They are due at the polish checkpoint after Batch 08.
+
+### Manual route
+
+Buy a pickaxe at the smithy, dig ore from speckled rocks, use the forge inside. Buy a rod and stand at the stream: pull when the button turns red. Buy jerky, walk up to a wolf and keep feeding it. Bag, "Geng" shows it, with feed, ride and evolve.
+
+### Not tested
+
+- Checked with 113 unit tests and 58 browser checks (emulated phone with touch, and desktop), 29 December 2026
+- A real phone; balance of prices, growth times and evolved wolves by hand
+
+## Batch 06 · Party and dungeons · complete, one image pending
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -17,7 +47,7 @@ Save version: 6. Versions 1 to 5 open automatically (real ones are kept in `test
 | Sent alone | Done | Comes back with a share, turns back early, or is trapped |
 | Rescue and failed expeditions | Done | Help a fallen friend; friends carry the player out; dropped coins wait below; trapped bands are found or limp home |
 | Guild work: beat the guardian | Done | `npm test` |
-| Art | 3 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+| Art | 2 of 3 in | `cave_mouth.png` arrived damaged (unreadable after 360 kB) and is refused; see [ART_REQUESTS.md](ART_REQUESTS.md) |
 
 ### Decisions
 
@@ -27,7 +57,7 @@ Save version: 6. Versions 1 to 5 open automatically (real ones are kept in `test
 - Chest coins are shared equally with whoever is along.
 - Ancient Language now works: 30% more coins from dungeon chests.
 
-- External references: the list in CLAUDE.md arrived after this batch was built, so none was studied for it. Batch 07 starts with them.
+- External references: the list in CLAUDE.md arrived after this batch was built, so none was studied for it.
 
 ### Manual route
 

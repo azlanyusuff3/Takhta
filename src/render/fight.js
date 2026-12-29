@@ -9,7 +9,8 @@ const GLOW = { spark: '#7fe0dc', fire: '#ff8a3a', light: '#ffe58a', dark: '#8a63
 export const STATE = { burn: '#ff7a2f', poison: '#8cc63a', chill: '#7fd0f0', root: '#8a6a3a', stun: '#ffd84a', might: '#e2503c', guard: '#5f8fd0', regen: '#5fc070', haste: '#f2f2f2', hidden: '#8a63c9', calm: '#f0b8c8' };
 const DARK = '#3a2c22';
 
-export const art = k => k === 'slinger' ? 'goblin' : k;
+export const art = k => k === 'slinger' ? 'goblin' : k.startsWith('wolf_') && !isArt(k + '_f0') ? 'wolf' : k;
+const AURA = { wolf_fire: ['rgba(255,130,50,.55)', 'rgba(255,130,50,0)'], wolf_frost: ['rgba(130,215,255,.6)', 'rgba(130,215,255,0)'], wolf_shadow: ['rgba(90,50,140,.6)', 'rgba(90,50,140,0)'] };
 const SOFT = ['slime', 'wisp', 'sporecap', 'ember_mite', 'lantern_wisp'], FLOAT = { wisp: 34, cloudray: 26, lantern_wisp: 14 };   // how high above the ground
 /** Which of a creature's six pictures, and how to move it: one still picture per pose, squashed, tilted and lifted here. */
 export function beast(g, i, px, time) {
@@ -17,9 +18,9 @@ export function beast(g, i, px, time) {
   if (m && tick < m.hit) { const k = (tick - m.t0) / Math.max(1, m.hit - m.t0), A = ABILITIES[m.k]; pose = 1; if (A.leap && tick > m.hit - 8) { const q = (m.hit - tick) / 8; up = 90 * q * (1 - q) + 6; w = .92; h = 1.1; } else { w = 1 + .16 * k; h = 1 - (soft ? .3 : .1) * k; tilt = -.1 * k; } } else if (m) { const k = clamp((tick - m.hit) / 6, 0, 1); pose = 2; w = 1 + .12 * (1 - k); h = 1 - .12 * (1 - k); tilt = .14 * (1 - k); }
   else if (a.moving) { const s = Math.abs(Math.sin(a.step * (soft ? 3 : 4.4))); up = s * (soft ? 12 : 5); h = .94 + s * .1; w = 1.05 - s * .08; } else { const s = Math.sin(time * 2.4 + +a.id.slice(1)); h = 1 + s * (soft ? .05 : .018); w = 2 - h; }
   if (FLOAT[a.beast]) up += FLOAT[a.beast] + Math.sin(time * 3 + +a.id.slice(1)) * 5; if (tick - a.hurt < 5 && a.hurt) side = tick % 2 ? 4 : -4;
-  const q = sprite(single ? a.beast : `${art(a.beast)}_${back ? 'b' : 'f'}${pose}`, px); g.save(); g.globalAlpha = i.alpha ?? 1; g.translate(i.sx + side, i.sy - up); g.scale(flip ? -1 : 1, 1); g.rotate(-tilt); g.scale(w, h); g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, q.x, q.y, q.w, q.h); g.restore(); return up;
+  const q = sprite(single ? a.beast : `${art(a.beast)}_${back ? 'b' : 'f'}${pose}`, px); g.save(); g.globalAlpha = i.alpha ?? 1; g.translate(i.sx + side, i.sy - up); const z = a.size || (a.boss ? 1.4 : 1); if (AURA[a.beast]) { const [c0, c1] = AURA[a.beast], f = g.createRadialGradient(0, -34 * z, 6, 0, -34 * z, 62 * z); f.addColorStop(0, c0); f.addColorStop(1, c1); g.fillStyle = f; g.beginPath(); g.arc(0, -34 * z, 62 * z, 0, 7); g.fill(); } g.scale((flip ? -1 : 1) * z, z); g.rotate(-tilt); g.scale(w, h); g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, q.x, q.y, q.w, q.h); g.restore(); return up;
 }
-const tall = a => a.beast ? { slime: 46, wolf: 66, goblin: 82, slinger: 82, wisp: 70, golem: 118, automaton: 108, bubbleback: 66, sporecap: 66, mossfang: 98, cloudray: 96, ember_mite: 54, lantern_wisp: 92, thornhorn: 96, ironjaw: 108 }[a.beast] : 112;
+const tall = a => a.beast ? (a.size || (a.boss ? 1.4 : 1)) * ({ wolf_dire: 66, wolf_fire: 66, wolf_frost: 66, wolf_shadow: 66, slime: 46, wolf: 66, goblin: 82, slinger: 82, wisp: 70, golem: 118, automaton: 108, bubbleback: 66, sporecap: 66, mossfang: 98, cloudray: 96, ember_mite: 54, lantern_wisp: 92, thornhorn: 96, ironjaw: 108 }[a.beast]) : 112;
 /** Life above the head, with a dot for every state. */
 export function bar(g, i, max, chosen, name, z) {
   const { a } = i, W = 46, x = i.sx - W / 2, y = i.sy - tall(a) - 10, wild = a.beast && !a.owner; if (a.hp < max || chosen) { g.fillStyle = DARK; g.fillRect(x - 2, y - 2, W + 4, 9); g.fillStyle = '#efe3c8'; g.fillRect(x, y, W, 5); g.fillStyle = wild ? '#d2452f' : '#3f9a5a'; g.fillRect(x, y, W * clamp(a.hp / max, 0, 1), 5); }

@@ -2,7 +2,7 @@
 // the renderer, the placeholders, the importer (tools/art.mjs) and the
 // templates (tools/templates.mjs). Pixel values are for the SOURCE image.
 // `scale` = logical map pixels per source pixel. Terrain diamond = 128 x 64 logical.
-const cells = (names, extra = {}) => names.map(([name, scale, h]) => ({ name, scale, h, ...extra }));
+const cells = (names, extra = {}) => names.map(([name, scale, h, y]) => ({ name, scale, h, y, ...extra }));
 
 export const ART = [
   { id: 'meadow', kind: 'texture', size: [1024, 1024], scale: .5, use: 'Grass ground' },
@@ -36,6 +36,11 @@ export const ART = [
   { id: 'cave_mouth', kind: 'sprite', house: true, batch: 6, size: [1536, 1536], scale: .3, anchor: [768, 1100], footprint: [3, 2], h: 170, use: 'Dungeon entrance in a mossy rock, dark arch, two old lanterns' },
   { id: 'interiors_05', kind: 'sheet', batch: 6, size: [1536, 1024], cell: 512, anchor: [256, 360], use: 'Dungeon rooms', cells: cells([['pillar', .4, 110], ['crystal', .34, 80], ['chest_open', .34, 56]]) },
   { id: 'interiors_06', kind: 'texture', batch: 6, size: [1024, 1024], scale: .5, use: 'Dungeon floor, worn flagstones' },
+  // Batch 07.
+  { id: 'field_kit', kind: 'sheet', batch: 7, size: [1536, 1536], cell: 512, anchor: [256, 432], use: 'Ore, herb and field', cells: cells([['ore_rock', .27, 74], ['herb', .13, 36], ['plot_dry', .27, 30, 320], ['plot_wet', .27, 30, 320], ['sprout', .16, 24], ['carrot_young', .18, 34], ['carrot_ripe', .2, 44], ['wheat_young', .2, 50], ['wheat_ripe', .22, 72]]) },
+  ...[['goods', ['iron_ore', 'iron_bar', 'stone', 'wood', 'shard', 'herb_red', 'pick', 'hatchet', 'rod']], ['goods_02', ['hoe', 'saddle', 'seed_carrot', 'seed_wheat', 'carrot', 'wheat', 'carp', 'trout', 'moonfish']], ['goods_03', ['jerky', 'fish_grilled', 'stew', 'feast', 'potion_blue', 'tonic', 'core_fire', 'core_frost', 'core_shadow']]].map(([id, names]) => ({ id, kind: 'sheet', batch: 7, size: [1536, 1536], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(names.map(n => ['icon/' + n, .085, 32])) })),
+  { id: 'goods_04', kind: 'sheet', batch: 7, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(['sword_iron', 'dagger_iron', 'bow_long', 'shield_iron'].map(n => ['icon/' + n, .085, 32])) },
+  ...['wolf_dire', 'wolf_fire', 'wolf_frost', 'wolf_shadow'].map(id => ({ id, haze: [90, 230], kind: 'sheet', batch: 7, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Creature, six poses', cells: cells(['f0', 'f1', 'f2', 'b0', 'b1', 'b2'].map(k => [id + '_' + k, .22, 64])) })),
   // Batch 02. Icons double as the thing lying on the ground.
   ...[['starter_gear', ['sword_rusty', 'buckler', 'pack_canvas', 'potion_red', 'staff_ash', 'bow_short']], ['starter_gear_02', ['tunic_worn', 'trousers_patched', 'boots_worn', 'boots_travel', 'cloak_moss', 'cloak_teal']], ['starter_gear_03', ['hood_leaf', 'gloves_hide', 'ring_brass', 'bread', 'coins', 'dagger']]]
     .map(([id, names]) => ({ id, kind: 'sheet', batch: 2, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(names.map(n => ['icon/' + n, .085, 32])) })),
@@ -49,6 +54,6 @@ const DRIFT = { cottage: [-5, 26], blanket: [30, -15] };
 /** Creatures whose feet were painted above or below the guide line. */
 for (const [id, front, back] of [['goblin', [32, 32, 32], [28, 26, 26]], ['sporecap', [26, 26, 20], [12, 8, 0]], ['ironjaw', [32, 32, 20], [36, 32, 28]], ['bubbleback', [0, -8, 0], [-14, -46, -14]], ['ember_mite', [0, -6, 0], [-28, -46, -40]], ['wolf', [0, 0, -20], [6, -14, 0]]]) [front, back].forEach((row, b) => row.forEach((y, n) => { DRIFT[`${id}_${'fb'[b]}${n}`] = [0, y]; }));
 for (const a of ART) {
-  if (a.kind === 'sheet') a.cells.forEach((c, i) => { SPRITES[c.name] = { art: a.id, rect: [i % 3 * a.cell, Math.floor(i / 3) * a.cell, a.cell, a.cell], anchor: a.anchor.map((v, j) => v + (DRIFT[c.name]?.[j] || 0)), scale: c.scale, h: c.h }; });
+  if (a.kind === 'sheet') a.cells.forEach((c, i) => { SPRITES[c.name] = { art: a.id, rect: [i % 3 * a.cell, Math.floor(i / 3) * a.cell, a.cell, a.cell], anchor: [a.anchor[0], c.y || a.anchor[1]].map((v, j) => v + (DRIFT[c.name]?.[j] || 0)), scale: c.scale, h: c.h }; });
   if (a.kind === 'sprite') SPRITES[a.name || a.id] = { art: a.id, rect: [0, 0, ...a.size], anchor: a.anchor.map((v, i) => v + (DRIFT[a.id]?.[i] || 0)), scale: a.scale, h: a.h || 200, fade: a.fade };
 }

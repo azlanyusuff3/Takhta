@@ -22,5 +22,5 @@ export function hamletGround(seed, x, y) {
 /** Places outside that people go to, as [x, y, dir]. */
 export function outdoors(seed, spot) {
   const h = hamletOf(seed), b = bridgeAt(seed, 0, 0), at = k => h.plots.find(p => p.key === k), g = at('guild'), c = at('cottage_1'), f = at('cottage_3');
-  return { front: [g.x + g.w / 2 + 1, g.y + g.d + .8, 'SW'], garden: [c.x + .7, c.y + c.d + 1, 'SW'], field: [f.x + f.w + 1.6, f.y + f.d - 1, 'SE'], bank: [b.x + 3, b.y1 + 1.3, 'NE'], yard: [g.x + .7, g.y + g.d + 1, 'SE'], trail: [laneX(seed, 0, 0, h.y0 + .6), h.y0 + .6, 'NE'], lane: [laneX(seed, 0, 0, h.y0 + 12.5), h.y0 + 12.5, 'SW'] }[spot];
+  return { front: [g.x + g.w / 2 + 1, g.y + g.d + .8, 'SW'], garden: [c.x + .7, c.y + c.d + 1, 'SW'], field: [f.x + f.w + 1.6, f.y + f.d - 1, 'SE'], pasture: [f.x + f.w + 4.5, f.y + f.d + 1.6, 'SW'], bank: [b.x + 3, b.y1 + 1.3, 'NE'], yard: [g.x + .7, g.y + g.d + 1, 'SE'], trail: [laneX(seed, 0, 0, h.y0 + .6), h.y0 + .6, 'NE'], lane: [laneX(seed, 0, 0, h.y0 + 12.5), h.y0 + 12.5, 'SW'] }[spot];
 }

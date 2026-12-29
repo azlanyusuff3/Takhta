@@ -62,7 +62,7 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 | 04 Combat | combat system, status | commands, `roll` streams, tick order |
 | 05 Guild | done | |
 | 06 Party, dungeons | done | |
-| 07 Crafting, familiars | recipes, creatures as people with a kind | item owners, events for growth |
+| 07 Crafting, familiars | done | |
 | 08 Kingdom Mode | land claims, building commands, second control set | `views.js`, `land`, commands. The view opens when the player's person owns land |
 | 09 Economy | goods movement, wages, prices | building stock from 03, so a shop has one inventory in both views |
 | 10 Diplomacy | relations, treaties, dated memories | factions, events |
@@ -78,6 +78,8 @@ Stores that exist now but stay empty until their batch: `land`. `factions` holds
 **The guild (Batch 05).** `src/data/guild.js` holds ranks, trials, titles, sponsors and stories; `src/sim/quests.js` the board and rivals; `src/sim/guild.js` commands, trials, lessons and the daily events. A quest carries its pay from the moment it is pinned up. `settleQuest` is the only place that pays, and it removes the quest in the same step, so a bounty cannot be claimed twice. Titles earned, promotion criteria and ranking are worked out, never stored. Training constructs use the lair key `trial` and fight only the player.
 
 **Dungeons and the band (Batch 06).** `src/world/dungeons.js` lays out four dungeons as a pure function of the seed; a save holds only pressure, cleared rooms and opened chests. Their rooms use the same far strip as interiors, from slot 1000 on, with a gate to the next room. Creatures in a room are an ordinary den named `dg0:1`; an outbreak is the den `break`. The band is a faction of kind `band`; `src/sim/bond.js` answers who follows, `src/sim/dungeon.js` does the rest. Rooms are drawn from a copy counted from their own corner, because a canvas loses precision a million tiles out.
+
+**Work and familiars (Batch 07).** `src/data/craft.js` holds nodes, fish, crops, recipes, runes and creature families. `src/sim/craft.js` keeps work in progress as `pose.job` on the actor; only `finishJob` spends and gives, in one step, so stopping early costs nothing and copies nothing. `w.pets` holds a creature's identity (family, form, trust, wins); its actor comes and goes. `w.plots` holds tilled ground and grows by the daily event.
 
 **Distant places.** Actors near the player run every tick. From Batch 03, a settlement out of range should be advanced by events, with the time it was last settled stored on it, and brought up to date once on approach. The simulation has no DOM access, so it can move into a worker if profiling ever calls for it.
 

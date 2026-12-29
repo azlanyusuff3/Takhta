@@ -6,14 +6,26 @@ The game is playable with simple shapes in all these places, so nothing waits.
 
 People, clothes, hand-held things and their fighting poses are 3D and made by Claude: **do not paint any person.** Warnings on the ground, numbers and button signs are drawn by the game.
 
-## Batch 06 · Dungeons
+**Rules for every image here:** exact size in pixels. Light from the upper left, thin umber contour, matte gouache, as in the approved trees and cottage. No letters, guide lines, cell borders or cast shadow. Background fully transparent (alpha 0) or flat `#FF00FF`, never a pale mist. Each thing stays inside its own 512 cell with at least 24 pixels free all round. Cells run left to right, then down. After uploading, open the file from GitHub once to see that it is whole.
 
-Three images, saved as `art/source/06/<file>.png`.
+## Batch 06 · one image again
 
-Rules (the floor alone is fully opaque): light from the upper left, thin umber contour, matte gouache, as in the approved trees and cottage. No letters, no guide lines, no cast shadow. **Background fully transparent (alpha 0), or flat `#FF00FF`**: several Batch 04 images had a pale mist and grid lines that had to be removed.
+`art/source/06/cave_mouth.png`, 1536 x 1536, [guide](art/templates/06/cave_mouth.png). The painting looked right but the uploaded file is damaged: everything after its first 360 kB is unreadable. Please upload it again. Dungeon entrance: one free-standing mound of mossy boulders and old cut stone, a black arch exactly on the red outline, two small lit lanterns, roots and a few ferns.
 
-| # | File | Size | What | Guide |
-|---|---|---|---|---|
-| 1 | `cave_mouth.png` | 1536 x 1536 | Dungeon entrance: mossy boulders and old cut stone, a black arch exactly on the red outline, two small lit lanterns, roots and a few ferns | [guide](art/templates/06/cave_mouth.png) |
-| 2 | `interiors_05.png` | 1536 x 1024, cells of 512 | Cell 1: worn stone pillar. Cell 2: cluster of blue-green crystals. Cell 3: the wooden chest of `interiors_02`, lid open and empty. Other cells empty | [guide](art/templates/06/interiors_05.png) |
-| 3 | `interiors_06.png` | 1024 x 1024 | Seamless floor of worn grey-violet flagstones with a little moss in the joints, opaque, tiles in both directions | [guide](art/templates/06/interiors_06.png) |
+## Batch 07 · Crafting and familiars
+
+Nine images, saved as `art/source/07/<file>.png`. Guides in `art/templates/07/`.
+
+| # | File | Size | Cells |
+|---|---|---|---|
+| 1 | `field_kit.png` | 1536 x 1536 | Seen from the game's camera, standing on the guide's mark: grey rock with rust-orange ore; red-berried herb; dry tilled plot; wet, darker tilled plot; sprouts; young carrots; ripe carrots; young wheat; ripe golden wheat |
+| 2 | `goods.png` | 1536 x 1536 | Icons: iron ore, iron bar, stone, wood, blue-green crystal shard, bunch of red herbs, pickaxe, hatchet, fishing rod |
+| 3 | `goods_02.png` | 1536 x 1536 | Icons: hoe, saddle, bag of carrot seed, bag of wheat seed, carrot, sheaf of wheat, carp, trout, pale glowing moonfish |
+| 4 | `goods_03.png` | 1536 x 1536 | Icons: jerky, grilled fish, bowl of stew, festive platter, blue potion, green tonic, fire core, frost core, shadow core |
+| 5 | `goods_04.png` | 1536 x 1024 | Icons: iron sword, iron dagger, longbow, iron shield; last two cells empty |
+| 6 | `wolf_dire.png` | 1536 x 1024 | Large, scarred, dark grey dire wolf with a heavy mane |
+| 7 | `wolf_fire.png` | 1536 x 1024 | Ember wolf: russet and charcoal, glowing orange in the mane and tail |
+| 8 | `wolf_frost.png` | 1536 x 1024 | Frost wolf: white and ice blue, small ice crystals on the back |
+| 9 | `wolf_shadow.png` | 1536 x 1024 | Shadow wolf: near-black violet, pale violet eyes, smoky tail tip with a hard edge |
+
+Wolves: the same six poses, size and feet as the approved `art/source/04/wolf.png`. Top row from the front: standing, coiled before a leap, leaping. Bottom row the same three from behind. No rider and no saddle.

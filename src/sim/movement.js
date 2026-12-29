@@ -5,6 +5,7 @@ import { cross, onSill } from './places.js';
 import { getUp } from './village.js';
 import { slowed } from './battle.js';
 import { DELVE } from './dungeon.js';
+import { PETS } from '../data/craft.js';
 import { follows } from './bond.js';
 
 export const WALK = 2.6;          // tiles per second
@@ -35,7 +36,7 @@ export function movement(w, sim) {
   for (const id in w.actors) {
     const a = w.actors[id], s = sim.steer[id]; let went = 0; if (a.beast || a.move || id !== w.player.actor && follows(w, a.person) || a.pose?.act === 'down' || a.foe && (id === w.player.actor ? a.auto && !s && !a.order : true)) continue; if (!s && !a.order) { a.moving = false; a.step = 0; continue; }
     if (a.pose) getUp(w, a, sim);
-    const v = WALK * DT * (sim.pace[a.person] ??= pace(w, a.person)) * slowed(w, a);
+    const v = WALK * DT * (sim.pace[a.person] ??= pace(w, a.person)) * slowed(w, a) * (a.riding ? PETS.speed : 1);
     if (s) { if (a.order) finishOrder(w, a); went = moveBody(sim.land, a, s.x * v, s.y * v); }
     else if (a.order) went = follow(w, sim, a, w.orders[a.order], v);
     const h = went && sim.land.inside(a.x, a.y); if (h?.cave && id === w.player.actor && h.kind.gate !== null && a.y - h.oy < .34 && Math.abs(a.x - h.ox - h.kind.gate) < .55) { if (DELVE.deeper(sim, { actor: id }).ok) continue; } if (h && onSill(h, a)) { const o = w.orders[a.order]; if (s || !o || o.goal !== undefined || o.i >= o.path.length - 1) { cross(w, a, h, false); continue; } }

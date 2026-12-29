@@ -2,6 +2,7 @@
 import { BEASTS, EVOLVE, HIDDEN, PATHS, levelOf } from '../data/combat.js';
 import { ITEMS } from '../data/items.js';
 import { CLASSES } from '../data/people.js';
+import { FINE } from '../data/craft.js';
 import { LESSON, TITLES } from '../data/guild.js';
 import { RESIDENT } from '../data/village.js';
 import { attributes, wornBy } from './person.js';
@@ -11,9 +12,9 @@ export const body = (x, y, more) => ({ x, y, dir: 'SW', step: 0, moving: false, 
 export const levelOfActor = (w, a) => a.beast ? a.lv : levelOf(w.people[a.person].xp);
 /** The most this body can have, and how hard it is to hurt. Remembered until belongings or level change. */
 export function vitals(w, sim, a) {
-  const old = sim.vital[a.id]; if (old) return old; if (a.beast) { const B = BEASTS[a.beast]; return sim.vital[a.id] = { hp: Math.round(B.hp * (1 + .22 * (a.lv - 1)) * (a.boss ? 2.6 : 1)), sp: 100, mp: 100, guard: 0, at: null, lv: a.lv }; }
-  const p = w.people[a.person], at = attributes(p), lv = levelOf(p.xp); let guard = 0; for (const i of Object.values(wornBy(w, a.person))) guard += ITEMS[i.kind].guard || 0; if (p.guild?.sponsor === 'borin') guard += 2;
-  return sim.vital[a.id] = { hp: 30 + at.vit * 7 + (lv - 1) * 6 + 3 * Object.keys(p.deeds).length, sp: 50 + at.agi * 4 + at.vit * 2 + (lv - 1) * 2, mp: 14 + at.mind * 4 + at.will * 3 + (lv - 1) * 3 + (TITLES[p.guild?.title]?.mp || 0), guard, at, lv };
+  const old = sim.vital[a.id]; if (old) return old; if (a.beast) { const B = BEASTS[a.beast]; return sim.vital[a.id] = { hp: Math.round(B.hp * (1 + .22 * (a.lv - 1)) * (a.boss ? 2.6 : 1) * (a.might || 1)), sp: 100, mp: 100, guard: 0, at: null, lv: a.lv }; }
+  const p = w.people[a.person], at = attributes(p), lv = levelOf(p.xp); let guard = 0, edge = 1; for (const [slot, i] of Object.entries(wornBy(w, a.person))) { guard += (ITEMS[i.kind].guard || 0) + (i.fine && slot !== 'main' ? FINE.guard : 0); if (slot === 'main') edge = (ITEMS[i.kind].power || 1) * (i.fine ? FINE.power : 1); } if (p.guild?.sponsor === 'borin') guard += 2;
+  return sim.vital[a.id] = { hp: 30 + at.vit * 7 + (lv - 1) * 6 + 3 * Object.keys(p.deeds).length, sp: 50 + at.agi * 4 + at.vit * 2 + (lv - 1) * 2, mp: 14 + at.mind * 4 + at.will * 3 + (lv - 1) * 3 + (TITLES[p.guild?.title]?.mp || 0), guard, at, lv, edge };
 }
 export function gripOf(w, a) {
   if (a.beast) return null; const p = w.people[a.person], main = wornBy(w, a.person).main?.kind || (p.who && (RESIDENT[p.who].tool || CLASSES[p.cls].main)), hold = main ? ITEMS[main].hold : 'fist'; return hold === 'staff' && p.cls === 'monk' ? 'pole' : hold;

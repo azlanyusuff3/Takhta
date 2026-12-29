@@ -5,6 +5,7 @@ import '../sim/nature.js';
 import '../sim/village.js';
 import '../sim/guild.js';
 import { openDungeons, openGuild } from '../sim/quests.js';
+import { CROPS, FAMILIES, RECIPES, RUNES } from '../data/craft.js';
 import { COMPANIONS, DUNGEONS, MOST, ROLES, RULES } from '../data/dungeon.js';
 import { KINDS, RANKS, SPONSORS, TALE, TITLES, TRIALS } from '../data/guild.js';
 import { BUILDINGS, RESIDENT, WORK } from '../data/village.js';
@@ -34,6 +35,8 @@ export const MIGRATIONS = {
   /** Batch 05: the guild opens, the academy is built and new faces move in. */
   4(w) { Object.assign(w, { quests: {}, trial: null }); settle(w); makeRoom(w); openGuild(w); return w; },
   /** Batch 06: dungeons open in the hills. Whoever stands where an entrance now is steps aside. */
+  /** Batch 07: ore, herbs, fields and creatures that live with people. The guild's own people keep their beds. */
+  6(w) { Object.assign(w, { pets: {}, plots: {} }); return w; },
   5(w) { Object.assign(w, { dungeons: {}, breakout: null }); openDungeons(w); makeRoom(w); return w; },
 };
 export class SaveError extends Error { constructor(code, detail = '') { super(code + (detail ? ': ' + detail : '')); this.code = code; } }
@@ -55,12 +58,12 @@ export function problem(w) {
   if (!Number.isInteger(w.seed) || w.seed < 0 || typeof w.seedText !== 'string' || typeof w.name !== 'string') return 'seed';
   if (!isObj(w.clock) || !tick(w.clock.tick) || !SPEEDS.includes(w.clock.speed) || typeof w.clock.paused !== 'boolean') return 'clock';
   if (!Number.isInteger(w.nextId) || w.nextId < 1) return 'nextId';
-  for (const k of ['rolls', 'people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders', 'quests', 'dungeons', 'lairs', 'shots', 'edits', 'player', 'views']) if (!isObj(w[k])) return k;
+  for (const k of ['rolls', 'people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders', 'quests', 'dungeons', 'pets', 'plots', 'lairs', 'shots', 'edits', 'player', 'views']) if (!isObj(w[k])) return k;
   if (!Object.values(w.rolls).every(tick)) return 'rolls';
   const ids = new Set(), use = id => { const n = +String(id).slice(1); if (ids.has(id) || !Number.isInteger(n) || n < 1 || n >= w.nextId) return false; ids.add(id); return true; };
-  for (const store of ['people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders', 'quests', 'shots']) for (const id in w[store]) if (!isObj(w[store][id]) || w[store][id].id !== id || !use(id)) return `${store} ${id}`;
+  for (const store of ['people', 'actors', 'items', 'places', 'tasks', 'land', 'factions', 'orders', 'quests', 'shots', 'pets', 'plots']) for (const id in w[store]) if (!isObj(w[store][id]) || w[store][id].id !== id || !use(id)) return `${store} ${id}`;
   for (const p of Object.values(w.people)) if (typeof p.name !== 'string' || p.actor && !w.actors[p.actor] || !known(ANCESTRIES, p.ancestry) || !known(ORIGINS, p.origin) || !known(CLASSES, p.cls) || !known(TRAITS, p.trait) || !known(TALENTS, p.talent) || !isObj(p.look) || !Object.keys(LOOK).every(k => tick(p.look[k]) && p.look[k] < LOOK[k]) || !tick(p.gold) || !['F', 'E', 'D', 'C', 'B', 'A', 'S'].includes(p.rank)) return `person ${p.id}`;
-  for (const a of Object.values(w.actors)) if (!pos(a) || (a.beast === undefined ? !known(w.people, a.person) : !known(BEASTS, a.beast) || a.person !== undefined || !tick(a.lv) || !isObj(a.tally) || (a.owner === undefined ? !w.lairs[a.lair]?.out?.includes(a.id) : !known(w.people, a.owner) || !tick(a.until))) || !['SW', 'SE', 'NE', 'NW'].includes(a.dir) || !num(a.step) || a.order && w.orders[a.order]?.actor !== a.id) return `actor ${a.id}`;
+  for (const a of Object.values(w.actors)) if (!pos(a) || (a.beast === undefined ? !known(w.people, a.person) : !known(BEASTS, a.beast) || a.person !== undefined || !tick(a.lv) || !isObj(a.tally) || (a.owner === undefined ? !w.lairs[a.lair]?.out?.includes(a.id) : !known(w.people, a.owner) || !(tick(a.until) || a.pet && w.pets[a.pet]?.actor === a.id))) || !['SW', 'SE', 'NE', 'NW'].includes(a.dir) || !num(a.step) || a.order && w.orders[a.order]?.actor !== a.id) return `actor ${a.id}`;
   for (const o of Object.values(w.orders)) if (w.actors[o.actor]?.order !== o.id || o.kind !== 'move' || !Array.isArray(o.path) || !o.path.every(p => Array.isArray(p) && p.length === 2 && p.every(num)) || !tick(o.i) || !tick(o.stuck) || o.goal !== undefined && typeof o.goal !== 'string' || o.door !== undefined && !known(w.places, o.door)) return `order ${o.id}`;
   const has = (o, k) => known(o, k), act = ['sit', 'sleep', 'work', 'down'], count = o => isObj(o) && Object.values(o).every(tick);
   for (const p of Object.values(w.people)) if (!tick(p.xp) || !tick(p.stage) || p.stage > 2 || p.secret !== null && !has(HIDDEN, p.secret) || !count(p.uses) || !Object.keys(p.uses).every(k => has(ABILITIES, k)) || !count(p.deeds) || !Object.keys(p.deeds).every(k => DEEDS.includes(k)) || !count(p.beaten) || !Object.keys(p.beaten).every(k => has(BEASTS, k)) || !tick(p.wins) || !count(p.spar)) return `person ${p.id}`;
@@ -69,6 +72,12 @@ export function problem(w) {
   for (const s of Object.values(w.shots)) if (!pos(s) || !num(s.n) || !(s.k === 'basic' ? has(WEAPONS, s.grip) : has(ABILITIES, s.k)) || !(s.zone ? tick(s.at) && tick(s.left) && num(s.r) : num(s.vx) && num(s.vy) && tick(s.until) && Array.isArray(s.seen))) return `shot ${s.id}`;
   for (const p of Object.values(w.people)) { const g = p.guild; if (p.lessons !== undefined && !tick(p.lessons) || p.lessonDay !== undefined && !tick(p.lessonDay) || g !== undefined && !(isObj(g) && [g.since, g.rep, g.jobs, g.retry, g.last].every(tick) && count(g.kinds) && Object.keys(g.kinds).every(k => KINDS.includes(k)) && (g.title === null || has(TITLES, g.title)) && (g.sponsor === null || has(SPONSORS, g.sponsor)) && count(g.tales) && Object.keys(g.tales).every(k => has(TALE, k) && g.tales[k] <= TALE[k].steps.length) && Array.isArray(g.log) && g.log.length < 9 && g.log.every(l => isObj(l) && tick(l.d) && (l.k === 'trial' || KINDS.includes(l.k)) && RANKS.includes(l.r) && (!l.w || has(BEASTS, l.w) || has(ITEMS, l.w))))) return `person ${p.id}`; }
   for (const [k, d] of Object.entries(w.dungeons)) if (!DUNGEONS.some(D => D.key === k) || !isObj(d) || typeof d.found !== 'boolean' || !tick(d.pressure) || d.pressure > 100 || !tick(d.warned) || !tick(d.back) || !count(d.clear) || !count(d.open)) return `dungeon ${k}`;
+  for (const p of Object.values(w.pets)) { const F = has(FAMILIES, p.family) && FAMILIES[p.family].forms; if (!F || !has(F, p.form) || typeof p.name !== 'string' || ![p.trust, p.wins, p.xp, p.born, p.restUntil].every(tick) || p.trust > 100 || !num(p.fed) || !['with', 'pasture'].includes(p.place) || p.actor !== null && w.actors[p.actor] && w.actors[p.actor].pet !== p.id || !Array.isArray(p.parents)) return `pet ${p.id}`; }
+  if (Object.values(w.pets).filter(p => p.place === 'with').length > 1) return 'pets';
+  for (const p of Object.values(w.plots)) if (!pos(p) || p.crop !== null && !has(CROPS, p.crop) || !num(p.grown) || p.grown < 0 || typeof p.wet !== 'boolean') return `plot ${p.id}`;
+  for (const i of Object.values(w.items)) if (i.rune !== undefined && !has(RUNES, i.rune) || i.fine !== undefined && i.fine !== true) return `item ${i.id}`;
+  for (const p of Object.values(w.people)) if (p.craft !== undefined && !count(p.craft)) return `person ${p.id}`;
+  for (const a of Object.values(w.actors)) { const j = a.pose?.job; if (a.riding && !has(w.pets, a.riding) || j !== undefined && !(isObj(j) && (j.k === 'craft' ? has(RECIPES, j.recipe) : j.k === 'rune' ? has(RUNES, j.rune) && typeof j.item === 'string' : j.k === 'mine' ? has(w.dungeons, j.key) && tick(j.n) : j.k === 'fish' ? tick(j.bite) : ['gather', 'till'].includes(j.k) && pos(j)))) return `actor ${a.id}`; }
   if (w.breakout !== null && !(isObj(w.breakout) && has(w.dungeons, w.breakout.key) && tick(w.breakout.since) && has(w.lairs, 'break'))) return 'breakout';
   for (const p of Object.values(w.people)) if (['bond', 'bondDay', 'hurtUntil'].some(k => p[k] !== undefined && !tick(p[k]))) return `person ${p.id}`;
   for (const f of Object.values(w.factions)) if (f.kind === 'band') { if (f.leader !== w.player.person || !Array.isArray(f.members) || !f.members.length || f.members.length > MOST || !f.members.every(m => has(w.people, m) && has(COMPANIONS, w.people[m].who) && ROLES.includes(f.roles?.[m])) || !RULES.includes(f.rule) || f.trip !== null && !(isObj(f.trip) && has(w.dungeons, f.trip.key) && tick(f.trip.potions) && (f.trip.lost === null || tick(f.trip.lost)))) return `faction ${f.id}`; } else if (f.kind !== 'party' || typeof f.key !== 'string' || !Array.isArray(f.members) || !f.members.length || !f.members.every(m => has(w.people, m) && w.people[m].guild) || !f.members.includes(f.leader) || !tick(f.loyal) || f.quest !== null && !(has(w.quests, f.quest) && w.quests[f.quest].taken[f.id])) return `faction ${f.id}`;

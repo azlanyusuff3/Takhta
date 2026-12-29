@@ -5,13 +5,14 @@ import { routine } from './routine.js';
 import { battle } from './battle.js';
 import { getUp, rest } from './village.js';
 import { band } from './dungeon.js';
+import { pets } from './pets.js';
 import { guild } from './guild.js';
 import { load } from './person.js';
 import './nature.js';
 
 /** Systems run in this order on every tick. Later batches add theirs here
  *  (schedules, combat, economy...). None may touch the DOM, camera or real time. */
-export const SYSTEMS = [routine, movement, band, battle, guild, rest];
+export const SYSTEMS = [routine, movement, band, battle, guild, pets, rest];
 
 /** Runs one world. The only thing that advances world.clock.tick. */
 export class Sim {

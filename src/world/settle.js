@@ -1,6 +1,7 @@
 // Puts the first hamlet, its people and their goods into a world, once: for a new world, or when an older save is opened.
 import { BUILDINGS, RESIDENTS } from '../data/village.js';
 import { DAY_TICKS, readClock } from '../core/clock.js';
+import { ITEMS } from '../data/items.js';
 import { DEFAULT_LOOK } from '../data/people.js';
 import { schedule } from '../sim/events.js';
 import { spotOf, take } from '../sim/places.js';
@@ -27,10 +28,10 @@ export function settle(w) {
 }
 /** Food and drink lie in one pile, everything else piece by piece. */
 export function stockUp(w, place, kind, n) {
-  const pile = STACKS.has(kind) && Object.values(w.items).find(i => i.at.place === place.id && i.kind === kind); if (pile) { pile.n += n; return; }
-  if (STACKS.has(kind)) addItem(w, kind, { place: place.id }, n); else for (let i = 0; i < n; i++) addItem(w, kind, { place: place.id }, 1, DYED.has(kind) ? (place.slot + i * 3 + w.nextId) % 6 : undefined);
+  const heap = !!ITEMS[kind].stack, pile = heap && Object.values(w.items).find(i => i.at.place === place.id && i.kind === kind); if (pile) { pile.n += n; return; }
+  if (heap) addItem(w, kind, { place: place.id }, n); else for (let i = 0; i < n; i++) addItem(w, kind, { place: place.id }, 1, DYED.has(kind) ? (place.slot + i * 3 + w.nextId) % 6 : undefined);
 }
-const STACKS = new Set(['bread', 'potion_red']), DYED = new Set(['tunic_worn', 'shirt_linen', 'dress_linen']);
+const DYED = new Set(['tunic_worn', 'shirt_linen', 'dress_linen']);
 /** Older saves: nobody and nothing may end up inside a new wall. */
 export function makeRoom(w) {
   const land = new Land(w), move = o => { if (land.free(o.x, o.y)) return; for (let r = .5; r < 12; r += .5) for (let i = 0; i < 16; i++) { const x = o.x + r * SPIRAL[i][0], y = o.y + r * SPIRAL[i][1]; if (land.free(x, y) && !land.onBridge(x, y)) { o.x = x; o.y = y; return; } } };

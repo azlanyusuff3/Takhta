@@ -43,8 +43,9 @@ export function spawnPoint(seed) { const b = bridgeAt(seed, 0, 0), y = b.y1 + 3.
 
 /** kind: solid radius (0 = walk through), clear = the player can cut it back. */
 export const PROPS = {
-  oak_a: { r: .24 }, oak_b: { r: .24 }, bramble: { r: .3, clear: true }, rock_large: { r: .36 }, rock_small: { r: .2 }, log: { r: .3 },
+  oak_a: { r: .24 }, oak_b: { r: .24 }, bramble: { r: .3, clear: true }, rock_large: { r: .36 }, rock_small: { r: .2 }, log: { r: .3, gather: true },
   reeds: { r: 0 }, cattail: { r: 0 }, bank_rock: { r: .28 }, driftwood: { r: 0, flat: true }, pebbles: { r: 0, flat: true }, lily: { r: 0, flat: true },
+  ore_rock: { r: .36, gather: true }, herb: { r: 0, gather: true },
   flower_white: { r: 0, flat: true }, flower_violet: { r: 0, flat: true }, tuft: { r: 0, flat: true }, tall_grass: { r: 0, flat: true }, clover: { r: 0, flat: true }, mushrooms: { r: 0, flat: true },
 };
 const pick = (list, h) => list[Math.floor(h * list.length)];
@@ -67,8 +68,9 @@ function propAt(seed, tx, ty, spawn) {
     const tree = wood > .56 ? .26 : .03;
     if (h < tree) return make(h2 < .6 ? 'oak_a' : 'oak_b');
     if (h < tree + (wood > .48 ? .07 : .012)) return make('bramble');
-    if (h < tree + .085) return make(h2 < .3 ? 'rock_large' : h2 < .8 ? 'rock_small' : 'log');
+    if (h < tree + .085) return make(h2 < .3 ? hash(seed, tx, ty, 700) < .45 ? 'ore_rock' : 'rock_large' : h2 < .8 ? 'rock_small' : 'log');
   }
+  if (h > .775 && h < .787) return make('herb');
   if (h > .78) return make(wood > .56 ? pick(['tuft', 'tall_grass', 'mushrooms'], h2) : pick(['tuft', 'tuft', 'clover', 'flower_white', 'flower_violet', 'tall_grass'], h2));
   return null;
 }

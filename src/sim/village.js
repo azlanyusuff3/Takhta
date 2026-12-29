@@ -15,6 +15,8 @@ import { carry } from './battle.js';
 import { bond } from './bond.js';
 import { BOND } from '../data/dungeon.js';
 import { learned } from './guild.js';
+import { petsMorning } from './pets.js';
+import { finishJob, grow } from './craft.js';
 import { onCleared } from './quests.js';
 
 export const TALK = 1.7;
@@ -88,12 +90,13 @@ HANDLERS.taskdue = (w, { task }, sim) => { const t = w.tasks[task]; if (t) { end
 /** Six in the morning: shelves are topped up out of the till, other customers leave a little money, people get their share. */
 HANDLERS.morning = (w, _, sim) => {
   schedule(w, DAY_TICKS, 'morning', {}); const day = today(w);
-  for (const h of sim.land.houses) { const p = h.place; if (!h.kind.stock) continue; p.gold = Math.max(p.gold, Math.min(60, p.gold + 5)); for (const [kind, want] of Object.entries(h.kind.stock)) { const have = Object.values(w.items).reduce((n, i) => n + (i.at.place === p.id && i.kind === kind ? i.n : 0), 0), daily = kind === 'bread' ? 8 : kind === 'potion_red' ? 1 : day % 3 === 0 ? 1 : 0, cost = Math.max(1, Math.floor(ITEMS[kind].worth * .5)); let n = 0; while (n < daily && have + n < want && (kind === 'bread' || p.gold >= cost + 12)) { if (kind !== 'bread') p.gold -= cost; n++; } if (n) stockUp(w, p, kind, n); } }
+  for (const h of sim.land.houses) { const p = h.place; if (!h.kind.stock) continue; p.gold = Math.max(p.gold, Math.min(60, p.gold + 5)); for (const [kind, want] of Object.entries(h.kind.stock)) { const have = Object.values(w.items).reduce((n, i) => n + (i.at.place === p.id && i.kind === kind ? i.n : 0), 0), daily = kind === 'bread' || kind.startsWith('seed_') ? 8 : kind === 'potion_red' ? 1 : day % 3 === 0 ? 1 : 0, cost = Math.max(1, Math.floor(ITEMS[kind].worth * .5)); let n = 0; while (n < daily && have + n < want && (kind === 'bread' || p.gold >= cost + 12)) { if (kind !== 'bread') p.gold -= cost; n++; } if (n) stockUp(w, p, kind, n); } }
+  grow(w); petsMorning(w);
   for (const p of Object.values(w.people)) if (p.who && p.gold < 40) p.gold += 3;
 };
 /** Sleep and shifts end by the clock. */
 export function rest(w, sim) {
-  for (const id in w.actors) { const a = w.actors[id], p = a.pose; if (!p || p.until === undefined || w.clock.tick < p.until) continue; if (p.act === 'down') { carry(w, sim, a); continue; } a.pose = null; if (id !== w.player.actor) continue; if (p.lesson) { learned(w, sim, w.people[a.person]); continue; } const t = p.task && w.tasks[p.task]; if (t) sim.news.push({ key: 'paid', n: payOut(w, t) }); else sim.news.push({ key: 'woke' }); }
+  for (const id in w.actors) { const a = w.actors[id], p = a.pose; if (!p || p.until === undefined || w.clock.tick < p.until) continue; if (p.act === 'down') { carry(w, sim, a); continue; } a.pose = null; if (id !== w.player.actor) continue; if (p.job) { finishJob(w, sim, a, p.job); continue; } if (p.lesson) { learned(w, sim, w.people[a.person]); continue; } const t = p.task && w.tasks[p.task]; if (t) sim.news.push({ key: 'paid', n: payOut(w, t) }); else sim.news.push({ key: 'woke' }); }
 }
 /** Walking off ends a rest. A shift broken off is not paid. */
 export function getUp(w, a, sim) { const t = a.pose?.task && w.tasks[a.pose.task]; if (t) { endTask(w, t); sim.news.push({ key: 'quit' }); } a.pose = null; }

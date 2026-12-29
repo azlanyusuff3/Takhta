@@ -13,25 +13,27 @@ import { DOWN, FIGHT, figure, ready, FIGURE, BLINK, SIT, SLEEP, STAND, STROKES, 
 import { FURNITURE, RESIDENT } from '../data/village.js';
 import { onGround } from '../data/items.js';
 import { ROOM_Y } from '../world/land.js';
+import { biting, ripe } from '../sim/craft.js';
+import { formOf } from '../sim/pets.js';
 import { wearOf } from '../sim/person.js';
 import { isArt, shadow, sprite, texture, trunk } from './assets.js';
 
-const ARCH = 28, SHADOW = { oak_a: 74, oak_b: 80, bramble: 36, rock_large: 38, rock_small: 21, log: 36, cairn: 18, bank_rock: 29, reeds: 0, cattail: 0 };
+const ARCH = 28, SHADOW = { oak_a: 74, oak_b: 80, bramble: 36, rock_large: 38, rock_small: 21, ore_rock: 38, herb: 12, log: 36, cairn: 18, bank_rock: 29, reeds: 0, cattail: 0 };
 export class Renderer {
   constructor(canvas, camera) { this.cv = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.cam = camera; this.fades = new Map(); this.last = new Map(); this.flash = []; this.opt = { labels: true, debug: false, dpr: 2 }; this.stats = { ms: 0, items: 0 }; this.resize(); }
   setLand(land) { this.land = land; this.ground = new Ground(land); this.fades.clear(); this.last.clear(); this.flash = []; }
   /** Blows and bursts reported by the simulation: shown once. */
   show(list, time) { for (const s of list) this.flash.push({ ...s, born: time }); if (this.flash.length > 90) this.flash.splice(0, this.flash.length - 90); }
   /** Who and what to draw for a person; worked out again only when it may have changed. */
-  spec(w, person, act) {
-    const p = w.people[person], wear = wearOf(w, person); if (act === 'fight' && p.who && !wear.main) { const K = CLASSES[p.cls]; wear.main = RESIDENT[p.who].tool || K.main; if (!RESIDENT[p.who].tool && K.off) wear.off = K.off; } if (act === 'work') wear.main = RESIDENT[p.who]?.tool || 'hammer'; if (act === 'sleep') for (const k of ['main', 'off', 'back', 'pack', 'head']) delete wear[k]; if (act === 'sit' || act === 'work') { delete wear.off; if (act === 'sit') delete wear.main; }
+  spec(w, person, act, tool) {
+    const p = w.people[person], wear = wearOf(w, person); if (act === 'fight' && p.who && !wear.main) { const K = CLASSES[p.cls]; wear.main = RESIDENT[p.who].tool || K.main; if (!RESIDENT[p.who].tool && K.off) wear.off = K.off; } if (act === 'work') { wear.main = tool || RESIDENT[p.who]?.tool || 'hammer'; if (tool === 'none') delete wear.main; } if (act === 'sleep') for (const k of ['main', 'off', 'back', 'pack', 'head']) delete wear[k]; if (act === 'sit' || act === 'work') { delete wear.off; if (act === 'sit') delete wear.main; }
     return { ancestry: p.ancestry, look: p.look, wear };
   }
   /** What to draw for one body at (sx, sy). */
   body(w, a, time, at) {
     const now = w.clock.tick; if (a.beast) return { a, tick: now, beast: a.beast, ...at };
-    const act = a.pose?.act, n = +a.id.slice(1), fights = !act && (a.move || a.foe), frame = act === 'down' ? DOWN : a.move ? this.blow(w, a, now) : !act && a.hurt && now - a.hurt < 5 ? FIGHT.hurt : a.foe && !act && !a.moving ? FIGHT.ready : a.moving ? walkFrame(a.step) : act === 'sleep' ? SLEEP : act === 'sit' ? SIT : act === 'work' ? WORK + Math.floor(time * 5.5 + n) % (STROKES + 2) % STROKES : (time + n * 1.7) % 4.2 < .14 ? BLINK : STAND;
-    return { actor: a.id, name: 'actor', a, tick: now, alpha: a.fx.hidden?.until > now ? .45 : 1, spec: this.spec(w, a.person, fights ? 'fight' : act), dir: act === 'sleep' ? 'SW' : a.dir, frame, ...at };
+    const act = a.pose?.act, n = +a.id.slice(1), fights = !act && (a.move || a.foe), frame = act === 'down' ? DOWN : a.riding ? SIT : a.pose?.job?.k === 'fish' ? WORK + 2 : a.move ? this.blow(w, a, now) : !act && a.hurt && now - a.hurt < 5 ? FIGHT.hurt : a.foe && !act && !a.moving ? FIGHT.ready : a.moving ? walkFrame(a.step) : act === 'sleep' ? SLEEP : act === 'sit' || a.riding ? SIT : act === 'work' ? WORK + Math.floor(time * 5.5 + n) % (STROKES + 2) % STROKES : (time + n * 1.7) % 4.2 < .14 ? BLINK : STAND;
+    return { actor: a.id, name: 'actor', a, tick: now, alpha: a.fx.hidden?.until > now ? .45 : 1, spec: this.spec(w, a.person, fights ? 'fight' : act, a.pose?.job ? a.pose.tool || 'none' : undefined), dir: act === 'sleep' ? 'SW' : a.dir, frame, ...at };
   }
   /** The picture for this moment of an attack: gathering, landing, recovering. */
   blow(w, a, now) {
@@ -59,7 +61,7 @@ export class Renderer {
     for (const h of houses) { h.depth = (h.x0 + h.x1 + h.y0 + h.y1) / 2; const x = (h.x0 + h.x1) / 2, y = (h.y0 + h.y1) / 2; items.push({ key: h.depth, name: h.place.kind, house: h, id: h.id, x, y, sx: isoX(x, y), sy: isoY(x, y) }); }
     /** A wide building has no single depth either: compare with its nearest corner. */
     const sorted = (key, x, y) => { for (const h of houses) if (x > h.x0 - 3 && x < h.x1 + 3 && y > h.y0 - 3 && y < h.y1 + 3) key = x >= h.x1 || y >= h.y1 ? Math.max(key, h.depth + .001) : Math.min(key, h.depth - .001); return key; };
-    for (const p of land.props(x0, y0, x1, y1)) { if (PROPS[p.kind]?.flat) continue; const sx = isoX(p.x, p.y), sy = isoY(p.x, p.y); if (seen(sx, sy, 130, 270)) items.push({ key: sorted(p.x + p.y - (p.gone ? .3 : 0), p.x, p.y), name: p.gone ? 'bramble_cut' : p.kind, id: p.id, x: p.x, y: p.y, sx, sy }); }
+    for (const p of land.props(x0, y0, x1, y1)) { if (PROPS[p.kind]?.flat || p.gone && p.kind !== 'bramble') continue; const sx = isoX(p.x, p.y), sy = isoY(p.x, p.y); if (seen(sx, sy, 130, 270)) items.push({ key: sorted(p.x + p.y - (p.gone ? .3 : 0), p.x, p.y), name: p.gone ? 'bramble_cut' : p.kind, id: p.id, x: p.x, y: p.y, sx, sy }); }
     // bridges: the deck goes down first, rails are cut into one-tile slices and sorted with everybody else
     const rails = [];
     for (const k of bandsIn(y0, y1)) for (let j = Math.floor(x0 / 40); j <= Math.floor(x1 / 40); j++) {
@@ -72,8 +74,9 @@ export class Renderer {
       const t = b ? (y - b.y0) / BRIDGE.l : 0, sx = isoX(x, y), sy = isoY(x, y) - (b ? ARCH * 4 * t * (1 - t) : 0);
       // a long thin rail has no single depth: decide by which side of it the body stands on
       for (const r of rails) if (Math.abs(x - r.X) < 1.6 && y > r.y0 - 1.6 && y < r.y1 + 1.6) key = x < r.X ? Math.min(key, r.key - .001) : Math.max(key, r.key + .001);
-const it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy }); items.push(it); if (id === me) hero = it;
+const mount = a.riding && w.pets[a.riding], up = mount ? 30 * formOf(mount).size : 0, it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy: sy - up }); if (mount) items.push({ a: { ...a, id: 'a1', person: undefined, move: null, hurt: 0, beast: formOf(mount).beast, size: formOf(mount).size, owner: a.person, fx: {}, hp: 1e9 }, tick: w.clock.tick, beast: formOf(mount).beast, key: it.key - .001, x, y, sx, sy, mount: true }); items.push(it); if (id === me) hero = it;
     }
+    for (const p of Object.values(w.plots)) if (p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1) { const sx = isoX(p.x, p.y), sy = isoY(p.x, p.y), q = sprite(p.wet ? 'plot_wet' : 'plot_dry', px); g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, sx + q.x, sy + q.y, q.w, q.h); if (p.crop) items.push({ key: p.x + p.y, name: ripe(p) ? p.crop + '_ripe' : p.grown >= 1 ? p.crop + '_young' : 'sprout', id: p.id, x: p.x, y: p.y, sx, sy }); }
     for (const i of Object.values(w.items)) if (onGround(i) && i.at.x > x0 && i.at.x < x1 && i.at.y > y0 && i.at.y < y1) items.push({ key: sorted(i.at.x + i.at.y - .2, i.at.x, i.at.y), name: 'icon/' + i.kind, id: i.id, x: i.at.x, y: i.at.y, sx: isoX(i.at.x, i.at.y), sy: isoY(i.at.x, i.at.y) });
     items.sort((p, q) => p.key - q.key);
     const dark = shadow(); for (const i of items) { const r = i.beast ? 30 : i.actor ? 24 : (SHADOW[i.name] || (i.name?.startsWith('icon/') ? 14 : 0)) * 1.2; if (r) g.drawImage(dark, i.sx - r + (i.a ? 0 : r * .1), i.sy - r * .48, r * 2, r * .96); }
@@ -94,8 +97,8 @@ const it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy }); item
       }
       g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h);
     }
-    shots(g, w, alpha); this.light(w.clock.tick); base(); if (extra.max) for (const i of items) if (i.a && (i.beast || i.a === chosen || i.a.id !== me && i.a.foe)) bar(g, i, extra.max(i.a), i.a === chosen, extra.foe?.(i.a), z);
-    this.flash = sparks(g, this.flash, time, px, z, extra.missed); if (this.flash.length) more = true;
+    shots(g, w, alpha); this.light(w.clock.tick); base(); if (extra.max) for (const i of items) if (i.a && !i.mount && (i.beast || i.a === chosen || i.a.id !== me && i.a.foe)) bar(g, i, extra.max(i.a), i.a === chosen, extra.foe?.(i.a), z);
+    if (hero) this.job(w, hero, time); this.flash = sparks(g, this.flash, time, px, z, extra.missed); if (this.flash.length) more = true;
     if (this.opt.labels && extra.labels && hero) this.labels(items, hero, z);
     if (this.opt.debug) this.debug(x0, y0, x1, y1, z);
     this.stats = { ms: performance.now() - t0, items: items.length, tiles: this.ground.map.size, chunks: land.chunks.map.size }; return more || this.more;
@@ -122,6 +125,7 @@ const it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy }); item
     const near = cave && this.local(w, h); if (near) { warnings(g, near, 0, 0, W, D); const foe = near.actors[near.actors[me]?.foe]; for (const i of items) if (foe && i.a?.id === foe.id) targetRing(g, i, time); }
     if (extra.target) this.marker([extra.target[0] - h.ox, extra.target[1] - h.oy], time);
     for (const i of items) { if (i.beast) { beast(g, i, px, time); continue; } if (i.actor) { this.person(i, px, me); continue; } const q = sprite(i.name, px); g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, i.sx + q.x, i.sy + q.y, q.w, q.h); }
+    { const it = items.find(i => i.actor === me); if (it) this.job(w, it, time); }
     // evenings are lit by lamps, so rooms never get as dark as the road
     g.setTransform(1, 0, 0, 1, 0, 0); if (day < 1) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(255,196,130,${(1 - day) * (cave ? 0 : .45)})`; g.fillRect(0, 0, this.cv.width, this.cv.height); g.globalCompositeOperation = 'source-over'; }
     if (near) {
@@ -133,6 +137,12 @@ const it = this.body(w, a, time, { key: sorted(key, x, y), x, y, sx, sy }); item
   }
   /** The fight in this room, counted from its own corner: far from the origin, positions on a canvas lose their precision. */
   local(w, h) { const move = o => ({ ...o, x: o.x - h.ox, y: o.y - h.oy, ...(o.move?.x !== undefined ? { move: { ...o.move, x: o.move.x - h.ox, y: o.move.y - h.oy } } : {}) }), pick = list => Object.fromEntries(Object.entries(list).filter(([, o]) => o.x >= h.ox && o.x < h.ox + 32 && Math.abs(o.y - h.oy) < 30).map(([k, o]) => [k, move(o)])); return { ...w, actors: pick(w.actors), shots: pick(w.shots) }; }
+  /** Work in hand: a bar that fills, or the float on the water and the moment to pull. */
+  job(w, i, time) {
+    const { g } = this, q = i.a.pose, now = w.clock.tick; if (!q?.job) return; const x = i.sx, y = i.sy - 128;
+    if (q.job.k === 'fish') { const hot = biting(w, i.a), [u, v] = { SW: [-70, 34], SE: [70, 34], NE: [70, -34], NW: [-70, -34] }[i.a.dir], bx = x + u, by = i.sy + v + Math.sin(time * (hot ? 22 : 3)) * (hot ? 6 : 2); g.beginPath(); g.moveTo(x + u * .3, i.sy - 74); g.quadraticCurveTo(x + u * .8, i.sy - 60, bx, by); g.lineWidth = 1.4; g.strokeStyle = '#fffaf0'; g.stroke(); g.beginPath(); g.arc(bx, by, 5, 0, 7); g.fillStyle = '#d2452f'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#4a3527'; g.stroke(); if (hot) { g.font = '700 44px "Alegreya", serif'; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#4a3527'; g.strokeText('!', x, y + 8); g.fillStyle = '#ffd24a'; g.fillText('!', x, y + 8); } return; }
+    if (q.from === undefined) return; const k = clamp((now - q.from) / Math.max(1, q.until - q.from), 0, 1); g.fillStyle = '#3a2c22'; g.fillRect(x - 27, y - 2, 54, 10); g.fillStyle = '#efe3c8'; g.fillRect(x - 25, y, 50, 6); g.fillStyle = '#e0a63c'; g.fillRect(x - 25, y, 50 * k, 6);
+  }
   water(view, time) {
     const g = this.g, seed = this.land.world.seed, [x0, y0, x1, y1] = tileBounds(...view); g.beginPath();
     for (const k of bandsIn(y0, y1)) for (let n = Math.floor(x0 / 1.1) - 1; n < x1 / 1.1 + 1; n++) {
