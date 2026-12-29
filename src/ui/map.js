@@ -11,6 +11,8 @@ import { playerActor } from '../world/world.js';
 import { t } from '../i18n/i18n.js';
 import { btn, h, refill } from './dom.js';
 import { grounds } from '../world/town.js';
+import { findOf, stands } from '../world/finds.js';
+import { findSight } from './journey.js';
 
 /** Where the player is on the land, also while indoors. */
 export function onMap(sim) { const a = playerActor(sim.world), r = sim.land.inside(a.x, a.y); return r ? { x: r.door[0], y: r.door[1] } : { x: a.x, y: a.y }; }
@@ -22,7 +24,7 @@ const pos = ({ x, y }) => ({ x, y });
 export const sightName = s => s.name || t(s.key === 'point' ? 'mp_point' : 'mp_' + s.key);
 
 export function openMap(ui) {
-  const g = ui.game, { sim } = g, seed = sim.world.seed, me = onMap(sim), all = sights(sim), home = sim.world.people[playerActor(sim.world).person].home;
+  const g = ui.game, { sim } = g, seed = sim.world.seed, me = onMap(sim), all = sights(sim), wild = Object.entries(sim.world.finds).filter(([, s]) => s.seen !== undefined || s.heard !== undefined).map(([id, s]) => ({ ...findSight(findOf(seed, id)), old: ['open', 'read', 'done'].some(k => s[k] !== undefined), heard: s.seen === undefined })).filter(p => stands(sim.world, p.wild)), home = sim.world.people[playerActor(sim.world).person].home;
   let pick = g.guide || all[0], W = 1, H = 1, s = .12, cx = 0, cy = 0;
   const c = h('canvas', { className: 'chart', role: 'img', 'aria-label': t('mapOf') }), foot = h('div', { className: 'mapfoot' }), dpr = Math.min(2, devicePixelRatio || 1);
   const at = (x, y) => [(isoX(x, y) - cx) * s + W / 2, (isoY(x, y) - cy) * s + H / 2], back = (px, py) => tileOf((px - W / 2) / s + cx, (py - H / 2) / s + cy);
@@ -42,6 +44,7 @@ export function openMap(ui) {
     const tag = (text, X, Y, bg, col, size = 14) => { q.font = `700 ${size}px "Alegreya Sans", sans-serif`; q.textAlign = 'center'; const w = q.measureText(text).width + 14, L = clamp(X - w / 2, 4, W - w - 4); q.fillStyle = bg; q.beginPath(); q.roundRect(L, Y - size, w, size + 8, 7); q.fill(); q.fillStyle = col; q.fillText(text, L + w / 2, Y + 1); };
     if (s > .1) for (const i of all) if (i.house && i !== pick) { const [X, Y] = at((i.house.x0 + i.house.x1) / 2, i.house.y1); if (X > 10 && X < W - 10 && Y > 0 && Y < H) tag(i.name || t('mps_' + i.key), X, Y + 16, '#fbf4e3d9', '#3a2c22', 13); }
     for (const i of all) if (i.cave) { const [X, Y] = at(i.x, i.y); q.fillStyle = '#3a2c36'; q.strokeStyle = '#fbf4e3'; q.lineWidth = 2; q.beginPath(); q.arc(X, Y - 6, 8, Math.PI, 0); q.lineTo(X + 8, Y + 2); q.lineTo(X - 8, Y + 2); q.closePath(); q.fill(); q.stroke(); if (i !== pick) tag(sightName(i), X, Y + 18, '#fbf4e3d9', '#3a2c22', 13); }
+    for (const i of wild) { const [X, Y] = at(i.x, i.y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; q.globalAlpha = i.old ? .55 : 1; q.fillStyle = ['camp', 'nest'].includes(i.wild.kind) ? '#a5341f' : ['stranger', 'pedlar'].includes(i.wild.kind) ? '#1f6f73' : '#c08a1e'; q.strokeStyle = '#fff8e4'; q.lineWidth = 2; q.beginPath(); q.moveTo(X, Y - 9); q.lineTo(X + 8, Y); q.lineTo(X, Y + 9); q.lineTo(X - 8, Y); q.closePath(); q.fill(); q.stroke(); if (i.heard) { q.fillStyle = '#fff'; q.font = '700 12px "Alegreya Sans", sans-serif'; q.textAlign = 'center'; q.fillText('?', X, Y + 4); } q.globalAlpha = 1; if (i.key === pick.key || s > .2) tag(i.name, X, Y + 26, '#fbf4e3d9', '#3a2c22', 13); }
     if (s <= .1 && pick.key !== 'town') { const [X, Y] = at(all[0].x, town.y0); tag(sightName(all[0]), X, Y - 34, '#fbf4e3d9', '#3a2c22'); }
     { const [X, Y] = at(pick.x, pick.y); q.fillStyle = '#a5341f'; q.strokeStyle = '#fff'; q.lineWidth = 2; q.beginPath(); q.moveTo(X, Y); q.bezierCurveTo(X - 18, Y - 20, X - 12, Y - 36, X, Y - 36); q.bezierCurveTo(X + 12, Y - 36, X + 18, Y - 20, X, Y); q.fill(); q.stroke(); q.fillStyle = '#fff'; q.beginPath(); q.arc(X, Y - 23, 4.5, 0, 7); q.fill(); tag(sightName(pick), X, Y - 48, '#a5341f', '#fff'); }
     { const [X, Y] = at(me.x, me.y); q.fillStyle = '#1f6f7340'; q.beginPath(); q.arc(X, Y, 17, 0, 7); q.fill(); q.fillStyle = '#064f50'; q.strokeStyle = '#fff'; q.lineWidth = 3; q.beginPath(); q.arc(X, Y, 8, 0, 7); q.fill(); q.stroke(); if (X > 0 && X < W) tag(t('you'), X, Y + 28, '#064f50', '#fff'); }
@@ -56,7 +59,7 @@ export function openMap(ui) {
     const was = fingers.get(e.pointerId); if (!was) return; const now = spot(e), other = [...fingers].find(([id]) => id !== e.pointerId)?.[1]; fingers.set(e.pointerId, now); moved += Math.hypot(now[0] - was[0], now[1] - was[1]);
     if (other) zoom(Math.hypot(now[0] - other[0], now[1] - other[1]) / Math.max(20, Math.hypot(was[0] - other[0], was[1] - other[1])), (now[0] + other[0]) / 2, (now[1] + other[1]) / 2); else if (moved > 6) { cx -= (now[0] - was[0]) / s; cy -= (now[1] - was[1]) / s; draw(); }
   });
-  const up = e => { const p = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (!p || moved > 6 || e.type === 'pointercancel') return; const near = all.filter(i => i.house).map(i => { const o = i.house, [X, Y] = at((o.x0 + o.x1) / 2, (o.y0 + o.y1) / 2); return [Math.hypot(p[0] - X, p[1] - Y + 90 * s), i]; }).sort((a, b) => a[0] - b[0])[0]; if (near && near[0] < Math.max(24, 170 * s)) return choose(near[1]); const [x, y] = back(...p); choose({ key: 'point', x, y, near: 1.5 }); };
+  const up = e => { const p = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (!p || moved > 6 || e.type === 'pointercancel') return; const odd = wild.map(i => { const [X, Y] = at(i.x, i.y); return [Math.hypot(p[0] - X, p[1] - Y), i]; }).sort((a, b) => a[0] - b[0])[0]; if (odd && odd[0] < 20) return choose(odd[1]); const near = all.filter(i => i.house).map(i => { const o = i.house, [X, Y] = at((o.x0 + o.x1) / 2, (o.y0 + o.y1) / 2); return [Math.hypot(p[0] - X, p[1] - Y + 90 * s), i]; }).sort((a, b) => a[0] - b[0])[0]; if (near && near[0] < Math.max(24, 170 * s)) return choose(near[1]); const [x, y] = back(...p); choose({ key: 'point', x, y, near: 1.5 }); };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .0015), ...spot(e)); }, { passive: false });
   let first = true; const size = () => { const b = c.getBoundingClientRect(); if (!b.width) return; W = b.width; H = b.height; c.width = W * dpr; c.height = H * dpr; if (first) { first = false; fit(); } draw(); }, watch = new ResizeObserver(() => c.isConnected ? size() : watch.disconnect());
   feet(); watch.observe(c); return ui.open(() => [ui.head(t('mapOf')), h('div', { className: 'chartbox' }, c, h('div', { className: 'mapzoom' }, h('button', { type: 'button', 'aria-label': t('zoomIn'), onclick: () => zoom(1.4) }, '+'), h('button', { type: 'button', 'aria-label': t('zoomOut'), onclick: () => zoom(1 / 1.4) }, '−'))), foot], { kind: 'atlas' });

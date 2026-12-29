@@ -6,6 +6,7 @@ import { ABILITIES, BEASTS, DEEDS, EVOLVE, HIDDEN, STEPS_UP, USABLE, WEAPONS, le
 import { ITEMS } from '../data/items.js';
 import { findPath } from '../world/path.js';
 import { lairsNear } from '../world/lairs.js';
+import { densNear } from '../world/finds.js';
 import { ROOM_Y } from '../world/land.js';
 import { addItem, newId, playerActor } from '../world/world.js';
 import { WALK, facing, finishOrder, moveBody } from './movement.js';
@@ -28,7 +29,7 @@ const abilityOf = (w, a, k) => k === 'basic' ? WEAPONS[gripOf(w, a)] : ABILITIES
 
 /* ---- sides ---- */
 const side = (w, a) => a.beast && !a.owner ? 'wild' : 'folk';
-export function hostile(w, a, b) { if (a === b || down(b) || down(a)) return false; const d = w.duel; if (d && (a.id === d.a && b.id === d.b || a.id === d.b && b.id === d.a)) return true; if (yard(a) !== yard(b)) { const c = yard(a) ? b : a; return c.id === w.player.actor || c.owner === w.player.person; } return side(w, a) !== side(w, b); }
+export function hostile(w, a, b) { if (a === b || down(b) || down(a) || w.people[a.person]?.wild || w.people[b.person]?.wild) return false; const d = w.duel; if (d && (a.id === d.a && b.id === d.b || a.id === d.b && b.id === d.a)) return true; if (yard(a) !== yard(b)) { const c = yard(a) ? b : a; return c.id === w.player.actor || c.owner === w.player.person; } return side(w, a) !== side(w, b); }
 const yard = a => a.lair === 'trial';   // training constructs fight only the one on trial
 const same = (a, b) => (a.y > ROOM_Y - 8) === (b.y > ROOM_Y - 8);
 export function nearestFoe(w, a, R) { let best = null, bd = R; for (const id in w.actors) { const b = w.actors[id]; if (Math.abs(b.x - a.x) > R || Math.abs(b.y - a.y) > R || !hostile(w, a, b) || has(w, b, 'hidden') || b.beast && a.id !== w.player.actor && b.liking && has(w, b, 'calm') || b.pose?.act === 'sleep' && a.beast) continue; const d = dist(a.x, a.y, b.x, b.y); if (d < bd) { bd = d; best = b; } } return best; }
@@ -150,8 +151,8 @@ export function fill(w, sim, key, L, who, [rx, ry]) {
 }
 function lairs(w, sim) {
   const me = playerActor(w); if (me.y > ROOM_Y - 8) return;
-  for (const l of lairsNear(w.seed, me.x, me.y, UP)) { if (Object.values(w.land).some(q => dist(l.x, l.y, q.x, q.y) < q.r + 2)) continue; let L = w.lairs[l.key]; if (L && (L.out.length || L.left < 1 && L.back > w.clock.tick)) continue; if (!L || L.left < 1) L = w.lairs[l.key] = { x: l.x, y: l.y, n: l.n, left: l.n, back: 0, out: [] };
-    for (let i = 0; i < L.left; i++) { let x = l.x, y = l.y; for (let t = 0; t < 12; t++) { const u = l.x + (roll(w, 'lairs') - .5) * 5, q = l.y + (roll(w, 'lairs') - .5) * 5; if (sim.land.free(u, q, .4) && dist(u, q, me.x, me.y) > 5) { x = u; y = q; break; } } if (!sim.land.free(x, y, .3)) continue; const id = newId(w, 'a'), b = w.actors[id] = body(x, y, { id, beast: l.kind === 'goblin' && i % 3 === 2 ? 'slinger' : l.kind, lv: l.lv, lair: l.key, tally: {} }); b.hp = vitals(w, sim, b).hp; b.sp = b.mp = 100; L.out.push(id); } }
+  for (const l of [...lairsNear(w.seed, me.x, me.y, UP), ...densNear(w, me.x, me.y, UP)]) { if (Object.values(w.land).some(q => dist(l.x, l.y, q.x, q.y) < q.r + 2)) continue; let L = w.lairs[l.key]; if (L && (L.out.length || L.left < 1 && L.back > w.clock.tick)) continue; if (!L || L.left < 1) L = w.lairs[l.key] = { x: l.x, y: l.y, n: l.n, left: l.n, back: 0, out: [], ...(l.boss ? { boss: true } : {}) };
+    for (let i = 0; i < L.left; i++) { let x = l.x, y = l.y; for (let t = 0; t < 12; t++) { const u = l.x + (roll(w, 'lairs') - .5) * 5, q = l.y + (roll(w, 'lairs') - .5) * 5; if (sim.land.free(u, q, .4) && dist(u, q, me.x, me.y) > 5) { x = u; y = q; break; } } if (!sim.land.free(x, y, .3)) continue; const id = newId(w, 'a'), b = w.actors[id] = body(x, y, { id, beast: l.kind === 'goblin' && i % 3 === 2 ? 'slinger' : l.kind, lv: l.lv, lair: l.key, tally: {}, ...(l.boss ? { boss: true } : {}) }); b.hp = vitals(w, sim, b).hp; b.sp = b.mp = 100; L.out.push(id); } }
   for (const k in w.lairs) { const L = w.lairs[k]; if (L.out.length && dist(L.x, L.y, me.x, me.y) > GONE) { for (const id of L.out) { delete w.actors[id]; delete sim.vital[id]; } L.out = []; } if (!L.out.length && L.back <= w.clock.tick && dist(L.x, L.y, me.x, me.y) > UP) delete w.lairs[k]; }
 }
 function shots(w, sim) {

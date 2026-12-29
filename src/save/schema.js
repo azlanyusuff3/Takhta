@@ -5,6 +5,9 @@ import '../sim/nature.js';
 import '../sim/village.js';
 import '../sim/guild.js';
 import '../sim/town.js';
+import { findOf } from '../world/finds.js';
+import { catchUp } from '../sim/journey.js';
+import { STEPS } from '../data/journey.js';
 import { openEmbun, startToil } from '../world/town.js';
 import { DEEDS as PLOTS_OF_LAND, DIVISIONS, JOBS, RULE_KEEP, SEATS, SIGNS, TINTS } from '../data/town.js';
 import { CAVE_SLOT } from '../world/dungeons.js';
@@ -41,6 +44,8 @@ export const MIGRATIONS = {
   /** Batch 06: dungeons open in the hills. Whoever stands where an entrance now is steps aside. */
   /** Batch 07: ore, herbs, fields and creatures that live with people. The guild's own people keep their beds. */
   6(w) { Object.assign(w, { pets: {}, plots: {} }); return w; },
+  /** The first chapter, and things to find along the way. What an old hero has already done needs no telling. */
+  8(w) { w.finds = {}; w.journey = { n: 0 }; catchUp(w); makeRoom(w); return w; },
   /** Batch 08: the village of Embun, builders' hours and land of one's own. */
   7(w) { w.spans = {}; w.views.pick = ''; openEmbun(w); startToil(w); return w; },
   5(w) { Object.assign(w, { dungeons: {}, breakout: null }); openDungeons(w); makeRoom(w); return w; },
@@ -64,7 +69,7 @@ export function problem(w) {
   if (!Number.isInteger(w.seed) || w.seed < 0 || typeof w.seedText !== 'string' || typeof w.name !== 'string') return 'seed';
   if (!isObj(w.clock) || !tick(w.clock.tick) || !SPEEDS.includes(w.clock.speed) || typeof w.clock.paused !== 'boolean') return 'clock';
   if (!Number.isInteger(w.nextId) || w.nextId < 1) return 'nextId';
-  for (const k of ['rolls', 'people', 'actors', 'items', 'places', 'tasks', 'land', 'spans', 'factions', 'orders', 'quests', 'dungeons', 'pets', 'plots', 'lairs', 'shots', 'edits', 'player', 'views']) if (!isObj(w[k])) return k;
+  for (const k of ['rolls', 'people', 'actors', 'items', 'places', 'tasks', 'land', 'spans', 'finds', 'journey', 'factions', 'orders', 'quests', 'dungeons', 'pets', 'plots', 'lairs', 'shots', 'edits', 'player', 'views']) if (!isObj(w[k])) return k;
   if (!Object.values(w.rolls).every(tick)) return 'rolls';
   const ids = new Set(), use = id => { const n = +String(id).slice(1); if (ids.has(id) || !Number.isInteger(n) || n < 1 || n >= w.nextId) return false; ids.add(id); return true; };
   for (const store of ['people', 'actors', 'items', 'places', 'tasks', 'land', 'spans', 'factions', 'orders', 'quests', 'shots', 'pets', 'plots']) for (const id in w[store]) if (!isObj(w[store][id]) || w[store][id].id !== id || !use(id)) return `${store} ${id}`;
@@ -119,6 +124,9 @@ export function problem(w) {
     for (const p in e.gone) if (!due.has(e.gone[p])) return `edits ${k}`;
     for (const id in e.cairns) if (!isObj(e.cairns[id]) || e.cairns[id].id !== id || e.cairns[id].kind !== 'cairn' || !pos(e.cairns[id]) || !use(id)) return `cairn ${id}`;
   }
+  if (!tick(w.journey.n) || w.journey.n > STEPS.length) return 'journey';
+  for (const [id, s] of Object.entries(w.finds)) if (!findOf(w.seed, id) || !isObj(s) || !['seen', 'heard', 'open', 'won', 'read', 'day', 'done'].every(k => s[k] === undefined || tick(s[k])) || s.who !== undefined && w.people[s.who]?.wild !== id || s.sold !== undefined && !(isObj(s.sold) && tick(s.sold.d) && Array.isArray(s.sold.k) && s.sold.k.every(k => has(ITEMS, k)))) return `find ${id}`;
+  for (const p of Object.values(w.people)) if (p.wild !== undefined && w.finds[p.wild]?.who !== p.id || p.lore !== undefined && !tick(p.lore)) return `person ${p.id}`;
   if (typeof w.views.pick !== 'string') return 'views';
   const cam = c => isObj(c) && pos(c) && num(c.zoom) && c.zoom >= 0 && typeof c.follow === 'boolean', b = w.views.bookmarks;
   if (!['adventure', 'kingdom'].includes(w.views.mode) || !isObj(b) || !cam(b.adventure) || b.kingdom !== null && !cam(b.kingdom)) return 'views';

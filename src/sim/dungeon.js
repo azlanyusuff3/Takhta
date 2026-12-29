@@ -5,6 +5,7 @@ import { roll } from '../core/rng.js';
 import { levelOf } from '../data/combat.js';
 import { BOND, BREAK_DAYS, COMPANIONS, LEAVE, LOOT, REPAIR, REST_DAYS, ROLES, RULES, WARN } from '../data/dungeon.js';
 import { ITEMS } from '../data/items.js';
+import { findWon } from '../world/finds.js';
 import { RESIDENT } from '../data/village.js';
 import { dungeonsOf } from '../world/dungeons.js';
 import { outdoors } from '../world/hamlet.js';
@@ -35,6 +36,7 @@ function wake(w, sim, h) {
 }
 /** Called by every fall of a creature that has a den. */
 export function onFall(w, sim, b, L) {
+  findWon(w, sim, L, b.lair);
   if (b.boss) L.boss = false; const me = w.people[w.player.person], b0 = bandOf(w);
   if (b.lair === 'break') { if (L.left > 0) return; const D = w.dungeons[w.breakout.key], hall = hallOf(w), pay = Math.min(hall.gold, 30); hall.gold -= pay; const n = share(w, pay); D.pressure = 10; D.warned = 0; w.breakout = null; if (me.guild) me.guild.rep += 10; for (const m of b0?.members || []) bond(w, m, BOND.boss); sim.news.push({ key: 'contained', n }); return; }
   const [key, n] = b.lair.split(':'), d = w.dungeons[key]; if (!d || n === undefined) return; if (b.boss) { d.back = w.clock.tick + REST_DAYS * DAY_TICKS; d.pressure = 0; d.warned = 0; for (const q of Object.values(w.quests)) if (q.kind === 'delve' && q.lair === key) { q.over = true; q.hit[me.id] = 1; } for (const m of b0?.members || []) bond(w, m, BOND.boss); sim.news.push({ key: 'boss', dungeon: key }); }

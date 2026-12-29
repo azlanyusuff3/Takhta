@@ -1,7 +1,7 @@
 # Takhta
 An endless fantasy kingdom simulation with adventurers, diplomacy, exploration and real-time strategy.
 
-**Status:** Batch 08 of 14, Land and Kingdom Mode. Playable, with painted art and interface. Development now pauses to polish the game.
+**Status:** Batch 08 of 14, Land and Kingdom Mode. Playable, with painted art and interface. Development now pauses to polish the game: 0.14.0 adds a first story chapter and many things to find.
 
 ## Play
 

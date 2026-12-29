@@ -1,8 +1,28 @@
 # TAKHTA | Progress
 
-Save version: 8. Versions 1 to 7 open automatically (real ones are kept in `tests/fixtures`). Next: the polish checkpoint. Batch 09 waits until the adventuring part feels right.
+Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `tests/fixtures`). Next: the polish checkpoint. Batch 09 waits until the adventuring part feels right.
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
+
+## Chapter 1 and a fuller world · complete (0.14.0)
+
+Azlan, 29 December 2026: the map is big but empty, the town feels bare, and a newcomer does not know what to do. Agreed: a story for the first hour and things to find first; Batch 09 waits. Next, once he has played: a livelier town, then different regions (needs new art).
+
+| Part | State | Checked by |
+|---|---|---|
+| **The Bell Under the Ground**: eleven steps from the first walk to one's own village. One goal always on screen, an arrow to it, a page of story and a reward at each step, a journal | Done | `tests/wild.test.js`, by touch |
+| Ten kinds of finds: hidden chests, carved stones, shrines, herb gardens, open veins, travellers in need, pedlars, goblin camps, ruins, nests with a rare monster | Done | same |
+| Found places on the map and in the journal; rumours mark new ones | Done | by touch |
+| Ten old writings that tell what came before | Done | unit tests |
+
+- About 45 finds within 120 tiles of the hamlet; the closest is usually 14 tiles away (three seeds). They use pictures the game already had.
+- A step counts as done when the world shows it, so doing things early is never lost and old saves start at the right step.
+- Treasure, stones and thanks are given once. Shrines help once a day. Goblin camps come back after six days. Pedlars change goods every three days.
+- Travellers exist only while the player is near, so the world stays light. Claimed or tilled land removes a find.
+- *Settings, Story guide* turns goal, arrow and story pages off.
+- Migration 8 to 9 adds `finds` and `journey`. Real version 8 fixture in `tests/fixtures`.
+- Not studied for this: the references in CLAUDE.md. That comparison is still owed at this polish checkpoint.
+- 137 unit tests and 72 browser checks passed. Untested: a real phone; the whole chapter played by hand from start to end (its steps are tested one by one).
 
 ## Painted interface · complete (0.13.0)
 

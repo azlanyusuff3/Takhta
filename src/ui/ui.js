@@ -8,6 +8,7 @@ import { openGuild } from './guild.js';
 import { CombatHud } from './combat.js';
 import { Realm, openFound, openStore } from './town.js';
 import { openMap, sightName } from './map.js';
+import { openJournal, openLore, openRoad, openStory } from './journey.js';
 import { SPEEDS, readClock } from '../core/clock.js';
 
 const $ = id => document.getElementById(id);
@@ -19,7 +20,7 @@ export class UI {
   bind() {
     const g = this.game;
     $('pause').onclick = () => g.togglePause(); $('speed').onclick = () => { const s = g.sim.world.clock.speed; g.do('speed', { x: SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length] }); };
-    $('menu').onclick = () => g.openMenu(); $('act').onclick = () => g.act(); $('crown').onclick = () => g.kingdom(); $('chart').onclick = () => g.openMap(); $('bag').onclick = () => g.openBag(); $('follow').onclick = () => g.follow(); $('zin').onclick = () => g.zoom(1.25); $('zout').onclick = () => g.zoom(.8);
+    $('menu').onclick = () => g.openMenu(); $('act').onclick = () => g.act(); $('goal').onclick = () => g.openJournal(); $('crown').onclick = () => g.kingdom(); $('chart').onclick = () => g.openMap(); $('bag').onclick = () => g.openBag(); $('follow').onclick = () => g.follow(); $('zin').onclick = () => g.zoom(1.25); $('zout').onclick = () => g.zoom(.8);
     this.fight = new CombatHud(g); this.realm = new Realm(g); this.relabel();
   }
   relabel() { for (const [id, k] of [['menu', 'menu'], ['bag', 'bag'], ['chart', 'mapOf'], ['crown', 'govern'], ['follow', 'follow'], ['zin', 'zoomIn'], ['zout', 'zoomOut'], ['world', 'map']]) $(id).setAttribute('aria-label', t(k)); $('paused').textContent = t('paused'); this.last = {}; this.realm.key = ''; this.fight.relabel(); }
@@ -30,11 +31,12 @@ export class UI {
     set('hand', Math.round(c.t * 360 / 3) * 3, v => $('sun').style.transform = `rotate(${v}deg)`);
     set('paused', s.paused, v => { $('pause').dataset.on = v; $('pause').setAttribute('aria-label', t(v ? 'play' : 'pause')); $('paused').hidden = !v; });
     set('speed', s.speed + (s.held ? 'h' : ''), () => { $('speed').textContent = (s.held ? 1 : s.speed) + '×'; $('speed').classList.toggle('held', s.held); $('speed').setAttribute('aria-label', t('speed', { n: s.speed })); });
+    set('goal', s.goal || '', v => { $('goal').hidden = !v; $('goal').lastElementChild.textContent = v; $('goal').setAttribute('aria-label', `${t('journal')}: ${v}`); });
     { const a = s.action, i = a && (a.kind ? t('it_' + a.kind).toLowerCase() : a.foe ? t('be_' + a.foe).toLowerCase() : a.name ? t('pl_' + a.name) : a.who ? this.game.sim.world.people[a.who].name : ''); $('act').classList.toggle('hot', !!a?.hot); set('act', a ? a.type + i : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + a.type, { i }); }); } set('rest', s.rest || '', v => { $('rest').hidden = !v; if (v) $('rest').textContent = t({ work: 'working', sit: 'studying' }[v] || 'sleeping'); }); this.fight.draw(!!s.fight); set('crown', s.crown + ':' + s.realm, () => { $('crown').hidden = !s.crown; $('crown').setAttribute('aria-pressed', String(s.realm)); $('crown').setAttribute('aria-label', t(s.realm ? 'walkMode' : 'govern')); }); this.realm.draw(); set('follow', s.follow, v => $('follow').hidden = v);
   }
   /** The guide: an arrow at the edge of the screen, or a pin once the place is in view. s: { sight, x, y (on screen), n (steps) } */
   guide(s) {
-    const e = $('guide'); if (e.hidden !== !s) e.hidden = !s; if (!s) return; const W = innerWidth, H = innerHeight, L = 58, R = W - 62, T = 150, B = H - 118, on = s.x > L && s.x < R && s.y > T && s.y < B, X = W / 2, Y = (T + B) / 2, dx = s.x - X, dy = s.y - Y, k = on ? 1 : Math.min(dx ? (dx > 0 ? R - X : X - L) / Math.abs(dx) : 9, dy ? (dy > 0 ? B - Y : Y - T) / Math.abs(dy) : 9);
+    const e = $('guide'); if (e.hidden !== !s) e.hidden = !s; if (!s) return; const W = innerWidth, H = innerHeight, L = 58, R = W - 62, T = 178, B = H - 118, on = s.x > L && s.x < R && s.y > T && s.y < B, X = W / 2, Y = (T + B) / 2, dx = s.x - X, dy = s.y - Y, k = on ? 1 : Math.min(dx ? (dx > 0 ? R - X : X - L) / Math.abs(dx) : 9, dy ? (dy > 0 ? B - Y : Y - T) / Math.abs(dy) : 9);
     e.style.transform = `translate(${Math.round(X + dx * k)}px,${Math.round(Y + dy * k)}px)`; e.firstElementChild.style.transform = `rotate(${on ? 90 : Math.round(Math.atan2(dy, dx) * 57.3)}deg)`; const text = `${sightName(s.sight)} · ${s.n}`; if (this.last.guide !== text) { this.last.guide = text; e.lastElementChild.textContent = text; }
   }
   stick(s) { const e = $('stick'); e.hidden = !s; if (s) { e.style.left = s.x + 'px'; e.style.top = s.y + 'px'; e.firstElementChild.style.transform = `translate(${s.dx * 34}px, ${s.dy * 34}px)`; } }
@@ -75,7 +77,10 @@ export class UI {
   clearTo() { while (this.stack.length && this.back()); }
   bench(at) { return openBench(this, at); }
   guild(line) { return openGuild(this, line); }
-  talk(who, first) { return openTalk(this, who, first); }
+  story(key) { return openStory(this, key); }
+  lore(n, all) { return openLore(this, n, all); }
+  journal() { return openJournal(this); }
+  talk(who, first) { if (this.game.sim.world.people[who].wild) return openRoad(this, who); return openTalk(this, who, first); }
   /** mode: open, save, or import (text waiting to be put in a slot). */
   saves(mode, pending) {
     const g = this.game; return this.open(async () => {
@@ -90,7 +95,7 @@ export class UI {
   settings() {
     const g = this.game, o = g.options, sw = k => btn([h('span', {}, t(k)), h('b', { className: 'switch' + (o[k] ? ' on' : '') }, t(o[k] ? 'on' : 'off'))], e => { const i = [...$('panel').querySelectorAll(FIELDS)].indexOf(e.currentTarget); g.option(k, !o[k]); this.paint().then(() => $('panel').querySelectorAll(FIELDS)[i]?.focus({ preventScroll: true })); }, 'opt');
     return this.open(() => [this.head(t('settings')), h('div', { className: 'langs', role: 'group', 'aria-label': t('lang') }, h('span', {}, t('lang')), h('div', { className: 'seg' }, Object.entries(LANGS).map(([k, [n]]) => h('button', { type: 'button', lang: k, 'aria-pressed': String(k === o.lang), onclick: () => { g.option('lang', k); setLang(k); this.relabel(); this.paint().then(() => $('panel').querySelector(`[lang=${k}]`)?.focus({ preventScroll: true })); } }, n)))),
-      sw('saver'), sw('labels'), sw('debug'), h('div', { className: 'two' }, btn(t('refresh'), () => g.checkVersion()), btn(t('back'), () => this.back(), 'main')), h('p', { className: 'meta' }, `${t('version', { v: g.version + (g.build ? ' (' + g.build.slice(0, 6) + ')' : '') })} · ${t(g.offline ? 'offlineYes' : 'offlineNo')}`)], { kind: 'sys' });
+      sw('saver'), sw('labels'), sw('goals'), sw('debug'), h('div', { className: 'two' }, btn(t('refresh'), () => g.checkVersion()), btn(t('back'), () => this.back(), 'main')), h('p', { className: 'meta' }, `${t('version', { v: g.version + (g.build ? ' (' + g.build.slice(0, 6) + ')' : '') })} · ${t(g.offline ? 'offlineYes' : 'offlineNo')}`)], { kind: 'sys' });
   }
   /** Resolves true for yes, or the text key of the extra button; false for Cancel, Back or Escape. */
   ask(text, yes, extra) { return new Promise(done => { const end = v => { const top = this.stack.at(-1); if (top) top.onback = null; done(v); this.stack.pop(); this.paint().then(() => { if (top) this.refocus(top); }); }; this.open(() => [h('header', { className: 'plain' }, h('h2', {}, t('sure'))), h('p', { className: 'ask' }, text), extra && btn(extra, () => end('extra'), 'main'), h('div', { className: 'two' }, btn(t('cancel'), () => end(false)), btn(yes, () => end(true), 'danger'))], { kind: 'sys small' }); this.stack.at(-1).onback = () => done(false); }); }

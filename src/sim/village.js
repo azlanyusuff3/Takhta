@@ -16,6 +16,7 @@ import { bond } from './bond.js';
 import { BOND } from '../data/dungeon.js';
 import { learned } from './guild.js';
 import { petsMorning } from './pets.js';
+import { findsMorning } from './finds.js';
 import { finishJob, grow } from './craft.js';
 import { onCleared } from './quests.js';
 
@@ -91,7 +92,7 @@ HANDLERS.taskdue = (w, { task }, sim) => { const t = w.tasks[task]; if (t) { end
 HANDLERS.morning = (w, _, sim) => {
   schedule(w, DAY_TICKS, 'morning', {}); const day = today(w);
   for (const h of sim.land.houses) { const p = h.place; if (!h.kind.stock || p.town && (p.site || !p.keeper)) continue; p.gold = Math.max(p.gold, Math.min(60, p.gold + 5)); for (const [kind, want] of Object.entries(h.kind.stock)) { const have = Object.values(w.items).reduce((n, i) => n + (i.at.place === p.id && i.kind === kind ? i.n : 0), 0), daily = kind === 'bread' || kind.startsWith('seed_') ? 8 : kind === 'potion_red' ? 1 : day % 3 === 0 ? 1 : 0, cost = Math.max(1, Math.floor(ITEMS[kind].worth * .5)); let n = 0; while (n < daily && have + n < want && (kind === 'bread' || p.gold >= cost + 12)) { if (kind !== 'bread') p.gold -= cost; n++; } if (n) stockUp(w, p, kind, n); } }
-  grow(w); petsMorning(w);
+  grow(w); petsMorning(w); findsMorning(w);
   for (const p of Object.values(w.people)) if (p.who && p.gold < 40) p.gold += 3;
 };
 /** Sleep and shifts end by the clock. */

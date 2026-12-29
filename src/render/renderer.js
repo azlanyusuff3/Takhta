@@ -20,7 +20,7 @@ import { crest } from './arms.js';
 import { JOBS } from '../data/town.js';
 import { isArt, shadow, sprite, texture, trunk } from './assets.js';
 
-const ARCH = 28, SHADOW = { oak_a: 74, oak_b: 80, bramble: 36, rock_large: 38, rock_small: 21, ore_rock: 38, herb: 12, log: 36, cairn: 18, bank_rock: 29, reeds: 0, cattail: 0 };
+const ARCH = 28, SHADOW = { oak_a: 74, oak_b: 80, bramble: 36, rock_large: 38, rock_small: 21, ore_rock: 38, herb: 12, log: 36, cairn: 18, bank_rock: 29, reeds: 0, cattail: 0, pillar: 26, crystal: 26, chest: 26, chest_open: 26, crate: 26, barrel: 20, tent: 84 };
 export class Renderer {
   constructor(canvas, camera) { this.cv = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.cam = camera; this.fades = new Map(); this.last = new Map(); this.flash = []; this.opt = { labels: true, debug: false, dpr: 2 }; this.stats = { ms: 0, items: 0 }; this.resize(); }
   setLand(land) { this.land = land; this.ground = new Ground(land); this.fades.clear(); this.last.clear(); this.flash = []; }
@@ -63,7 +63,7 @@ export class Renderer {
     for (const h of houses) { const L = h.place.town && w.land[h.place.town]; if (L?.seat === h.id) { const X = h.x1 + .2, Y = h.y1 + .35; items.push({ key: X + Y, banner: L.arms, x: X, y: Y, sx: isoX(X, Y), sy: isoY(X, Y) }); } h.depth = (h.x0 + h.x1 + h.y0 + h.y1) / 2; const x = (h.x0 + h.x1) / 2, y = (h.y0 + h.y1) / 2; items.push({ key: h.depth, name: h.place.kind, house: h, id: h.id, x, y, sx: isoX(x, y), sy: isoY(x, y) }); }
     /** A wide building has no single depth either: compare with its nearest corner. */
     const sorted = (key, x, y) => { for (const h of houses) if (x > h.x0 - 3 && x < h.x1 + 3 && y > h.y0 - 3 && y < h.y1 + 3) key = x >= h.x1 || y >= h.y1 ? Math.max(key, h.depth + .001) : Math.min(key, h.depth - .001); return key; };
-    for (const p of land.props(x0, y0, x1, y1)) { if (PROPS[p.kind]?.flat || p.gone && p.kind !== 'bramble') continue; const sx = isoX(p.x, p.y), sy = isoY(p.x, p.y); if (seen(sx, sy, 130, 270)) items.push({ key: sorted(p.x + p.y - (p.gone ? .3 : 0), p.x, p.y), name: p.gone ? 'bramble_cut' : p.kind, id: p.id, x: p.x, y: p.y, sx, sy }); }
+    for (const p of land.props(x0, y0, x1, y1)) { if (PROPS[p.kind]?.flat || p.gone && p.kind !== 'bramble') continue; const sx = isoX(p.x, p.y), sy = isoY(p.x, p.y); if (seen(sx, sy, 130, 270)) items.push({ key: sorted(p.x + p.y - (p.gone ? .3 : 0), p.x, p.y), name: p.gone ? 'bramble_cut' : p.kind === 'tent' ? 'camp' : p.kind, id: p.id, x: p.x, y: p.y, sx, sy }); }
     // bridges: the deck goes down first, rails are cut into one-tile slices and sorted with everybody else
     const rails = [];
     const add = (b, a = 1) => { const sx = isoX(b.x, b.y), sy = isoY(b.x, b.y); if (!seen(sx, sy, 300, 300)) return; const q = sprite('bridge', px); g.globalAlpha = a; g.drawImage(q.image, q.sx, q.sy, q.sw, q.sh, sx + q.x, sy + q.y, q.w, q.h); g.globalAlpha = 1; if (a < 1) return; for (let i = 0; i < BRIDGE.l; i++) { const y = b.y0 + i; rails.push({ X: b.x1, y0: y, y1: y + 1, key: b.x1 + y + .5 }); items.push({ key: b.x1 + y + .5, name: 'bridge_02', slice: i, sx, sy, x: b.x1, y: y + .5 }); } };

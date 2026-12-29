@@ -8,7 +8,7 @@ import { openEmbun, startToil } from './town.js';
 import { openDungeons, openGuild } from '../sim/quests.js';
 import { body, novice, rested } from '../sim/body.js';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** The one authoritative world. Plain JSON only: no classes, functions, DOM or
  *  images, and nothing here depends on which view is open. Adventure and
@@ -37,6 +37,8 @@ export function createWorld({ name = 'Takhta', seed = 'takhta', hero = {}, id = 
     shots: {},                 // arrows, spells and marked ground still on their way
     duel: null,                // a friendly bout under way
     land: {},                  // settlements: whose they are, their seat, roads, banner and standing orders
+    finds: {},                 // what happened at camps, ruins, shrines and to people by the road
+    journey: { n: 0 },         // the step of the story
     spans: {},                 // bridges people have built
     factions: {},              // realms, guilds, parties (batches 05, 06, 10)
     orders: {},                // what an actor has been told to do, by whom

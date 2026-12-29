@@ -10,9 +10,9 @@ test('every ancestry and class starts sound, dressed and armed, on dry finds', (
   for (const ancestry in ANCESTRIES) for (const cls in CLASSES) { const g = setup({ ancestry, cls }, ancestry + cls); assert.equal(problem(g.w), ''); assert.equal(g.worn().main, CLASSES[cls].main); assert.equal(g.w.people[g.a.person].gold, 12); for (const i of Object.values(g.w.items)) if (i.at.x) assert.ok(g.s.land.free(i.at.x, i.at.y)); }
 });
 test('swap sword, cloak and boots during a journey: the walk and the person are untouched', () => {
-  const run = swap => { const g = setup(); for (const k of ['cloak_moss', 'cloak_teal', 'boots_travel']) grab(g, k); addItem(g.w, 'dagger', { person: g.a.person }); const p = JSON.stringify(g.w.people), n = Object.keys(g.w.items).length; g.do('move', { x: g.a.x - 9, y: g.a.y + 4 }); const path = [];
+  const run = swap => { const g = setup(); for (const k of ['cloak_moss', 'cloak_teal', 'boots_travel']) grab(g, k); addItem(g.w, 'dagger', { person: g.a.person }); const who = () => JSON.stringify({ ...g.w.people[g.a.person], xp: 0 }), gear = () => Object.values(g.w.items).filter(i => !g.w.people[i.at.person]?.wild).length, p = who(), n = gear(); g.do('move', { x: g.a.x - 9, y: g.a.y + 4 }); const path = [];
     for (let i = 0; i < 80; i++) { g.s.tick(); path.push(g.a.x, g.a.y); if (swap) for (const k of [['cloak_moss', 'cloak_teal'], ['boots_travel', 'boots_worn'], ['dagger', 'sword_rusty']]) assert.ok(g.do('equip', { item: g.find(k[i % 2]).id }).ok); }
-    assert.equal(JSON.stringify(g.w.people), p); assert.equal(Object.keys(g.w.items).length, n); assert.equal(problem(g.w), ''); return path; };
+    assert.equal(who(), p); assert.equal(gear(), n); assert.equal(problem(g.w), ''); return path; };
   assert.deepEqual(run(true), run(false));
 });
 test('wrong slots, other people\'s things and nonsense are refused without any change', () => {
@@ -44,7 +44,7 @@ test('attributes, weight and pace', () => {
   const g = setup({ ancestry: 'dwarf', cls: 'warrior', trait: 'brawny' }), p = g.w.people[g.a.person]; assert.deepEqual(attributes(p), { str: 8, agi: 4, vit: 7, mind: 5, will: 5, cha: 5 }); const v = pace(g.w, p.id); for (let i = 0; i < 9; i++) addItem(g.w, 'buckler', { person: p.id }); g.w.people[p.id].trait = 'curious'; for (let i = 0; i < 9; i++) addItem(g.w, 'buckler', { person: p.id }); assert.ok(load(g.w, p.id).over); assert.ok(pace(g.w, p.id) < v * .7);
 });
 test('a version 1 save opens with the same world, clothes on, and once only', () => {
-  const text = fs.readFileSync(new URL('./fixtures/save-v1.json', import.meta.url), 'utf8'), old = JSON.parse(text).world, w = unpack(text).world, again = unpack(text).world; assert.equal(checksum(w), checksum(again)); assert.equal(w.v, 8); assert.equal(problem(w), '');
+  const text = fs.readFileSync(new URL('./fixtures/save-v1.json', import.meta.url), 'utf8'), old = JSON.parse(text).world, w = unpack(text).world, again = unpack(text).world; assert.equal(checksum(w), checksum(again)); assert.equal(w.v, 9); assert.equal(problem(w), '');
   const a = playerActor(w), b = old.actors[old.player.actor]; assert.deepEqual([a.id, a.x, a.y, a.order, w.clock.tick, w.name], [b.id, b.x, b.y, b.order, old.clock.tick, 'Dunia Lama']); assert.deepEqual(w.edits, old.edits); assert.deepEqual(w.events.filter(e => old.events.some(o => o.id === e.id)), old.events); assert.equal(w.people[a.person].name, 'Azlan'); assert.equal(wornBy(w, a.person).main.kind, 'sword_rusty'); const n = Object.keys(w.items).length; assert.equal(Object.keys(unpack(pack(w)).world.items).length, n); new Sim(w).run(2000); assert.equal(problem(w), '');
 });
 test('saves with impossible belongings are refused', () => {

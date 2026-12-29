@@ -87,6 +87,8 @@ The painted interface is `ui.css` over the plain `style.css`: every panel except
 
 **Distant places.** Actors near the player run every tick. From Batch 03, a settlement out of range should be advanced by events, with the time it was last settled stored on it, and brought up to date once on approach. The simulation has no DOM access, so it can move into a worker if profiling ever calls for it.
 
+**Finds and the story (0.14.0).** `src/world/finds.js` places finds as a pure function of the seed (at most one per 23-tile cell); `world.finds[id]` holds only what happened there. `Land.wild` turns them into props per chunk; a camp or nest is a den to `battle.js` through `densNear`. `src/sim/finds.js` has the commands and the coming and going of travellers. `src/sim/journey.js` reads the state of the story from the world; `world.journey.n` only remembers which rewards were given. Screens are in `src/ui/journey.js`.
+
 ## Borrowed ideas
 
 - **DesaKu:** floating joystick with tap-to-walk, camera easing, slow idle loop, magenta key art.

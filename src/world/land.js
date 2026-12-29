@@ -3,6 +3,8 @@ import { CHUNK, PROPS, BRIDGE, chunkKey, chunkOf, generateChunk, nearestBridge, 
 import { dist } from '../core/math.js';
 import { BUILDINGS, FURNITURE } from '../data/village.js';
 import { CAVE_SLOT, dungeonsOf } from './dungeons.js';
+import { findsNear, stands } from './finds.js';
+import { FINDS } from '../data/wild.js';
 
 /** Rooms lie side by side in a strip far beyond the walkable land, so people, things, paths and saves need no second kind of place. */
 export const ROOM_Y = 1000000, ROOM_X = 32;
@@ -29,7 +31,7 @@ export class Land {
     for (const D of world.dungeons ? dungeonsOf(world.seed) : []) { const door = [D.x, D.y + 1.55]; this.mouths.push({ id: D.key, key: D.key, dungeon: D, place: { kind: 'cave_mouth', key: D.key }, x0: D.x - 1.5, x1: D.x + 1.5, y0: D.y - 1, y1: D.y + 1, door });
       D.plan.forEach((r, n) => { const slot = CAVE_SLOT + D.n * 8 + n; this.caves.push({ id: `${D.key}:${n}`, key: D.key, n, cave: true, end: r.end, chest: r.chest, dungeon: D, place: { kind: 'cave', key: D.key, slot }, kind: r, door, ox: slot * ROOM_X, oy: ROOM_Y, prev: this.caves.at(-1)?.key === D.key ? this.caves.at(-1) : null }); }); } }
   /** Call when a building is added, moved or removed. */
-  survey() { this.houses = Object.values(this.world.places || {}).map(p => ({ id: p.id, place: p, kind: BUILDINGS[p.kind], x0: p.x, y0: p.y, x1: p.x + p.w, y1: p.y + p.d, door: [p.x + p.w / 2, p.y + p.d + .55], ox: p.slot * ROOM_X, oy: ROOM_Y })); }
+  survey() { this.found = null; this.houses = Object.values(this.world.places || {}).map(p => ({ id: p.id, place: p, kind: BUILDINGS[p.kind], x0: p.x, y0: p.y, x1: p.x + p.w, y1: p.y + p.d, door: [p.x + p.w / 2, p.y + p.d + .55], ox: p.slot * ROOM_X, oy: ROOM_Y })); }
   /** Call after a road or a bridge changes: the ground is painted again. */
   repaved() { this.paved = (this.paved || 0) + 1; }
   road(x, y) { const k = Math.floor(x) + ',' + Math.floor(y); for (const id in this.world.land) if (this.world.land[id].roads[k]) return true; return false; }
@@ -38,12 +40,18 @@ export class Land {
   house(id) { return this.houses.find(h => h.id === id); }
   /** The building whose room holds this point, or null outside. */
   inside(x, y) { if (y < ROOM_Y - 8) return null; const slot = Math.floor(x / ROOM_X); return slot >= CAVE_SLOT ? this.caves.find(h => h.place.slot === slot) || null : this.houses.find(h => h.place.slot === slot && h.kind.room) || null; }
+  /** Things found along the way in this chunk, and what grows where they stand or would hide them. survey() forgets it, for when somebody claims or tills land. */
+  wild(cx, cy) {
+    const w = this.world, k = chunkKey(cx, cy); this.found ||= new Map(); let l = this.found.get(k); if (l) return l; if (this.found.size > 500) this.found.clear();
+    const m = CHUNK / 2, near = findsNear(w.seed, cx * CHUNK + m, cy * CHUNK + m, m * 1.5 + 5).filter(f => stands(w, f)); l = { parts: near.flatMap(f => f.parts).filter(p => chunkOf(p.x) === cx && chunkOf(p.y) === cy), hide: new Set(near.length ? this.chunks.get(cx, cy).props.filter(p => (PROPS[p.kind].r || PROPS[p.kind].gather) && near.some(f => dist(p.x, p.y, f.x, f.y) < FINDS[f.kind].r || p.kind.startsWith('oak') && dist(p.x, p.y, f.x + 2.4, f.y + 2.4) < FINDS[f.kind].r + 1)).map(p => p.id) : []) }; this.found.set(k, l); return l;
+  }
   /** Standing props and cairns in a tile rectangle. */
   props(x0, y0, x1, y1) {
     const out = [], w = this.world; if (y1 > ROOM_Y - 8) return out;
     for (let cy = chunkOf(y0); cy <= chunkOf(y1); cy++) for (let cx = chunkOf(x0); cx <= chunkOf(x1); cx++) {
-      const e = w.edits[chunkKey(cx, cy)];
-      for (const p of this.chunks.get(cx, cy).props) if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) !this.blocked(p) && out.push(e && e.gone[p.id] ? { ...p, gone: true } : p);
+      const e = w.edits[chunkKey(cx, cy)], wild = this.wild(cx, cy);
+      for (const p of wild.parts) if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && !this.blocked(p)) out.push(e && e.gone[p.id] ? { ...p, gone: true } : p.kind === 'chest' && w.finds?.[p.find]?.open !== undefined ? { ...p, kind: 'chest_open' } : p);
+      for (const p of this.chunks.get(cx, cy).props) if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && !(wild.hide.size && wild.hide.has(p.id))) !this.blocked(p) && out.push(e && e.gone[p.id] ? { ...p, gone: true } : p);
       if (e) for (const id in e.cairns) { const c = e.cairns[id]; if (c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1) out.push(c); }
     }
     return out;
