@@ -6,14 +6,14 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 ## Handheld game · pending list
 
-- **How villagers talk (Azlan, 30 December 2026):** the Malay reads jumbled. Rewrite every line in `src/nds/text.js` (and its scenes) as ordinary spoken Malay, short and natural. Not urgent; do it before new story is added.
-- Portrait and battle picture of the hero still come from the temporary figure; they follow with N04, once N02 is in.
+- Battle pictures of the hero and Teo still come from the temporary figures (N04).
 
 ## Handheld game, M1 · played by Azlan (0.17.1)
 
-Azlan, 30 December 2026: walking is fine though it feels like an NDS game, keep it so for now; fighting is fine; the village feels alive. The talk is on the pending list above.
+Azlan, 30 December 2026: walking is fine though it feels like an NDS game, keep it so for now; fighting is fine; the village feels alive..
 
-- Style approved by Azlan the same day. Next: ChatGPT paints Teo and the villagers (N02, N03 in [REQUESTS](art/nds/REQUESTS.md)).
+- 0.18.0: all twelve villagers by ChatGPT (N02, N03) passed every check and are in the game; portraits in talk are cut from the same sheets. Every line of talk, sign and journal rewritten as spoken Malay (house style on top of `SAY` in `src/nds/text.js`).
+- Style approved by Azlan the same day.
 - 0.17.1: ChatGPT's hero sheet N01 passed every check in `npm run nds:art` and walks in the game.
 
 

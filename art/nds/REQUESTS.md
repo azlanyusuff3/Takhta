@@ -5,9 +5,9 @@ ChatGPT paints, Claude cuts and places. Work through the requests **in order**. 
 | ID | What | File to deliver | Status |
 |---|---|---|---|
 | N01 | Hero in the green hood, walking | `N01-hero-walk.png` | done, **style approved by Azlan** |
-| N02 | Teo, Liora, Nessa, Pip, walking | `N02-<name>-walk.png`, 4 files | **OPEN, first** |
-| N03 | Maelis, Rosa, Mira, Oswin, Hilda, Borin, Bront, Edric, walking | `N03-<name>-walk.png`, 8 files | **OPEN, after N02** |
-| N04 | Hero and Teo in battle, portraits | later | waits for N02 |
+| N02 | Teo, Liora, Nessa, Pip, walking | `N02-<name>-walk.png`, 4 files | done, in the game |
+| N03 | Maelis, Rosa, Mira, Oswin, Hilda, Borin, Bront, Edric, walking | `N03-<name>-walk.png`, 8 files | done, in the game |
+| N04 | Hero and Teo in battle, portraits | later | next |
 | N05 | Slime: map hops and battle | later | waits |
 | N06 | Houses, trees and village props | later | waits |
 
