@@ -15,7 +15,7 @@ export const walkFrame = step => Math.floor(step / STRIDE * STEPS) % STEPS;
 
 /** Is this picture ready, or would it have to be made first? */
 export const ready = (spec, dir, frame, px) => cache.has([who(spec), dir, frame, sharp(px)].join());
-const sharp = px => px <= 1 ? 1 : px <= 2 ? 2 : px <= 3 ? 3 : 4, who = s => { const l = s.look; return [s.ancestry, l.body, l.skin, l.face, l.eyes, l.hair, l.tint, JSON.stringify(s.wear)].join(); };
+const sharp = px => px <= 1 ? 1 : px <= 2 ? 2 : px <= 3 ? 3 : 4, who = s => { const l = s.look; return [+!!s.hero, s.ancestry, l.body, l.skin, l.face, l.eyes, l.hair, l.tint, JSON.stringify(s.wear)].join(); };
 /** A ready picture, FIGURE.w by FIGURE.h logical pixels. spec: { ancestry, look, wear }. px: screen pixels per logical one. */
 export function figure(spec, dir, frame, px) {
   const q = sharp(px), me = who(spec);

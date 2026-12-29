@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "b1758eac346c",
+ "version": "7de2c67fc4c2",
  "files": [
   "./",
   "assets/art/academy.webp",
@@ -121,12 +121,14 @@ self.TAKHTA_PRECACHE = {
   "src/i18n/wild.ms.js",
   "src/input/input.js",
   "src/main.js",
+  "src/render/adventurer.js",
   "src/render/arms.js",
   "src/render/assets.js",
   "src/render/camera.js",
   "src/render/fight.js",
   "src/render/figure.js",
   "src/render/ground.js",
+  "src/render/hero.js",
   "src/render/iso.js",
   "src/render/model.js",
   "src/render/placeholders.js",

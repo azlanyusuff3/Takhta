@@ -2,6 +2,7 @@
 // Everything hangs on the same joints, so nothing can come apart, in any pose or direction.
 // figure.js photographs it; nothing else in the game knows about 3D. One unit is about a leg and a half;
 // a person is 1.85 tall and faces +z, with the right hand at -x.
+import { dressHero } from './hero.js';
 import * as T from '../vendor/three.js';
 import { ANCESTRIES, DYES, EYES, HAIRS, SKINS } from '../data/people.js';
 import { ITEMS } from '../data/items.js';
@@ -62,11 +63,11 @@ const face = (look, blink) => once(`f${look.face}${look.eyes}${look.body}${+blin
 }));
 
 /* ---- hair, in the order of data/people: tousled, cropped, swept, ponytail, long, braid, bob, curly ---- */
-function hairdo(h, style, m, m2, hood) {
+function hairdo(h, style, m, m2, hood, hero) {
   const L = (a, b, c, r, mat = m, flat) => add(h, lock(a, b, c, r, flat), mat), sides = f => { f(-1); f(1); };
   const fringe = (drop = 0, lean = 0) => { for (const [x, z, X, Y, r] of [[-.24, .2, -.34, -.02, .075], [-.14, .29, -.22, .02, .09], [-.02, .32, -.1, 0, .095], [.1, .31, .05, .03, .09], [.2, .25, .2, 0, .085], [.28, .14, .33, -.04, .075]]) { const e = Math.max(-.35, Math.min(.35, X + lean)); L([x * .7, .33, z * .45], [x * 1.15, .27, z * 1.32], [e, Y + .05 - drop, Math.sqrt(Math.max(.02, .155 - e * e))], r); } };
   add(h, once('cap', () => { const g = new T.SphereGeometry(HR * 1.07, 36, 22, 0, Math.PI * 2, 0, Math.PI * .56); g.rotateX(-.42); return g; }), m, [0, .012, -.012]);
-  if (hood) { fringe(style === 1 ? -.06 : 0); if (style === 4 || style === 6) sides(s => L([s * .27, .18, .12], [s * .4, -.05, .18], [s * .3, -.34, .22], .06)); return; }
+  if (hood) { if (!hero) fringe(style === 1 ? -.06 : 0); if (style === 4 || style === 6) sides(s => L([s * .27, .18, .12], [s * .4, -.05, .18], [s * .3, -.34, .22], .06)); return; }
   add(h, ball(HR * 1.06), m, [0, .03, -.085], [0, 0, 0], [1, .95, .96]);
   /** Locks lying around the back of the head. */
   const mantle = (n, wide, r, mid, tip, gap = .36) => { for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2, a = Math.PI + k * gap; L([Math.sin(a) * .25, .2, Math.cos(a) * .25], [Math.sin(a) * wide, mid, Math.cos(a) * wide * .96], [Math.sin(a) * (wide - .1), tip + .02 * Math.abs(k), Math.cos(a) * (wide - .12)], r, i % 3 === 1 ? m2 : m, .6); } };
@@ -86,7 +87,7 @@ function hairdo(h, style, m, m2, hood) {
 
 /** spec: { ancestry, look, wear: { slot: 'kind' or 'kind:dye' } } */
 export function build(spec) {
-  const { look, wear } = spec, A = ANCESTRIES[spec.ancestry], girl = look.body === 1, w = girl ? .9 : 1, worn = s => wear[s]?.split(':')[0], part = s => worn(s) && ITEMS[worn(s)].wear;
+  const { look, wear, hero } = spec, A = ANCESTRIES[spec.ancestry], girl = look.body === 1, w = girl ? .9 : 1, worn = s => wear[s]?.split(':')[0], part = s => worn(s) && ITEMS[worn(s)].wear;
   const top = part('torso'), legs = part('legs'), boots = part('boots'), tall = boots === 'boots_travel', cape = part('back'), hood = part('head') === 'hood', glove = part('hands');
   const skin = paint(SKINS[look.skin], 1), hc = HAIRS[look.tint], hair = paint(hc, 1), hair2 = paint(new T.Color(num(hc)).multiplyScalar(1.45).lerp(new T.Color(0xffe2b8), .015).getHex(), 1), tunic = paint(top ? DYES[+(wear.torso.split(':')[1] ?? 0)] : LINEN, !top), pants = paint(legs ? 0x5a4d55 : LINEN, !legs), leather = paint(0x7a4a2b), hide = paint(0x9c7146), gold = paint(0xdfa648, 1), wrap = paint(0xe6d3b0), dark = paint(0x3a241c, 1), shoe = paint(tall ? 0x5a3827 : 0x8d5430);
   const root = new T.Group(), hip = joint(root, 0, .66), body = joint(hip), P = { root, hip, body, legs: [], arms: [], upright: [], stride: top === 'dress' ? .4 : .66 }, half = Math.PI / 2; root.scale.set(A.size * (girl ? .97 : 1) * (A.beard ? 1.14 : 1), A.size * (girl ? .97 : 1), A.size * (A.beard ? 1.14 : 1));
@@ -97,8 +98,8 @@ export function build(spec) {
     if (top && legs && s > 0) add(thigh, slab(.1, .1, .02, .006), paint(0xc98a4e), [.03, -.13, .13], [0, .15, .1]);
     if (tall) { add(shin, turned([[.001, -.07], [.106, -.075], [.1, -.17], [.092, -.27], [.06, -.31], [.001, -.32]]), shoe); add(shin, ring(.103, .02), gold, [0, -.085, 0], [half, 0, 0]); }
     else { add(shin, tube(.075, .068, .12), legs ? wrap : skin, [0, -.13, 0]); if (legs) for (const y of [-.1, -.135]) add(shin, ring(.074, .006), paint(0xb99b72, 1), [0, y, 0], [half + .12, 0, 0], undefined, false); if (!boots) add(shin, turned([[.001, -.1], [.066, -.12], [.055, -.24], [.05, -.29], [.001, -.31]]), skin); }
-    if (boots) { add(foot, turned(tall ? [[.001, .09], [.085, .07], [.096, .02], [.09, -.05], [.001, -.07]] : [[.001, .11], [.092, .1], [.092, .03], [.09, -.05], [.001, -.07]]), shoe); add(foot, ball(.1), shoe, [0, -.03, .065], undefined, [.98, .72, 1.5]); add(foot, tube(.1, .1, .035), dark, [0, -.09, .05], undefined, [.98, 1, 1.4]); if (!tall) for (const y of [0, .035, .07]) add(foot, slab(.09, .014, .016, .004), wrap, [0, y + .005, .11 - y * .35], [-.5, 0, 0], undefined, false); }
-    else add(foot, ball(.08), skin, [0, -.055, .045], undefined, [.9, .62, 1.6]);
+    if (boots && !hero) { add(foot, turned(tall ? [[.001, .09], [.085, .07], [.096, .02], [.09, -.05], [.001, -.07]] : [[.001, .11], [.092, .1], [.092, .03], [.09, -.05], [.001, -.07]]), shoe); add(foot, ball(.1), shoe, [0, -.03, .065], undefined, [.98, .72, 1.5]); add(foot, tube(.1, .1, .035), dark, [0, -.09, .05], undefined, [.98, 1, 1.4]); if (!tall) for (const y of [0, .035, .07]) add(foot, slab(.09, .014, .016, .004), wrap, [0, y + .005, .11 - y * .35], [-.5, 0, 0], undefined, false); }
+    else if (!boots) add(foot, ball(.08), skin, [0, -.055, .045], undefined, [.9, .62, 1.6]);
   }
 
   const wide = pts => pts.map(q => [+(q[0] * w).toFixed(4), q[1]]);
@@ -109,7 +110,7 @@ export function build(spec) {
     if (top === 'apron') { const front = (key, pts, wide) => once(key, () => new T.LatheGeometry(new T.SplineCurve(pts.map(q => new T.Vector2(...q))).getPoints(14), 20, -wide, wide * 2)), hideA = paint(0x7d5233, 0, 1); add(body, front('bib', [[.262, -.2], [.248, -.06], [.216, .06], [.214, .2], [.218, .34]], .95), hideA, undefined, undefined, [1.04, 1, .9]); add(hip, front('skirt', [[.29, -.34], [.268, -.18], [.255, -.08]], 1.15), hideA, undefined, undefined, [1.04, 1, .95]); for (const s of [-1, 1]) add(body, slab(.03, .2, .02, .006), leather, [s * .1, .4, .13], [-.5, 0, s * -.2]); add(body, slab(.1, .07, .02, .008), paint(0x6a4329), [.02, .17, .2], [-.05, 0, 0]); }
   }
   if (top === 'tunic') {
-    add(body, ring(.25 * w, .013), gold, [0, -.118, 0], [half, 0, 0], [1.02, .82, 1], false); add(body, turned(wide([[.247, -.075], [.228, -.01], [.202, .06], [.207, .2], [.212, .32], [.165, .42], [.001, .44]])), paint(0x86552f), undefined, undefined, [1.02, 1, .84]);
+    add(body, ring(.25 * w, .013), gold, [0, -.118, 0], [half, 0, 0], [1.02, .82, 1], false); if (!hero) add(body, turned(wide([[.247, -.075], [.228, -.01], [.202, .06], [.207, .2], [.212, .32], [.165, .42], [.001, .44]])), paint(0x86552f), undefined, undefined, [1.02, 1, .84]);
     add(body, tube(.212 * w, .217 * w, .055), leather, [0, .055, 0], undefined, [1.02, 1, .86]); add(body, slab(.085, .07, .03, .01), gold, [0, .055, .18 * w + .004]); add(body, slab(.045, .034, .034, .006), leather, [0, .055, .184 * w + .004], undefined, undefined, false); add(body, slab(.012, .3, .02, .004), dark, [0, .25, .176 * w], [-.04, 0, 0], undefined, false);
     add(body, slab(.12, .11, .08, .02), leather, [.19 * w, -.02, .1], [0, .9, 0]); add(body, slab(.125, .055, .09, .02), hide, [.192 * w, .02, .102], [0, .9, 0]); add(body, ball(.012), gold, [.232 * w, 0, .13], undefined, undefined, false);
     const strap = add(body, ring(.255, .018), leather, [0, .2, 0]); strap.rotation.set(half, .72, 0); strap.scale.set(1.02 * w, .76, 1.4);
@@ -125,7 +126,7 @@ export function build(spec) {
   }
   holding(P, worn('main') && ITEMS[worn('main')].hold, worn('off') && ITEMS[worn('off')].hold, ITEMS[worn('main')]?.power > 1, worn('off') === 'shield_iron');
   if (cape) cloak(P, body, cape === 'cloak_teal' ? 0x1f8488 : 0x64823c, gold);
-  if (part('pack')) { const z = cape ? -.42 : -.29, canvas = paint(0xa98758); add(body, slab(.34, .33, .2, .04), canvas, [0, .2, z]); add(body, slab(.24, .13, .06, .02), hide, [0, .13, z - .1]); add(body, once('roll', () => { const g = new T.CapsuleGeometry(.075, .3, 6, 18); g.rotateZ(half); return g; }), paint(0xd8c39a), [0, .42, z]); for (const s of [-1, 1]) { add(body, slab(.035, .3, .025, .008), leather, [s * .125 * w, .26, .178], [-.08, 0, s * .06]); add(body, ring(.078, .012), leather, [s * .12, .42, z], [0, half, 0], undefined, false); } }
+  if (!hero && part('pack')) { const z = cape ? -.42 : -.29, canvas = paint(0xa98758); add(body, slab(.34, .33, .2, .04), canvas, [0, .2, z]); add(body, slab(.24, .13, .06, .02), hide, [0, .13, z - .1]); add(body, once('roll', () => { const g = new T.CapsuleGeometry(.075, .3, 6, 18); g.rotateZ(half); return g; }), paint(0xd8c39a), [0, .42, z]); for (const s of [-1, 1]) { add(body, slab(.035, .3, .025, .008), leather, [s * .125 * w, .26, .178], [-.08, 0, s * .06]); add(body, ring(.078, .012), leather, [s * .12, .42, z], [0, half, 0], undefined, false); } }
 
   // head: tipped back a little, because the camera looks down on it
   const h = P.head = joint(body, 0, .79, .01); add(h, once('skull', () => jaw(new T.SphereGeometry(HR, 32, 24))), skin);
@@ -135,10 +136,12 @@ export function build(spec) {
     else if (!(hood && A.ears === 'human')) { if (A.ears !== 'human') { const e = A.ears === 'elf' ? [.72, .1] : [.53, .06]; add(h, lock([s * .31, -.05, 0], [s * .46, .01, -.03], [s * e[0], e[1], -.1], A.ears === 'elf' ? .068 : .062, .45, .7), skin); } else { add(h, ball(.07), skin, [s * HR * .93, -.045, -.01], [0, s * .3, 0], [.5, 1, .8]); add(h, ball(.035), paint(mix(SKINS[look.skin], 0x8a3a24, .3), 1), [s * HR * 1.01, -.045, .015], undefined, [.4, 1, .8], false); } }
     if (A.horns === 'demon') add(h, lock([s * .16, .27, .12], [s * .33, .52, .16], [s * .17, .68, .03], .062, .85, .9), paint(0x4a3a48, 1)); if (A.horns === 'dragon') add(h, lock([s * .25, .2, .02], [s * .47, .27, -.12], [s * .5, .56, -.28], .066, .85, .9), paint(0xe0d0a6, 1));
   }
-  hairdo(h, look.hair, hair, hair2, hood);
+  hairdo(h, look.hair, hair, hair2, hood, hero);
   if (A.beard && !girl) { add(h, ball(.17), hair, [0, -.335, .15], undefined, [1.3, .78, .84]); for (const [x, y, r] of [[-.13, -.56, .075], [.13, -.56, .075], [0, -.66, .1]]) add(h, lock([x, -.33, .2], [x * 1.1, -.46, .33], [x * .6, y, .25], r, .7, .8), x ? hair : hair2); for (const s of [-1, 1]) add(h, lock([0, -.13, .34], [s * .08, -.125, .37], [s * .17, -.19, .32], .026, .7, .6), hair2); }
   if (hood) { const m = paint(0x64823c, 0, 1); add(h, once('hood', () => { const g = new T.SphereGeometry(.448, 40, 26, 0, Math.PI * 2, Math.PI * .3, Math.PI * .7); g.rotateX(half); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i), k = Math.max(0, -z / .455); p.setXYZ(i, p.getX(i) * (y < 0 ? 1 - .28 * (y / .455) ** 2 : 1), y + .1 * k * k * Math.max(0, y / .455 + .4), z * (1 + .24 * k)); } g.computeVertexNormals(); return g; }), m, [0, .015, -.03]); add(h, ring(.363, .022), paint(0x7f9c4e), [0, .015, .235], undefined, [1, 1.0, 1]); add(body, turned([[.1, .52], [.17, .46], [.235, .37], [.24, .345], [.001, .36]]), m, undefined, undefined, [1.05 * w, 1, .92]); }
   if (A.tail) { P.wag = joint(hip, 0, .02, -.17); add(P.wag, ...(A.tail === 'beast' ? [lock([0, 0, 0], [.02, -.1, -.52], [.1, .34, -.6], .12, .9, .4), hair] : A.tail === 'demon' ? [lock([0, 0, 0], [.02, -.42, -.42], [.14, .02, -.7], .04, 1, 1), paint(0x6a3b48, 1)] : [lock([0, .02, 0], [.02, -.5, -.3], [.18, -.42, -.82], .13, .9, 1), paint(0x9a5a42)])); if (A.tail === 'demon') add(P.wag, new T.ConeGeometry(.055, .12, 4), paint(0x6a3b48, 1), [.145, .06, -.71], [-.7, 0, 0], [1, 1, .4]); if (A.tail === 'beast') add(P.wag, ball(.05), hair2, [.1, .3, -.61], undefined, [.8, 1.3, .8]); }
+  P.hero = hero;
+  if (hero) dressHero(P, wear, { add, paint, hc, w, tall, cape, lock, hair, hair2 });
   return P;
 }
 
@@ -190,6 +193,10 @@ export function pose(P, act, t = 0, blink = false) {
   const walk = act === 'walk', b = t * Math.PI * 2, sin = Math.sin; P.setFace(blink || act === 'sleep' || act === 'down' || act === 'hurt'); P.hip.rotation.set(0, 0, 0); P.hip.position.z = 0; P.hip.position.y = .66 + (walk ? Math.abs(Math.cos(b)) * .03 - .02 : 0);
   P.legs.forEach(([thigh, shin, foot], i) => { const q = b + (i ? Math.PI : 0), k = walk ? Math.max(0, Math.cos(q)) * .95 + .08 : .02; thigh.rotation.set(walk ? -sin(q) * P.stride : 0, 0, (i ? 1 : -1) * .03); shin.rotation.x = k; foot.rotation.x = walk ? -thigh.rotation.x - k + (sin(q) > 0 ? -.25 : -.55) * sin(q) : 0; });
   P.arms.forEach(([upper, fore], i) => { const q = b + (i ? 0 : Math.PI), held = P.hold[i], k = held ? .35 : 1; upper.rotation.set((walk ? -sin(q) * .7 * k : 0) - (held ? .15 : 0), 0, (i ? 1 : -1) * (P.cloth ? .25 : .17)); fore.rotation.x = -(walk ? .35 + .25 * Math.max(0, sin(q)) * k : .18) - (held ? .25 : 0); });
+  if (P.hero && act === 'stand') {
+    P.legs.forEach(([leg],i) => { leg.rotation.z = i ? .14 : -.14; });
+    P.arms.forEach(([arm],i) => { arm.rotation.z = i ? .32 : -.32; });
+  }
   if (act === 'sit') { P.hip.position.y = .5; for (const [thigh, shin, foot] of P.legs) { thigh.rotation.x = -1.45; shin.rotation.x = 1.4; foot.rotation.x = .05; } P.arms.forEach(([upper, fore], i) => { upper.rotation.x = -.75; fore.rotation.x = -.8; }); }
   if (act === 'sleep') { P.hip.rotation.x = -Math.PI / 2; P.hip.position.y = .3; P.hip.position.z = .1; P.arms.forEach(([upper, fore], i) => { upper.rotation.set(-.35, 0, (i ? 1 : -1) * .12); fore.rotation.set(-1.1, 0, 0); }); }
   if (act === 'work') { const up = t < .6 ? Math.sin(t / .6 * Math.PI / 2) : 1 - ((t - .6) / .4) ** 2, [[ur, fr], [ul, fl]] = P.arms; ur.rotation.set(-.55 - 1.9 * up, 0, -.4); fr.rotation.x = -.55 - .5 * up; ul.rotation.set(-.7, 0, .12); fl.rotation.x = -.7; }

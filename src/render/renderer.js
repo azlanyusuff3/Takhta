@@ -29,7 +29,7 @@ export class Renderer {
   /** Who and what to draw for a person; worked out again only when it may have changed. */
   spec(w, person, act, tool) {
     const p = w.people[person], wear = wearOf(w, person); if (act === 'fight' && p.who && !wear.main) { const K = CLASSES[p.cls]; wear.main = RESIDENT[p.who].tool || K.main; if (!RESIDENT[p.who].tool && K.off) wear.off = K.off; } if (act === 'work') { wear.main = tool || RESIDENT[p.who]?.tool || 'hammer'; if (tool === 'none') delete wear.main; } if (act === 'sleep') for (const k of ['main', 'off', 'back', 'pack', 'head']) delete wear[k]; if (act === 'sit' || act === 'work') { delete wear.off; if (act === 'sit') delete wear.main; }
-    return { ancestry: p.ancestry, look: p.look, wear };
+    return { hero: w.actors[w.player.actor].person === person, ancestry: p.ancestry, look: p.look, wear };
   }
   /** What to draw for one body at (sx, sy). */
   body(w, a, time, at) {
