@@ -4,7 +4,18 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
-## Tile trial · waiting for Azlan's verdict (0.16.0)
+## Handheld game, M1 · waiting for Azlan's playtest (0.17.0)
+
+Azlan, 29 December 2026: the tile trial is right; build the game this way. The approved plan is [docs/TAKHTA_NDS.md](docs/TAKHTA_NDS.md). This is its M1 only. Batch 09 waits, nothing of the main game is migrated.
+
+- `nds.html` (title screen, *Baharu: Petang di Kampung Seri*). Code in `src/nds`; see [ARCHITECTURE](docs/ARCHITECTURE.md). Own save `takhta.nds`, version 1, checked before use; a damaged one is refused and kept until a new game starts.
+- In it: Kampung Seri with inn, guild, shop and houses; evening falls and lamps light; villagers have day and night places; the first bell; a job that can be refused; Teo walks behind; Padang Slime with a cart, a clue and a hidden find; a slime that hops about in sight; turn fights where foes show the next blow (attack, skill, guard, potion, run); defeat wakes you at the inn; paid once; the bell again and trouble at Jambatan Batu. Then it says M1 is over and lets you walk on.
+- Pictures are temporary: people come from the main game's own figures made small, houses and ground are drawn in code. ChatGPT's first job is the hero alone, as a style test: [art/nds/REQUESTS.md](art/nds/REQUESTS.md), guides in `art/nds/templates`, `npm run nds:art` brings the sheet in.
+- Checked: `tests/nds.test.js` (maps reachable, saves, 600 played fights), ten browser checks by touch (doors, follower, refusal, early meeting, running, defeat, one reward, rest, reload, damaged save, offline, five screens). Main game: 151 unit and 88 browser checks in all. Three random players for 150 s each without getting stuck.
+- Untested: a real phone, Safari on iPhone, sound by ear. Malay only.
+- Reference: the brief's description of handheld JRPG camera and movement. Nothing of Pokémon is copied.
+
+## Tile trial · accepted as the way to go (0.16.0)
 
 Azlan, 29 December 2026, after opening the 2D story trial: could it play like Pokémon HeartGold? He asked for a quick trial of that kind of play only; he will have ChatGPT write the design brief afterwards.
 
@@ -12,7 +23,7 @@ Azlan, 29 December 2026, after opening the 2D story trial: could it play like Po
 - In it: walking tile by tile (pad, keys or a tap), running, doors, five rooms, ledges, tall grass, trainers who see the player, a rival, three first creatures, taming with a bell, six kinds strong and weak against each other, levels, new moves, one growth, shop, healing, pen for more than six, creature book, a guardian, one badge. Evening and night follow the clock.
 - All creatures, names, maps and words are our own. Nothing of Pokémon is copied.
 - Houses, rooms, paths and cave walls are plain code drawings that stand in for a tile set. Trees, plants, rocks, creatures, people and buttons are the game's own.
-- Checked: `tests/petak.test.js` (maps whole and reachable, 180 played chapters), browser checks by touch, three random players for 150 s each. Found and fixed on the way: A and B covered the pad on 320 px phones; one could slip past Teo without a creature. Untested: a real phone.
+- Checked: `tests/petak.test.js` (maps whole and reachable, 180 played chapters), browser checks by touch. Main game: 151 unit and 88 browser checks in all. Three random players for 150 s each. Found and fixed on the way: A and B covered the pad on 320 px phones; one could slip past Teo without a creature. Untested: a real phone.
 
 ## 2D trial · waiting for Azlan's verdict (0.15.0)
 

@@ -29,6 +29,8 @@ An endless fantasy kingdom simulation with adventurers, diplomacy, exploration a
 | `npm run templates` | Redraws the guides in `art/templates/` |
 | `npm run build` | Updates `precache.js` and writes `dist/`. **Run after every change**, or players keep the old version |
 
+Handheld game: open `nds.html` (plan in [docs/TAKHTA_NDS.md](docs/TAKHTA_NDS.md)). `npm run nds:guides` writes the painter's guides, `npm run nds:art` brings in painted sheets.
+
 Browser commands need `npm install` and `npx playwright install chromium` once.
 
 [Game design](GAME_DESIGN.md) · [Batches](CLAUDE.md) · [Progress](PROGRESS.md) · [Architecture](docs/ARCHITECTURE.md) · [Art direction](art/PROMPTS.md) · [Art requests](ART_REQUESTS.md)

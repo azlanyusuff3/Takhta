@@ -95,3 +95,5 @@ The painted interface is `ui.css` over the plain `style.css`: every panel except
 - **Gempur (TerokaKu):** saves that are checked and never thrown away, own-cache-only service worker on a shared origin, spare public build without source art.
 
 Code here is new. Neither repository was changed.
+
+**The handheld game (0.17.0).** `nds.html` shares no state with the main game. `src/nds/rules.js` is the clock, save check and turn fight without a screen (seeded, so a fight can be replayed); `maps.js` the rooms, one letter a tile, and where people are by day and night; `story.js` what happens, `text.js` every word; `main.js` input, screen and menu; `art.js` pictures, `sound.js` sounds. The world is painted on a small canvas and enlarged by a whole number, 32 px a tile. `manifest.js` names painted sheets; one is used only when `tools/nds-art.mjs` has checked it and listed it in `ready.js`, otherwise the temporary picture stays. The page has no service worker of its own; the main one keeps it for offline play.
