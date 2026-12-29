@@ -4,6 +4,16 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## Tile trial · waiting for Azlan's verdict (0.16.0)
+
+Azlan, 29 December 2026, after opening the 2D story trial: could it play like Pokémon HeartGold? He asked for a quick trial of that kind of play only; he will have ChatGPT write the design brief afterwards.
+
+- `petak.html` (title screen, *Cuba gaya petak*). `src/petak/data.js` holds creatures, kinds, moves, prices, maps (one letter a tile), people and teams; `story.js` the words and events; `rules.js` fights, taming and growing without a screen; `art.js` pictures; `main.js` screens. Its save is `takhta.petak`.
+- In it: walking tile by tile (pad, keys or a tap), running, doors, five rooms, ledges, tall grass, trainers who see the player, a rival, three first creatures, taming with a bell, six kinds strong and weak against each other, levels, new moves, one growth, shop, healing, pen for more than six, creature book, a guardian, one badge. Evening and night follow the clock.
+- All creatures, names, maps and words are our own. Nothing of Pokémon is copied.
+- Houses, rooms, paths and cave walls are plain code drawings that stand in for a tile set. Trees, plants, rocks, creatures, people and buttons are the game's own.
+- Checked: `tests/petak.test.js` (maps whole and reachable, 180 played chapters), browser checks by touch, three random players for 150 s each. Found and fixed on the way: A and B covered the pad on 320 px phones; one could slip past Teo without a creature. Untested: a real phone.
+
 ## 2D trial · waiting for Azlan's verdict (0.15.0)
 
 Azlan, 29 December 2026: the walking world still feels empty and is not what he wants; look for an easier 2D way. He agreed to a small trial beside the game: a map, pictures, choices and party fights, no walking.

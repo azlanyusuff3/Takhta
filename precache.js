@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "e27b097e1ee3",
+ "version": "cf91bf812f3c",
  "files": [
   "./",
   "assets/art/academy.webp",
@@ -87,6 +87,8 @@ self.TAKHTA_PRECACHE = {
   "cuba.html",
   "index.html",
   "manifest.webmanifest",
+  "petak.css",
+  "petak.html",
   "src/core/clock.js",
   "src/core/math.js",
   "src/core/rng.js",
@@ -127,6 +129,11 @@ self.TAKHTA_PRECACHE = {
   "src/i18n/wild.ms.js",
   "src/input/input.js",
   "src/main.js",
+  "src/petak/art.js",
+  "src/petak/data.js",
+  "src/petak/main.js",
+  "src/petak/rules.js",
+  "src/petak/story.js",
   "src/render/arms.js",
   "src/render/assets.js",
   "src/render/camera.js",

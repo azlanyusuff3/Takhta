@@ -1,5 +1,5 @@
 export default {
-  tryFlat: 'Try the 2D version (Malay)', tagline: 'One world. Your life, your throne.', continue: 'Continue', newWorld: 'New world', load: 'Open a save', import: 'Import file', settings: 'Settings', back: 'Back', close: 'Close', resume: 'Back to game',
+  tryTiles: 'Try tiles (Malay)', tryFlat: 'Try story (Malay)', tagline: 'One world. Your life, your throne.', continue: 'Continue', newWorld: 'New world', load: 'Open a save', import: 'Import file', settings: 'Settings', back: 'Back', close: 'Close', resume: 'Back to game',
   worldName: 'World name', playerName: 'Your name', seed: 'Seed', seedHelp: 'Same seed, same map.', dice: 'Another seed', begin: 'Set out', defWorld: 'Takhta', defPlayer: 'Traveller',
   menu: 'Menu', saveGame: 'Save', export: 'Export file', toTitle: 'To title screen', saves: 'Saves', pickSave: 'Choose a slot to save in', pickImport: 'Keep the imported world in which slot?',
   slot_auto: 'Autosave', slot: 'Slot {n}', empty: 'Empty', day: 'Day {n}', backup: 'Backup', useBackup: 'Open backup', replace: 'Replace', put: 'Save here', open: 'Open', rescue: 'Export original',
