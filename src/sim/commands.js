@@ -14,6 +14,7 @@ import { VILLAGE, TALK, countCleared, offers } from './village.js';
 import { bedFor, onSill, shut, spotOf } from './places.js';
 import { load, wornBy } from './person.js';
 import { COMBAT, down } from './battle.js';
+import { GUILD } from './guild.js';
 
 export const REACH = 1.5;
 const no = why => ({ ok: false, why }), yes = (more = {}) => ({ ok: true, ...more });
@@ -74,6 +75,8 @@ const COMMANDS = {
   },
   ...VILLAGE,
   ...COMBAT,
+  ...GUILD,
+  board() { return yes(); },
   pause(sim, { on }) { sim.world.clock.paused = !!on; return yes(); },
   speed(sim, { x }) { if (!SPEEDS.includes(x)) return no('speed'); Object.assign(sim.world.clock, { speed: x, paused: false }); return yes(); },
 };
@@ -92,6 +95,7 @@ export function nearbyAction(sim, actor) {
   for (const i of Object.values(sim.world.items)) if (onGround(i)) { const d = dist(a.x, a.y, i.at.x, i.at.y); if (d < bd) { bd = d; best = { type: 'pickup', item: i.id, kind: i.kind }; } }
   if (best) return best; const w = sim.world, room = sim.land.inside(a.x, a.y); if (a.pose) return null; bd = TALK;
   if (room) { const b = bedFor(w, room, a.person); if (b >= 0) { const s = spotOf(sim.land, room, 'bed' + b); if (dist(a.x, a.y, s.x, s.y) < 1) return { type: 'sleep' }; } }
+  if (room?.place.kind === 'guild') { const s = spotOf(sim.land, room, 'read'); if (dist(a.x, a.y, s.x, s.y) < 1.1) return { type: 'board' }; }
   for (const o of Object.values(w.actors)) if (o !== a && o.person && o.pose?.act !== 'sleep' && !down(o)) { const d = dist(a.x, a.y, o.x, o.y); if (d < bd) { bd = d; best = { type: 'talk', who: o.person }; } }
   if (!room) for (const h of sim.land.houses) { const d = dist(a.x, a.y, ...h.door) * 1.2; if (d < Math.min(bd, 1.3)) { bd = d; best = { type: 'enter', place: h.id, name: h.place.kind }; } }
   if (best) return best; if (room) return dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3 ? { type: 'leave' } : null; bd = REACH;

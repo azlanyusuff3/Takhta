@@ -11,7 +11,7 @@ export const ANCESTRIES = {
   half_elf: { size: 1, ears: 'half', mod: { cha: 1, agi: 1 } },
 };
 /** ready: its first day can be played. The rest open in the batch named. */
-export const ORIGINS = { adventurer: { ready: true, gold: 12 }, commoner: { ready: true, gold: 5 }, student: { batch: 5 }, chief: { batch: 8 }, merchant: { batch: 9 }, soldier: { batch: 11 }, heir: { batch: 13 } };
+export const ORIGINS = { adventurer: { ready: true, gold: 12 }, commoner: { ready: true, gold: 5 }, student: { ready: true, gold: 8 }, chief: { batch: 8 }, merchant: { batch: 9 }, soldier: { batch: 11 }, heir: { batch: 13 } };
 export const CLASSES = {
   warrior: { mod: 'str', main: 'sword_rusty' }, guardian: { mod: 'vit', main: 'sword_rusty', off: 'buckler' }, archer: { mod: 'agi', main: 'bow_short' }, mage: { mod: 'mind', main: 'staff_ash' }, healer: { mod: 'will', main: 'staff_ash' }, rogue: { mod: 'agi', main: 'dagger' },
   tamer: { mod: 'will', main: 'staff_ash' }, summoner: { mod: 'mind', main: 'staff_ash' }, alchemist: { mod: 'mind', main: 'dagger' }, monk: { mod: 'agi', main: 'staff_ash' }, blacksmith: { mod: 'str', main: 'sword_rusty' },

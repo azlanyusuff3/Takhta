@@ -141,3 +141,10 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0}dd{margin:0
 .skills,.deeds,.step2 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.skills li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}.skills svg{color:var(--teal);width:28px;height:28px}.skills div,.deeds li{display:grid;line-height:1.25}.skills small,.deeds small{color:var(--soft)}.skills .later{opacity:.62}.step2{display:grid;gap:8px;border-left:3px solid var(--gold);padding-left:10px}.step2 ul{gap:2px}.step2 .ok{color:var(--teal);font-weight:700}.step2 .ok::before{content:"✓ "}
 @media (max-height:480px){#vitals{top:var(--t);left:calc(var(--l) + 150px)}#hud #hit{width:68px;height:68px}}
 #toast{pointer-events:none}#toast button{pointer-events:auto}
+
+/* guild */
+.notices{list-style:none;margin:0;padding:0;display:grid;gap:8px}.notice{border:1px solid var(--edge);border-radius:10px;background:#fffaf0;overflow:hidden}.notice.tale{border-color:var(--gold);background:#fff5dc}
+.card .noticehead{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:60px;padding:6px 12px 6px 8px;border:0;border-radius:0;background:none;text-align:left}.noticehead span{display:grid;line-height:1.2}.noticehead small,.questline small{color:var(--soft)}.rankmark{display:block!important}.rankmark canvas{display:block}
+.noticebody{display:grid;gap:8px;padding:2px 12px 12px}.noticebody p{margin:0}.words{margin:0;font:500 18px/1.4 "Alegreya",serif;padding-left:12px;border-left:3px solid var(--gold)}
+.questline{display:flex;justify-content:space-between;align-items:center;gap:10px}.questline>div{display:grid;line-height:1.25}.card .questline button{min-height:44px;flex:none}.goods .sponsor{grid-template-columns:minmax(0,1fr) auto}.goods .beast{grid-template-columns:60px minmax(0,1fr)}.beast .dim{filter:brightness(0);opacity:.35}
+.level b{white-space:nowrap}

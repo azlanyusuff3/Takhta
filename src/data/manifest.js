@@ -28,6 +28,10 @@ export const ART = [
   { id: 'class_kit', kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Called helpers: wisp, stone warden, brass automaton', cells: cells([['wisp', .1, 30], ['golem', .31, 116], ['automaton', .29, 106]]) },
   { id: 'spoils', kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(['gel', 'pelt', 'fang', 'charm_bone'].map(n => ['icon/' + n, .085, 32])) },
   { id: 'combat_fx', kind: 'sheet', batch: 4, size: [1536, 1024], cell: 512, anchor: [256, 384], use: 'Bursts', cells: cells(['fire', 'ice', 'light', 'dark', 'earth', 'acid'].map(n => ['fx/' + n, .5, 160])) },
+  // Batch 05.
+  { id: 'academy', kind: 'sprite', house: true, batch: 5, size: [1536, 1536], scale: .4, anchor: [768, 1100], footprint: [4, 3], h: 270, use: 'Small academy, slate-blue roof, book sign, tall windows' },
+  { id: 'interiors_04', kind: 'sheet', batch: 5, size: [1536, 1024], cell: 512, anchor: [256, 360], use: 'Guild and academy furniture', cells: cells([['board', .5, 120], ['slate', .45, 120]]) },
+  { id: 'rank_badge', kind: 'sheet', batch: 5, size: [1536, 1536], cell: 512, anchor: [256, 432], use: 'Seven rank badges, title ribbon, story seal', cells: cells(['badge_f', 'badge_e', 'badge_d', 'badge_c', 'badge_b', 'badge_a', 'badge_s', 'ribbon', 'seal'].map(n => ['icon/' + n, .085, 32])) },
   // Batch 02. Icons double as the thing lying on the ground.
   ...[['starter_gear', ['sword_rusty', 'buckler', 'pack_canvas', 'potion_red', 'staff_ash', 'bow_short']], ['starter_gear_02', ['tunic_worn', 'trousers_patched', 'boots_worn', 'boots_travel', 'cloak_moss', 'cloak_teal']], ['starter_gear_03', ['hood_leaf', 'gloves_hide', 'ring_brass', 'bread', 'coins', 'dagger']]]
     .map(([id, names]) => ({ id, kind: 'sheet', batch: 2, size: [1536, 1024], cell: 512, anchor: [256, 432], use: 'Inventory icons', cells: cells(names.map(n => ['icon/' + n, .085, 32])) })),

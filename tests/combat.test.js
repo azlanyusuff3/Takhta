@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createWorld, newId, simHash } from '../src/world/world.js';
+import { SAVE_VERSION, createWorld, newId, simHash } from '../src/world/world.js';
 import { Sim } from '../src/sim/sim.js';
 import { command, nearbyAction } from '../src/sim/commands.js';
 import { MIGRATIONS, pack, problem, unpack } from '../src/save/schema.js';
@@ -66,7 +66,7 @@ test('talents: Skill Evolution changes two abilities at most, Mana Absorption on
   const s = fresh({ talent: 'evolution', cls: 'mage' }), { p } = s; p.uses = { fireball: 50, frost: 41, chain: 60, meteor: 3 }; assert.deepEqual(evolved(p), ['chain', 'fireball']); p.talent = 'merchant'; assert.deepEqual(evolved(p), []);
   const q = fresh({ talent: 'absorption' }), b = put(q, 'golem', 1); q.a.mp = 0; harm(q.w, q.sim, b, { n: 2 }, q.a); harm(q.w, q.sim, b, { n: 2 }, q.a); assert.equal(q.a.mp, 3);
 });
-test('everybody fights: all nine residents hold their own against a slime', () => {
+test('everybody fights: all fifteen residents hold their own against a slime', () => {
   for (const n of Object.values(createWorld().people).filter(p => p.who)) { const s = fresh(), { w, sim, a } = s, c = w.actors[n.actor]; c.pose = null; c.x = a.x; c.y = a.y; a.x += 6; const b = put(s, 'slime', -5); b.foe = c.id; let t = 0; while (w.actors[b.id] && t++ < 900) sim.tick(); assert.ok(!w.actors[b.id], n.name + ' beats it'); assert.ok(c.hp > 0, n.name); sim.run(40); sound(w); }
 });
 test('sparring: a friendly bout ends early, restores both and counts once a day', () => {
@@ -77,12 +77,13 @@ test('lairs: none near the hamlet, creatures go back when out of reach, and the 
   for (const seed of [1, 2, 3, 77, 4242]) { const h = hamletOf(seed); for (const l of lairsNear(seed, h.cx, h.cy, 90)) if (l.key !== 'first') assert.ok(l.x < h.x0 - 10 || l.x > h.x1 + 10 || l.y < h.y0 - 10 || l.y > h.y1 + 10); assert.deepEqual(lairsNear(seed, 9, 9, 60), lairsNear(seed, 9, 9, 60)); }
   const { w, sim, a, f } = fresh(); sim.run(21); const L = w.lairs[f.key]; harm(w, sim, w.actors[L.out[0]], { n: 999 }, a); const x = a.x; a.x += 80; sim.run(21); assert.equal(L.out.length, 0); assert.equal(Object.values(w.actors).filter(b => b.lair === f.key).length, 0); sound(w); a.x = x; a.foe = null; sim.run(21); assert.equal(w.lairs[f.key].out.length, f.n - 1); L.back = w.clock.tick; a.x += 80; sim.run(41); a.x = x; sim.run(21); assert.equal(w.lairs[f.key].out.length, f.n); sound(w);
 });
+test('a called helper whose foe has vanished simply goes on', () => { const s = fresh({ cls: 'summoner' }), { w, sim, a } = s, b = put(s, 'golem', 3); command(sim, 'attack', { actor: a.id }); command(sim, 'cast', { actor: a.id, skill: 'wisp' }); sim.run(30); const pet = Object.values(w.actors).find(q => q.owner); assert.ok(pet); pet.foe = b.id; w.lairs.test.out = []; w.lairs.test.left = 0; delete w.actors[b.id]; sim.run(40); sound(w); });
 test('a newcomer who stands still for two days is left alone', () => { for (const seed of ['seri', 'takhta', 'a', 'b', 'c', 'd']) { const w = createWorld({ seed }), sim = new Sim(w), a = w.actors[w.player.actor], x = a.x; sim.run(4800); assert.equal(a.x, x, seed); assert.equal(a.hp, vitals(w, sim, a).hp, seed); } });
 test('the same fight gives the same world, also through a save in the middle', () => {
   const run = cut => { let { w, sim, a } = fresh({ cls: 'mage' }); for (let i = 0; i < 500; i++) { if (i === cut) { w = unpack(pack(w)).world; sim = new Sim(w); a = w.actors[w.player.actor]; } if (i % 15 === 0) { command(sim, 'attack', { actor: a.id }); command(sim, 'cast', { actor: a.id, skill: 'fireball' }); } sim.tick(); } return simHash(w); }; const one = run(-1); assert.equal(run(-1), one); assert.equal(run(130), one); assert.equal(run(207), one);
 });
 test('a version 3 save opens: the hero keeps everything and can fight', () => {
-  const text = fs.readFileSync(new URL('./fixtures/save-v3.json', import.meta.url), 'utf8'), old = JSON.parse(text).world, { world: w } = unpack(text); assert.equal(w.v, 4); assert.equal(Object.keys(w.items).length, Object.keys(old.items).length); const a = w.actors[w.player.actor]; assert.equal(a.x, old.actors[a.id].x); assert.ok(a.hp > 50); assert.equal(typeof MIGRATIONS[3], 'function'); const n = Object.values(w.people).find(p => p.who === 'liora'); assert.equal(levelOf(n.xp), 8); new Sim(w).run(300); sound(w);
+  const text = fs.readFileSync(new URL('./fixtures/save-v3.json', import.meta.url), 'utf8'), old = JSON.parse(text).world, { world: w } = unpack(text); assert.equal(w.v, SAVE_VERSION); for (const id in old.items) assert.equal(w.items[id].kind, old.items[id].kind); const a = w.actors[w.player.actor]; assert.equal(a.x, old.actors[a.id].x); assert.ok(a.hp > 50); assert.equal(typeof MIGRATIONS[3], 'function'); const n = Object.values(w.people).find(p => p.who === 'liora'); assert.equal(levelOf(n.xp), 8); new Sim(w).run(300); sound(w);
 });
 test('data: every ability and creature is complete', () => {
   for (const [k, A] of Object.entries({ ...ABILITIES, ...WEAPONS })) { assert.ok(A.wind >= .15 && A.rest > 0 && A.pose, k); } for (const [k, B] of Object.entries(BEASTS)) for (const d of B.does) { assert.ok(ABILITIES[d], k); if (B.xp) assert.ok(ABILITIES[d].wind >= .4, `${d} gives fair warning`); }

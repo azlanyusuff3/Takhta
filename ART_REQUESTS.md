@@ -34,3 +34,13 @@ Rules:
 2. Transparent background, or flat `#FF00FF`. No ground and no cast shadow.
 3. Light from the upper left, thin umber contour, matte gouache, as in the approved trees and cottage. Readable at 60 pixels high.
 4. No letters, numbers, blood or gore. No guide lines in the final image.
+
+## Batch 05 · Guild and academy
+
+Three images, saved as `art/source/05/<file>.png`. Rules 2 to 4 above apply.
+
+| # | File | Size | What | Guide |
+|---|---|---|---|---|
+| 1 | `academy.png` | 1536 x 1536 | Small academy, a sister of the smithy and cottage: limewashed walls, dark beams, slate-blue roof, tall lit windows, a plain open-book sign without letters | [guide](art/templates/05/academy.png) |
+| 2 | `interiors_04.png` | 1536 x 1024, cells of 512 | Cell 1: quest board on two posts, paper notices with red wax dots, no readable writing. Cell 2: dark slate on a wooden stand, faint chalk lines. Other cells empty | [guide](art/templates/05/interiors_04.png) |
+| 3 | `rank_badge.png` | 1536 x 1536, nine cells of 512 | Seven badges **without letters**, each with its own outline: F round wood, E green triangle, D copper diamond, C blue shield, B indigo hexagon, A red star, S gold eight-pointed star. Then a teal ribbon and a red wax seal | [guide](art/templates/05/rank_badge.png) |

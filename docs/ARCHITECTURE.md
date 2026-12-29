@@ -60,7 +60,7 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 | 02 Creation, equipment | done | |
 | 03 Village life | done | |
 | 04 Combat | combat system, status | commands, `roll` streams, tick order |
-| 05 Guild | quests, ranks | factions, events for expiry, claims checked in a command |
+| 05 Guild | done | |
 | 06 Party, dungeons | rooms as separate land with their own edits | orders with `by`, events for pressure and warnings |
 | 07 Crafting, familiars | recipes, creatures as people with a kind | item owners, events for growth |
 | 08 Kingdom Mode | land claims, building commands, second control set | `views.js`, `land`, commands. The view opens when the player's person owns land |
@@ -71,9 +71,11 @@ The ground is painted once into 512 px squares at a few detail levels and then c
 | 13 Family | kinship, succession | person and body are separate, so `player.person` can pass to an heir |
 | 14 Endless | regions, save compaction, workers | pure generation, events for distant places |
 
-Stores that exist now but stay empty until their batch: `land`, `factions`. `places` and `tasks` came with save version 3. Later stores are added by a migration rather than guessed today.
+Stores that exist now but stay empty until their batch: `land`. `factions` holds the adventuring parties. `places` and `tasks` came with save version 3. Later stores are added by a migration rather than guessed today.
 
 **Fighting (Batch 04).** `src/data/combat.js` holds every weapon, ability, creature, class step and deed. `src/sim/body.js` works out life, stamina and mana from the person, never stored twice. `src/sim/battle.js` is one system in the tick: a blow is paid for when it begins (`actor.move`), lands after its wind-up, and the ground is marked meanwhile. Creatures are actors with `beast` instead of `person`. Lairs are a pure function of the seed (`src/world/lairs.js`); a save holds only lairs somebody has been near: how many are left and when they return. `sim.sparks` carries things to show once and is never saved. Everybody, residents included, uses the same rules and poses.
+
+**The guild (Batch 05).** `src/data/guild.js` holds ranks, trials, titles, sponsors and stories; `src/sim/quests.js` the board and rivals; `src/sim/guild.js` commands, trials, lessons and the daily events. A quest carries its pay from the moment it is pinned up. `settleQuest` is the only place that pays, and it removes the quest in the same step, so a bounty cannot be claimed twice. Titles earned, promotion criteria and ranking are worked out, never stored. Training constructs use the lair key `trial` and fight only the player.
 
 **Distant places.** Actors near the player run every tick. From Batch 03, a settlement out of range should be advanced by events, with the time it was last settled stored on it, and brought up to date once on approach. The simulation has no DOM access, so it can move into a worker if profiling ever calls for it.
 

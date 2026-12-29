@@ -7,6 +7,10 @@ import { buyPrice, sellPrice, wants } from '../sim/trade.js';
 import { wearOf } from '../sim/person.js';
 import { figure, FIGURE, STAND } from '../render/figure.js';
 import { playerActor } from '../world/world.js';
+import { handIns, lessonPrice, staff, teaches } from '../sim/guild.js';
+import { mine } from '../sim/quests.js';
+import { TALES } from '../data/guild.js';
+import { rewardText, questTitle, story } from './guild.js';
 import { t } from '../i18n/i18n.js';
 import { icon } from './figureview.js';
 import { btn, h, refill } from './dom.js';
@@ -16,7 +20,10 @@ export function bust(spec, size = 92) { const c = h('canvas', { width: size * 2,
 export const taskText = (w, k) => k && t('task_' + k.kind, { i: w.people[k.kind === 'deliver' ? k.to : k.giver].name, a: k.done, b: k.need });
 
 export function openTalk(ui, who, first) {
-  const g = ui.game, w = g.sim.world, a = playerActor(w), me = w.people[a.person], p = w.people[who], c = readClock(w.clock.tick), turn = Math.floor(c.hour / 3) + c.day + +who.slice(1); let page = 'talk', side = 'buy', n = 0, line = first ? t('hi_' + p.who) : t(`sy_${p.who}_${turn % 3}`);
+  const g = ui.game, w = g.sim.world, a = playerActor(w), me = w.people[a.person], p = w.people[who], c = readClock(w.clock.tick), turn = Math.floor(c.hour / 3) + c.day + +who.slice(1); let page = 'talk', side = 'buy', n = 0, line;
+  // what they say in turn: their own three lines, and one more for every story of theirs that has ended well
+  const after = TALES.filter(T => T.giver === p.who && me.guild?.tales[T.id] >= T.steps.length), says = [0, 1, 2].map(i => t(`sy_${p.who}_${i}`)).concat(after.map(T => t('af_' + T.id)), me.guild?.title ? [t('hail_' + me.guild.title)] : []), job = mine(w, a.person).find(q => q.tale && q.giver === who);
+  line = first ? t('hi_' + p.who) : job ? story(w, job, 'a') : says[turn % says.length];
   return ui.open(() => {
     const box = h('div', { className: 'bagpage' }), args = { actor: a.id, who }, go = (cmd, more) => { const r = g.do(cmd, { ...args, ...more }); show(); return r; };
     const row = (i, price, label, cmd, off) => h('li', {}, icon(i.kind, 44), h('div', {}, h('b', {}, t('it_' + i.kind) + (i.n > 1 ? ` ×${i.n}` : '')), h('small', {}, [t(`it_${i.kind}_d`), me.talent === 'merchant' && t('trueWorth', { n: ITEMS[i.kind].worth })].filter(Boolean).join(' · '))), h('button', { type: 'button', 'data-k': cmd + i.id, disabled: off, 'aria-label': `${label} ${t('it_' + i.kind)}, ${price}`, onclick: () => go(cmd, { item: i.id }) }, `${label} ${price}`));
@@ -28,7 +35,8 @@ export function openTalk(ui, who, first) {
     const talk = () => {
       const o = offers(g.sim, a.person, who), job = o.work; const done = o.done && w.tasks[o.done].kind;
       if (page === 'work' && job) return [say(t('ask_' + job, { n: WORK[job].pay })), h('div', { className: 'two' }, btn(t('take'), () => { page = 'talk'; const r = go('accept'); if (r.ok) { if (job === 'shift') { ui.back(); return; } line = taskText(w, taskOf(w, a.person)); show(); } }, 'main'), btn(t('back'), () => { page = 'talk'; show(); }))];
-      return [say(line), done && btn(t('done_' + done), () => { const r = go('finish'); if (r.ok) { line = t('thanks', { n: r.pay }); show(); } }, 'main'), o.trade && btn(t('trade'), () => { page = 'trade'; show(); }, done ? '' : 'main'), o.rent && btn(t('rent', { n: ROOM_PRICE }), () => { if (go('rent').ok) { line = t('rented'); show(); } }), job && btn(t('work'), () => { page = 'work'; show(); }), !g.sim.land.inside(a.x, a.y) && btn(t('spar'), () => { if (go('spar').ok) ui.back(); }), btn(t('chat'), () => { line = t(`sy_${p.who}_${(turn + ++n) % 3}`); show(); }), btn(t('bye'), () => ui.back(), 'quiet')];
+      const due = handIns(g.sim, a, who);
+      return [say(line), due.map(q => btn(`${t('questReport')}: ${questTitle(q)}`, () => { const r = go('report', { quest: q.id }); if (r.ok) { line = story(w, r.quest, 'e'); ui.toast(rewardText(r)); show(); } }, 'main')), staff(g.sim, a) && ['liora', 'maelis'].includes(p.who) && btn(t('guildDesk'), () => ui.guild(), 'main'), p.who === 'edric' && teaches(g.sim, a) && me.lessonDay !== c.day - 1 && btn(lessonPrice(me) ? t('lesson', { n: lessonPrice(me) }) : t('lessonFree'), () => { if (go('lesson').ok) ui.back(); }), done && btn(t('done_' + done), () => { const r = go('finish'); if (r.ok) { line = t('thanks', { n: r.pay }); show(); } }, 'main'), o.trade && btn(t('trade'), () => { page = 'trade'; show(); }, done ? '' : 'main'), o.rent && btn(t('rent', { n: ROOM_PRICE }), () => { if (go('rent').ok) { line = t('rented'); show(); } }), job && btn(t('work'), () => { page = 'work'; show(); }), !g.sim.land.inside(a.x, a.y) && btn(t('spar'), () => { if (go('spar').ok) ui.back(); }), btn(t('chat'), () => { line = says[(turn + ++n) % says.length]; show(); }), btn(t('bye'), () => ui.back(), 'quiet')];
     };
     const say = text => h('div', { className: 'say' }, face, h('p', { 'aria-live': 'polite' }, text)), face = bust({ ancestry: p.ancestry, look: p.look, wear: wearOf(w, who) });
     const show = () => refill(box, page === 'trade' ? trade() : talk()); show(); return [h('header', {}, h('div', {}, h('h2', {}, p.name), h('small', { className: 'meta' }, t('job_' + p.who))), btn('×', () => ui.back(), 'x')), box];

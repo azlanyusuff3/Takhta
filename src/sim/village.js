@@ -12,6 +12,8 @@ import { actorOf, bedFor, cross, hourOf, near, serving, shut, spotOf, take } fro
 import { buyPrice, sellPrice, wants } from './trade.js';
 import { load } from './person.js';
 import { carry } from './battle.js';
+import { learned } from './guild.js';
+import { onCleared } from './quests.js';
 
 export const TALK = 1.7;
 const no = why => ({ ok: false, why }), yes = (more = {}) => ({ ok: true, ...more }), HOUR = DAY_TICKS / 24;
@@ -78,7 +80,7 @@ function payOut(w, t) { w.people[t.by].gold += t.pay; delete w.tasks[t.id]; retu
 /** Work that is given up or runs out of time: the pay goes back, and so does the parcel. */
 export function endTask(w, t) { purse(w, t.giver).gold += t.pay; if (t.item) delete w.items[t.item]; delete w.tasks[t.id]; }
 /** Called when the player cuts a bramble. */
-export function countCleared(w, person) { const t = taskOf(w, person); if (t?.kind === 'clear' && t.done < t.need) t.done++; }
+export function countCleared(w, person) { const t = taskOf(w, person); if (t?.kind === 'clear' && t.done < t.need) t.done++; onCleared(w, person); }
 
 HANDLERS.taskdue = (w, { task }, sim) => { const t = w.tasks[task]; if (t) { endTask(w, t); sim?.news.push({ key: 'late' }); } };
 /** Six in the morning: shelves are topped up out of the till, other customers leave a little money, people get their share. */
@@ -89,7 +91,7 @@ HANDLERS.morning = (w, _, sim) => {
 };
 /** Sleep and shifts end by the clock. */
 export function rest(w, sim) {
-  for (const id in w.actors) { const a = w.actors[id], p = a.pose; if (!p || p.until === undefined || w.clock.tick < p.until) continue; if (p.act === 'down') { carry(w, sim, a); continue; } a.pose = null; if (id !== w.player.actor) continue; const t = p.task && w.tasks[p.task]; if (t) sim.news.push({ key: 'paid', n: payOut(w, t) }); else sim.news.push({ key: 'woke' }); }
+  for (const id in w.actors) { const a = w.actors[id], p = a.pose; if (!p || p.until === undefined || w.clock.tick < p.until) continue; if (p.act === 'down') { carry(w, sim, a); continue; } a.pose = null; if (id !== w.player.actor) continue; if (p.lesson) { learned(w, sim, w.people[a.person]); continue; } const t = p.task && w.tasks[p.task]; if (t) sim.news.push({ key: 'paid', n: payOut(w, t) }); else sim.news.push({ key: 'woke' }); }
 }
 /** Walking off ends a rest. A shift broken off is not paid. */
 export function getUp(w, a, sim) { const t = a.pose?.task && w.tasks[a.pose.task]; if (t) { endTask(w, t); sim.news.push({ key: 'quit' }); } a.pose = null; }

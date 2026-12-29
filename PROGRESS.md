@@ -1,6 +1,44 @@
 # TAKHTA | Progress
 
-Save version: 4. Versions 1 to 3 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 05, Guild and reputation.
+Save version: 5. Versions 1 to 4 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 06, Party and dungeons.
+
+**Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
+
+## Batch 05 · Guild and reputation · playable, art pending
+
+| Criterion | State | Checked by |
+|---|---|---|
+| Guild open: hall, desk, quest board, dormitory, yard | Done | Walk to the board by tap; 150 seeds |
+| F to E the ordinary way | Done | Warrior, archer, mage and healer work, fight and pass, with real commands. By touch: the trial itself, with the record set beforehand |
+| XP alone cannot promote | Done | Level 50 without work is refused; so is any single missing criterion |
+| Trials E to S | Done | By fixture, with a reload in the middle. E was also fought by a script with all 11 classes |
+| Two parties, one bounty | Done | Both orders; paid once, no coins made or lost |
+| Work from real conditions, expiry, rewards | Done | Dens that hold something, shelves that run short, brambles that are there. Hunts empty the real den, deliveries restock the real shelf |
+| A small story behind every job | Done | 11 stories of residents in 17 steps, plus 17 everyday ones; each has a beginning and an end, in both languages. All played to the end in `npm test` |
+| Rivals: Silver Wing and Black Kettle | Done | Three weeks simulated. They take work, rise by their own record, live in the hall and can be met |
+| Reputation, 6 titles, 3 sponsors, bestiary, ranking | Done | `npm test` and touch |
+| Academy, lessons, student start | Done | Own bed, first spell, free lessons |
+| Older saves | Done | The academy is built and 6 people move in; belongings and names stay |
+| Art | 3 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+
+### Decisions
+
+- Stories are kept for the player; rivals take only everyday work. Stories are told to the person who asked, everything else is reported at the desk.
+- Some stories leave a mark: Borin wears a cloak, Pip joins the guild. Everybody has a new line afterwards.
+- A trial is fought alone in the yard against training constructs. Failing costs four game hours.
+- Rivals off screen are settled by events; near the player they fight for real.
+- Until Batch 09 the guild's till is topped up each morning from the capital.
+- Fixed on the way: a called helper whose foe had vanished could stop the game.
+
+### Manual route
+
+Guild (map, "Guild"): tap the board or talk to Liora. Register, take "Lutut Oswin", bring three gels to Nessa. "Rekod" shows what the next rank asks. New world, "Pelajar akademi" for the student.
+
+### Not tested
+
+- Checked with 84 unit tests and 50 browser checks (phone emulation with touch, and desktop), 29 December 2026
+- A real phone
+- D to S by hand: criteria, pay and trial difficulty are first guesses, to be tuned in the polish after Batch 08
 
 ## Batch 04 · Combat and classes · playable, creature art pending
 
@@ -43,7 +81,7 @@ Map, "Padang slime", "Jalan ke sana". Tap a slime. Watch for red ground and pres
 | Criterion | State | Checked by |
 |---|---|---|
 | River hamlet: 3 homes, inn, shop, smithy, guild exterior | Done | 150 seeds: dry ground, clear lane, open doors, every spot reachable |
-| Enterable interiors | Done | 6 rooms. The guild stays closed until Batch 05 and says so |
+| Enterable interiors | Done | 6 rooms. The guild opened in Batch 05 |
 | 9 named residents: households, beds, work, opening hours, dialogue | Done | A week in 3 worlds: nobody stuck, keepers at the counter in opening hours |
 | Follow the smith from home to work | Done | On foot all the way, out of his door and into his own |
 | Local stock, buy and sell | Done | Buy the last pack, sleep, reload: stock and coins persist |

@@ -23,7 +23,7 @@ export const bedsOf = h => h.kind.furniture.filter(f => f[0] === 'bed');
 export const take = (a, s, more) => { a.dir = s.dir; a.pose = s.act ? { act: s.act, x: s.sx ?? s.x, y: s.sy ?? s.y, ...more } : null; };
 /** '' if this person may walk in now, otherwise the reason. */
 export function shut(w, h, person) {
-  if (!h.kind.room) return 'guild_later'; const p = w.people[person], t = hourOf(w), [from, to] = h.kind.hours; if (p.home === h.id || p.lodge?.place === h.id && p.lodge.until > w.clock.tick) return ''; return t >= from && t < to ? '' : 'shut';
+  const p = w.people[person], t = hourOf(w), [from, to] = h.kind.hours; if (p.home === h.id || p.lodge?.place === h.id && p.lodge.until > w.clock.tick) return ''; return t >= from && t < to || h.place.kind === 'guild' && p.guild?.title ? '' : 'shut';
 }
 /** Which bed this person may use here: their own, or a rented one. */
 export function bedFor(w, h, person) { const p = w.people[person]; return p.home === h.id ? p.bed : p.lodge?.place === h.id && p.lodge.until > w.clock.tick ? p.lodge.bed : -1; }

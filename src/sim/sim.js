@@ -4,11 +4,13 @@ import { movement } from './movement.js';
 import { routine } from './routine.js';
 import { battle } from './battle.js';
 import { getUp, rest } from './village.js';
+import { guild } from './guild.js';
+import { load } from './person.js';
 import './nature.js';
 
 /** Systems run in this order on every tick. Later batches add theirs here
  *  (schedules, combat, economy...). None may touch the DOM, camera or real time. */
-export const SYSTEMS = [routine, movement, battle, rest];
+export const SYSTEMS = [routine, movement, battle, guild, rest];
 
 /** Runs one world. The only thing that advances world.clock.tick. */
 export class Sim {
@@ -17,6 +19,7 @@ export class Sim {
   rouse(w, a, sim) { getUp(w, a, sim); }
   /** Gear, level or titles of this person changed. */
   changed(person) { delete this.pace[person]; delete this.vital[this.world.people[person]?.actor]; }
+  space(person) { return load(this.world, person); }
   tick() {
     this.world.clock.tick++;
     runDue(this.world, this);

@@ -19,6 +19,7 @@ export const ABILITIES = {
   acid: Z('mind', .8, { mp: 10, cd: 6, look: 'acid', fx: { poison: 5 } }), tonic: G({ mp: 10, cd: 12, heal: 12, fx: { regen: 7 } }), bomb: Z('mind', 2, { mp: 20, cd: 12, look: 'fire', fx: { stun: 1.2 } }), elixir: G({ mp: 32, cd: 40, r: 5, fx: { might: 10, haste: 10, guard: 5, regen: 10 } }),
   palm: S('agi', 1.4, { reach: 1.4, arc: .3, push: 1.6, sp: 14, cd: 4, pose: 'punch' }), focus: G({ sp: 0, cd: 14, spirit: 40, fx: { regen: 5 } }), hundred: S('agi', .5, { hits: 6, reach: 1.5, arc: .2, sp: 28, cd: 10, pose: 'punch' }), quake: N('str', 1.9, { r: 3.4, sp: 38, cd: 22, look: 'earth', fx: { stun: 1.6 }, pose: 'punch' }),
   hammerfall: Z('str', 1.4, { range: 2, r: 1.5, delay: .15, sp: 20, cd: 7, look: 'earth', fx: { stun: 1 }, pose: 'swing' }), temper: G({ sp: 20, cd: 18, fx: { might: 8, guard: 4 } }), anvil: Z('str', 2.6, { r: 2, delay: .7, sp: 32, cd: 16, look: 'earth', pose: 'swing' }), automaton: C('automaton', 1, { sp: 34, cd: 34, lasts: 30 }),
+  dart: B('mind', 1, { mp: 6, cd: 3 }), ward: G({ mp: 10, cd: 16, fx: { guard: 4 } }),   // taught at the academy
   dragonbane: S('str', 3.2, { reach: 2.6, arc: .1, sp: 40, cd: 18, look: 'fire' }),
   // creatures
   hop: { type: 'nova', base: 5, r: 1.05, wind: .75, rest: .7, leap: 1.6, cd: 1.6, range: 1.7, pose: 'strike' }, lunge: { type: 'dash', base: 8, range: 2.8, wind: .6, rest: .6, run: .25, cd: 2.2, pose: 'strike' }, bite: { type: 'strike', base: 6, reach: 1.25, arc: .3, range: 1.1, wind: .4, rest: .45, cd: .9, pose: 'strike' },

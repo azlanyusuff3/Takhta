@@ -3,6 +3,7 @@ import { btn, h } from './dom.js';
 import { openCreator } from './creator.js';
 import { openBag } from './bag.js';
 import { openTalk } from './talk.js';
+import { openGuild } from './guild.js';
 import { CombatHud } from './combat.js';
 import { openMap, sightName } from './map.js';
 import { SPEEDS, readClock } from '../core/clock.js';
@@ -24,7 +25,7 @@ export class UI {
     set('hand', Math.round(c.t * 360 / 3) * 3, v => $('sun').style.transform = `rotate(${v}deg)`);
     set('paused', s.paused, v => { $('pause').dataset.on = v; $('pause').setAttribute('aria-label', t(v ? 'play' : 'pause')); $('paused').hidden = !v; });
     set('speed', s.speed + (s.held ? 'h' : ''), () => { $('speed').textContent = (s.held ? 1 : s.speed) + '×'; $('speed').classList.toggle('held', s.held); $('speed').setAttribute('aria-label', t('speed', { n: s.speed })); });
-    { const a = s.action, i = a && (a.kind ? t('it_' + a.kind).toLowerCase() : a.name ? t('pl_' + a.name) : a.who ? this.game.sim.world.people[a.who].name : ''); set('act', a ? a.type + i : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + a.type, { i }); }); } set('rest', s.rest || '', v => { $('rest').hidden = !v; if (v) $('rest').textContent = t(v === 'work' ? 'working' : 'sleeping'); }); this.fight.draw(!!s.fight); set('follow', s.follow, v => $('follow').hidden = v);
+    { const a = s.action, i = a && (a.kind ? t('it_' + a.kind).toLowerCase() : a.name ? t('pl_' + a.name) : a.who ? this.game.sim.world.people[a.who].name : ''); set('act', a ? a.type + i : '', v => { $('act').hidden = !v; if (v) $('act').textContent = t('do_' + a.type, { i }); }); } set('rest', s.rest || '', v => { $('rest').hidden = !v; if (v) $('rest').textContent = t({ work: 'working', sit: 'studying' }[v] || 'sleeping'); }); this.fight.draw(!!s.fight); set('follow', s.follow, v => $('follow').hidden = v);
   }
   /** The guide: an arrow at the edge of the screen, or a pin once the place is in view. s: { sight, x, y (on screen), n (steps) } */
   guide(s) {
@@ -58,6 +59,7 @@ export class UI {
   create() { return openCreator(this); }
   bag() { return openBag(this); }
   map() { return openMap(this); }
+  guild(line) { return openGuild(this, line); }
   talk(who, first) { return openTalk(this, who, first); }
   /** mode: open, save, or import (text waiting to be put in a slot). */
   saves(mode, pending) {
