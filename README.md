@@ -1,7 +1,7 @@
 # Takhta
 An endless fantasy kingdom simulation with adventurers, diplomacy, exploration and real-time strategy.
 
-**Status:** Batch 05 of 14, Guild and reputation. Playable; the academy, the quest board and the rank badges use simple shapes until their art is in. After Batch 08 development pauses to polish the game.
+**Status:** Batch 06 of 14, Party and dungeons. Playable; the academy, quest board, rank badges and dungeons use simple shapes until their art is in. After Batch 08 development pauses to polish the game.
 
 ## Play
 

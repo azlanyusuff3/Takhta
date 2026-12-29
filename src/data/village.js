@@ -2,7 +2,7 @@
 /** Furniture: footprint, and whether it blocks the way. */
 export const FURNITURE = {
   bed: { w: 1, d: 2, solid: true }, table: { w: 1.3, d: .9, solid: true }, stool: { w: .5, d: .5 }, chest: { w: .9, d: .6, solid: true }, hearth: { w: 1.4, d: .7, solid: true },
-  counter: { w: 3, d: .8, solid: true }, shelf: { w: 1.6, d: .6, solid: true }, barrel: { w: .7, d: .7, solid: true }, crate: { w: .8, d: .8, solid: true }, board: { w: 2, d: .4, solid: true }, slate: { w: 1.6, d: .3, solid: true }, anvil: { w: .9, d: .6, solid: true }, forge: { w: 2, d: 1.2, solid: true },
+  pillar: { w: 1, d: 1, solid: true }, crystal: { w: .9, d: .9, solid: true }, chest_open: { w: .9, d: .6, solid: true }, counter: { w: 3, d: .8, solid: true }, shelf: { w: 1.6, d: .6, solid: true }, barrel: { w: .7, d: .7, solid: true }, crate: { w: .8, d: .8, solid: true }, board: { w: 2, d: .4, solid: true }, slate: { w: 1.6, d: .3, solid: true }, anvil: { w: .9, d: .6, solid: true }, forge: { w: 2, d: 1.2, solid: true },
 };
 const seat = (x, y, dir) => ({ at: [x, y], dir, act: 'sit' });
 /** size: footprint outside. room: inside, with its door in the lower left wall at x = door. spots: where people stand, sit or work.

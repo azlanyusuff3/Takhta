@@ -13,7 +13,7 @@ import { btn, h, refill } from './dom.js';
 /** Where the player is on the land, also while indoors. */
 export function onMap(sim) { const a = playerActor(sim.world), r = sim.land.inside(a.x, a.y); return r ? { x: r.door[0], y: r.door[1] } : { x: a.x, y: a.y }; }
 /** Everything with a name. near: how close counts as having arrived. */
-export function sights(sim) { const { cx, cy } = hamletOf(sim.world.seed); return [{ key: 'town', x: cx, y: cy, near: 9 }, ...sim.land.houses.map(q => ({ key: q.place.key, x: q.door[0], y: q.door[1], near: 1.5, house: q })), { key: 'field', ...pos(firstLair(sim.world.seed)), near: 4 }]; }
+export function sights(sim) { const { cx, cy } = hamletOf(sim.world.seed); return [{ key: 'town', x: cx, y: cy, near: 9 }, ...sim.land.houses.map(q => ({ key: q.place.key, x: q.door[0], y: q.door[1], near: 1.5, house: q })), { key: 'field', ...pos(firstLair(sim.world.seed)), near: 4 }, ...sim.land.mouths.filter(m => sim.world.dungeons[m.key].found).map(m => ({ key: m.key, x: m.door[0], y: m.door[1], near: 1.5, cave: true }))]; }
 const pos = ({ x, y }) => ({ x, y });
 export const sightName = s => t(s.key === 'point' ? 'mp_point' : 'mp_' + s.key);
 
@@ -35,6 +35,7 @@ export function openMap(ui) {
     for (const i of [...all].filter(i => i.house).sort((a, b) => a.x + a.y - b.x - b.y)) { const o = i.house, e = sprite(o.place.kind, 1), k = Math.max(s, .085), [X, Y] = at((o.x0 + o.x1) / 2, (o.y0 + o.y1) / 2); q.imageSmoothingQuality = 'high'; q.drawImage(e.image, e.sx, e.sy, e.sw, e.sh, X + e.x * k, Y + e.y * k, e.w * k, e.h * k); }
     const tag = (text, X, Y, bg, col, size = 14) => { q.font = `700 ${size}px "Alegreya Sans", sans-serif`; q.textAlign = 'center'; const w = q.measureText(text).width + 14, L = clamp(X - w / 2, 4, W - w - 4); q.fillStyle = bg; q.beginPath(); q.roundRect(L, Y - size, w, size + 8, 7); q.fill(); q.fillStyle = col; q.fillText(text, L + w / 2, Y + 1); };
     if (s > .1) for (const i of all) if (i.house && i !== pick) { const [X, Y] = at((i.house.x0 + i.house.x1) / 2, i.house.y1); if (X > 10 && X < W - 10 && Y > 0 && Y < H) tag(t('mps_' + i.key), X, Y + 16, '#fbf4e3d9', '#3a2c22', 13); }
+    for (const i of all) if (i.cave) { const [X, Y] = at(i.x, i.y); q.fillStyle = '#3a2c36'; q.strokeStyle = '#fbf4e3'; q.lineWidth = 2; q.beginPath(); q.arc(X, Y - 6, 8, Math.PI, 0); q.lineTo(X + 8, Y + 2); q.lineTo(X - 8, Y + 2); q.closePath(); q.fill(); q.stroke(); if (i !== pick) tag(sightName(i), X, Y + 18, '#fbf4e3d9', '#3a2c22', 13); }
     if (s <= .1 && pick.key !== 'town') { const [X, Y] = at(all[0].x, town.y0); tag(sightName(all[0]), X, Y - 34, '#fbf4e3d9', '#3a2c22'); }
     { const [X, Y] = at(pick.x, pick.y); q.fillStyle = '#c8503c'; q.strokeStyle = '#fff'; q.lineWidth = 2; q.beginPath(); q.moveTo(X, Y); q.bezierCurveTo(X - 18, Y - 20, X - 12, Y - 36, X, Y - 36); q.bezierCurveTo(X + 12, Y - 36, X + 18, Y - 20, X, Y); q.fill(); q.stroke(); q.fillStyle = '#fff'; q.beginPath(); q.arc(X, Y - 23, 4.5, 0, 7); q.fill(); tag(sightName(pick), X, Y - 48, '#c8503c', '#fff'); }
     { const [X, Y] = at(me.x, me.y); q.fillStyle = '#1f6f7340'; q.beginPath(); q.arc(X, Y, 17, 0, 7); q.fill(); q.fillStyle = '#1f6f73'; q.strokeStyle = '#fff'; q.lineWidth = 3; q.beginPath(); q.arc(X, Y, 8, 0, 7); q.fill(); q.stroke(); if (X > 0 && X < W) tag(t('you'), X, Y + 28, '#1f6f73', '#fff'); }

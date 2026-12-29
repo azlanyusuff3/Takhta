@@ -1,8 +1,40 @@
 # TAKHTA | Progress
 
-Save version: 5. Versions 1 to 4 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 06, Party and dungeons.
+Save version: 6. Versions 1 to 5 open automatically (real ones are kept in `tests/fixtures`). Next: Batch 07, Crafting and familiars.
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
+
+## Batch 06 · Party and dungeons · playable, art pending
+
+| Criterion | State | Checked by |
+|---|---|---|
+| Companions: 7 residents, friendship, roles, falling back, parting | Done | `npm test`; two invited by touch |
+| Four dungeons, 3 to 5 rooms, guardians, chests | Done | 100 seeds: dry ground, every gate and chest reachable |
+| Reload in the middle of a room | Done | Same fallen creatures, same result afterwards; also in the browser |
+| Return after a retreat: chests stay empty | Done | After leaving, a reload and a week, when the creatures are back |
+| Pressure, two warnings, outbreak | Done | Ignored for days, then contained by the player and three companions with real blows |
+| Outbreak nobody answers | Done | Ends after 3 days; goods and reputation are lost, the shop needs repair |
+| Sent alone | Done | Comes back with a share, turns back early, or is trapped |
+| Rescue and failed expeditions | Done | Help a fallen friend; friends carry the player out; dropped coins wait below; trapped bands are found or limp home |
+| Guild work: beat the guardian | Done | `npm test` |
+| Art | 3 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+
+### Decisions
+
+- Friendship grows by talking (once a day), practice bouts, finishing somebody's story and travelling together. Teo and Nessa come easily; members of the other parties take longer. Kael and Ivy quarrel.
+- Creatures return a week after the guardian falls. Treasure does not.
+- Only the two nearest dungeons build pressure, and only once the player has joined the guild. A new world is left in peace.
+- Chest coins are shared equally with whoever is along.
+- Ancient Language now works: 30% more coins from dungeon chests.
+
+### Manual route
+
+Finish "Lutut Oswin" and "Cincin Mira", talk to Nessa and Teo, "Ajak ikut mengembara". The first dungeon, Lubang Akar, lies about 54 tiles from the hamlet; it appears on the map once found or warned about. Bag, "Geng" shows friends and dungeons.
+
+### Not tested
+
+- Checked with 101 unit tests and 53 browser checks (emulated phone with touch, and desktop), 29 December 2026
+- A real phone, and the balance of the three deeper dungeons by hand
 
 ## 0.8.0 · Creature art and eight new creatures
 

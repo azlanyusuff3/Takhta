@@ -1,7 +1,7 @@
 // npm run templates: draws the guide images in art/templates/01 from the manifest and
 // the bridge geometry, so guides and game cannot disagree.
 import fs from 'node:fs/promises'; import path from 'node:path'; import { chromium } from './pw.mjs'; import { ROOT, serve } from './serve.mjs';
-const s = await serve(), b = await chromium.launch(), p = await b.newPage(), dir = path.join(ROOT, 'art/templates'); for (const d of ['01', '02', '03', '04', '05']) await fs.mkdir(path.join(dir, d), { recursive: true }); await p.goto(s.url + 'manifest.webmanifest');
+const s = await serve(), b = await chromium.launch(), p = await b.newPage(), dir = path.join(ROOT, 'art/templates'); for (const d of ['01', '02', '03', '04', '05', '06']) await fs.mkdir(path.join(dir, d), { recursive: true }); await p.goto(s.url + 'manifest.webmanifest');
 const all = await p.evaluate(async () => {
   const { ART } = await import('/src/data/manifest.js'), { bridgeEdge, drawPlaceholder } = await import('/src/render/placeholders.js'), { FURNITURE } = await import('/src/data/village.js'), out = {};
   for (const a of ART) { if (a.kind === 'reference') continue;

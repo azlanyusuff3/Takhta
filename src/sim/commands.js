@@ -14,6 +14,8 @@ import { VILLAGE, TALK, countCleared, offers } from './village.js';
 import { bedFor, onSill, shut, spotOf } from './places.js';
 import { load, wornBy } from './person.js';
 import { COMBAT, down } from './battle.js';
+import { DELVE, chestAt, isClear } from './dungeon.js';
+import { bandOf, follows } from './bond.js';
 import { GUILD } from './guild.js';
 
 export const REACH = 1.5;
@@ -76,6 +78,7 @@ const COMMANDS = {
   ...VILLAGE,
   ...COMBAT,
   ...GUILD,
+  ...DELVE,
   board() { return yes(); },
   pause(sim, { on }) { sim.world.clock.paused = !!on; return yes(); },
   speed(sim, { x }) { if (!SPEEDS.includes(x)) return no('speed'); Object.assign(sim.world.clock, { speed: x, paused: false }); return yes(); },
@@ -94,10 +97,13 @@ export function nearbyAction(sim, actor) {
   const a = sim.world.actors[actor]; if (!a) return null; let best = null, bd = 1.1;
   for (const i of Object.values(sim.world.items)) if (onGround(i)) { const d = dist(a.x, a.y, i.at.x, i.at.y); if (d < bd) { bd = d; best = { type: 'pickup', item: i.id, kind: i.kind }; } }
   if (best) return best; const w = sim.world, room = sim.land.inside(a.x, a.y); if (a.pose) return null; bd = TALK;
-  if (room) { const b = bedFor(w, room, a.person); if (b >= 0) { const s = spotOf(sim.land, room, 'bed' + b); if (dist(a.x, a.y, s.x, s.y) < 1) return { type: 'sleep' }; } }
+  { const b = bandOf(w); for (const m of b?.members || []) { const o = w.actors[w.people[m].actor]; if ((down(o) || b.trip?.lost !== null && b.trip) && dist(a.x, a.y, o.x, o.y) < TALK) return { type: 'help', who: m }; } }
+  if (room?.cave) { const c = room.chest && !w.dungeons[room.key].open[room.n] && isClear(w, room) && chestAt(room); if (c && dist(a.x, a.y, c.x, c.y) < 1.7) return { type: 'open' }; if (room.kind.gate !== null && isClear(w, room) && dist(a.x, a.y, room.ox + room.kind.gate, room.oy) < 1.5) return { type: 'deeper' }; }
+  else if (!room) for (const m of sim.land.mouths) if (dist(a.x, a.y, ...m.door) < 1.5) return { type: 'delve', key: m.key, name: m.key };
+  if (room && !room.cave) { const b = bedFor(w, room, a.person); if (b >= 0) { const s = spotOf(sim.land, room, 'bed' + b); if (dist(a.x, a.y, s.x, s.y) < 1) return { type: 'sleep' }; } }
   if (room?.place.kind === 'guild') { const s = spotOf(sim.land, room, 'read'); if (dist(a.x, a.y, s.x, s.y) < 1.1) return { type: 'board' }; }
-  for (const o of Object.values(w.actors)) if (o !== a && o.person && o.pose?.act !== 'sleep' && !down(o)) { const d = dist(a.x, a.y, o.x, o.y); if (d < bd) { bd = d; best = { type: 'talk', who: o.person }; } }
-  if (!room) for (const h of sim.land.houses) { const d = dist(a.x, a.y, ...h.door) * 1.2; if (d < Math.min(bd, 1.3)) { bd = d; best = { type: 'enter', place: h.id, name: h.place.kind }; } }
+  for (const o of Object.values(w.actors)) if (o !== a && o.person && !follows(w, o.person) && o.pose?.act !== 'sleep' && !down(o)) { const d = dist(a.x, a.y, o.x, o.y); if (d < bd) { bd = d; best = { type: 'talk', who: o.person }; } } if (room?.cave && best?.type === 'talk' && dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3) return { type: 'leave' };
+  if (!room) for (const h of sim.land.houses) { const d = dist(a.x, a.y, ...h.door) * 1.2; if (d < Math.min(bd, 1.3)) { bd = d; best = { type: h.place.wreck && !w.breakout ? 'mend' : 'enter', place: h.id, name: h.place.kind }; } }
   if (best) return best; if (room) return dist(a.x, a.y, room.ox + room.kind.door, room.oy + room.kind.room[1]) < 1.3 ? { type: 'leave' } : null; bd = REACH;
   for (const p of sim.land.props(a.x - 2, a.y - 2, a.x + 2, a.y + 2)) {
     const type = p.kind === 'cairn' ? 'uncairn' : PROPS[p.kind].clear && !p.gone ? 'clear' : null, d = dist(a.x, a.y, p.x, p.y);

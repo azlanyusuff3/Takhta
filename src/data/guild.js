@@ -9,10 +9,10 @@ export const TRIALS = {
 };
 export const REP = [4, 7, 12, 20, 35, 60, 100], PAY = [6, 14, 35, 80, 160, 320, 650], JOB_XP = [15, 35, 80, 160, 300, 500, 800], DAYS = [3, 3, 4, 5, 6, 7, 8];
 export const HOLD = 3;   // jobs one person may hold at once
-export const KINDS = ['hunt', 'scout', 'gather', 'clear'];
+export const KINDS = ['hunt', 'scout', 'gather', 'clear', 'delve'];
 /** Titles are earned by what is on record, and each does one small thing while worn. beast: a tenth more harm to these. charm: better prices. */
-export const TITLES = { friend: { charm: .1 }, sweeper: { beast: ['slime'] }, wolfward: { beast: ['wolf', 'mossfang'] }, goblinbane: { beast: ['goblin', 'slinger'] }, scholar: { mp: 8 }, first: {} };
-export const NEED = { friend: 3, sweeper: 15, wolfward: 10, goblinbane: 15, scholar: 6 };
+export const TITLES = { friend: { charm: .1 }, sweeper: { beast: ['slime'] }, wolfward: { beast: ['wolf', 'mossfang'] }, goblinbane: { beast: ['goblin', 'slinger'] }, scholar: { mp: 8 }, delver: { beast: ['ironjaw', 'thornhorn', 'golem'] }, first: {} };
+export const NEED = { friend: 3, sweeper: 15, wolfward: 10, goblinbane: 15, scholar: 6, delver: 2 };
 /** rep: what they ask before they offer. Whoever finishes nothing for SPONSOR_DAYS days loses them. */
 export const SPONSORS = { mira: { rep: 15 }, borin: { rep: 15 }, edric: { rep: 15 } }, SPONSOR_DAYS = 5;
 export const LESSON = { pay: 4, hours: 2, xp: 10, dart: 3, ward: 6 };

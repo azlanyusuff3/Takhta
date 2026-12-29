@@ -7,6 +7,7 @@ import { doll, icon } from './figureview.js';
 import { taskOf } from '../sim/village.js';
 import { taskText } from './talk.js';
 import { btn, h, refill } from './dom.js';
+import { bandPage } from './band.js';
 import { questRow } from './guild.js';
 import { mine } from '../sim/quests.js';
 import { combatPage, stepName } from './combat.js';
@@ -27,10 +28,10 @@ export function openBag(ui) {
     const figure = doll(() => ({ ancestry: p.ancestry, look: p.look, wear: wearOf(g.sim.world, a.person) }), () => a.moving, 168);
     const show = () => {
       const l = load(w, a.person), worn = wornBy(w, a.person); refill(top, [h('span', {}, t('rank', { r: p.rank })), h('span', {}, t('gold', { n: p.gold })), h('span', { className: l.over ? 'bad' : '' }, t('weight', { kg: l.kg, max: l.limit })), h('span', {}, t('room', { n: l.used, max: l.room }))]);
-      refill(tabs, ['bag', 'fightTab', 'self'].map(k => h('button', { type: 'button', 'data-k': k, 'aria-current': k === page ? 'page' : undefined, onclick: () => { page = k; show(); } }, t(k))));
+      refill(tabs, ['bag', 'fightTab', 'bandTab', 'self'].map(k => h('button', { type: 'button', 'data-k': k, 'aria-current': k === page ? 'page' : undefined, onclick: () => { page = k; show(); } }, t(k))));
       const side = list => h('div', { className: 'slotcol' }, list.map(s => cell(worn[s], s)));
       if (page === 'bag') refill(rest, [h('div', { className: 'paper' }, side(SLOTS.slice(0, 5)), figure, side(SLOTS.slice(5))), l.over && h('p', { className: 'bad' }, t('heavy')), taskOf(w, a.person) && h('p', { className: 'meta task' }, h('b', {}, t('task') + ': '), taskText(w, taskOf(w, a.person))), mine(w, a.person).map(q => questRow(ui, q)), h('div', { className: 'cells' }, itemsOf(w, a.person).filter(i => !i.at.slot).map(i => cell(i))), detail()]);
-      else if (page === 'fightTab') refill(rest, combatPage(g, show)); else { const v = attributes(p); refill(rest, [h('div', { className: 'paper' }, figure, h('div', { className: 'about' }, h('b', {}, `${t('an_' + p.ancestry)}, ${stepName(p.cls, p.stage)}`), h('span', {}, t('or_' + p.origin)), p.guild?.title && h('span', {}, t('tt_' + p.guild.title)), h('span', {}, `${t('trait')}: ${t('tr_' + p.trait)}`), h('span', {}, `${t('talent')}: ${t('ta_' + p.talent)}`), h('small', {}, TALENTS[p.talent].live ? t(`ta_${p.talent}_d`) : t('works', { n: String(TALENTS[p.talent].batch).padStart(2, '0') })))), h('dl', {}, ATTRS.flatMap(k => [h('dt', {}, t('at_' + k), h('small', {}, t(`at_${k}_d`))), h('dd', {}, v[k])]))]); }
+      else if (page === 'bandTab') refill(rest, bandPage(ui, show)); else if (page === 'fightTab') refill(rest, combatPage(g, show)); else { const v = attributes(p); refill(rest, [h('div', { className: 'paper' }, figure, h('div', { className: 'about' }, h('b', {}, `${t('an_' + p.ancestry)}, ${stepName(p.cls, p.stage)}`), h('span', {}, t('or_' + p.origin)), p.guild?.title && h('span', {}, t('tt_' + p.guild.title)), h('span', {}, `${t('trait')}: ${t('tr_' + p.trait)}`), h('span', {}, `${t('talent')}: ${t('ta_' + p.talent)}`), h('small', {}, TALENTS[p.talent].live ? t(`ta_${p.talent}_d`) : t('works', { n: String(TALENTS[p.talent].batch).padStart(2, '0') })))), h('dl', {}, ATTRS.flatMap(k => [h('dt', {}, t('at_' + k), h('small', {}, t(`at_${k}_d`))), h('dd', {}, v[k])]))]); }
     };
     show(); return [ui.head(p.name), top, tabs, rest];
   }, { kind: 'sheet', live: true });

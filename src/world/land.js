@@ -2,6 +2,7 @@
 import { CHUNK, PROPS, BRIDGE, chunkKey, chunkOf, generateChunk, nearestBridge, shore } from './gen.js';
 import { dist } from '../core/math.js';
 import { BUILDINGS, FURNITURE } from '../data/village.js';
+import { CAVE_SLOT, dungeonsOf } from './dungeons.js';
 
 /** Rooms lie side by side in a strip far beyond the walkable land, so people, things, paths and saves need no second kind of place. */
 export const ROOM_Y = 1000000, ROOM_X = 32;
@@ -24,25 +25,30 @@ export function editsFor(w, x, y) { const k = chunkKey(chunkOf(x), chunkOf(y)); 
 export function tidyEdits(w, x, y) { const k = chunkKey(chunkOf(x), chunkOf(y)), e = w.edits[k]; if (e && !Object.keys(e.gone).length && !Object.keys(e.cairns).length) delete w.edits[k]; }
 
 export class Land {
-  constructor(world, chunks = new Chunks(world.seed)) { this.world = world; this.chunks = chunks; this.survey(); }
+  constructor(world, chunks = new Chunks(world.seed)) { this.world = world; this.chunks = chunks; this.mouths = []; this.caves = []; this.survey();
+    for (const D of world.dungeons ? dungeonsOf(world.seed) : []) { const door = [D.x, D.y + 1.55]; this.mouths.push({ id: D.key, key: D.key, dungeon: D, place: { kind: 'cave_mouth', key: D.key }, x0: D.x - 1.5, x1: D.x + 1.5, y0: D.y - 1, y1: D.y + 1, door });
+      D.plan.forEach((r, n) => { const slot = CAVE_SLOT + D.n * 8 + n; this.caves.push({ id: `${D.key}:${n}`, key: D.key, n, cave: true, end: r.end, chest: r.chest, dungeon: D, place: { kind: 'cave', key: D.key, slot }, kind: r, door, ox: slot * ROOM_X, oy: ROOM_Y, prev: this.caves.at(-1)?.key === D.key ? this.caves.at(-1) : null }); }); } }
   /** Call when a building is added, moved or removed. */
   survey() { this.houses = Object.values(this.world.places || {}).map(p => ({ id: p.id, place: p, kind: BUILDINGS[p.kind], x0: p.x, y0: p.y, x1: p.x + p.w, y1: p.y + p.d, door: [p.x + p.w / 2, p.y + p.d + .55], ox: p.slot * ROOM_X, oy: ROOM_Y })); }
   house(id) { return this.houses.find(h => h.id === id); }
   /** The building whose room holds this point, or null outside. */
-  inside(x, y) { if (y < ROOM_Y - 8) return null; const slot = Math.floor(x / ROOM_X); return this.houses.find(h => h.place.slot === slot && h.kind.room) || null; }
+  inside(x, y) { if (y < ROOM_Y - 8) return null; const slot = Math.floor(x / ROOM_X); return slot >= CAVE_SLOT ? this.caves.find(h => h.place.slot === slot) || null : this.houses.find(h => h.place.slot === slot && h.kind.room) || null; }
   /** Standing props and cairns in a tile rectangle. */
   props(x0, y0, x1, y1) {
     const out = [], w = this.world; if (y1 > ROOM_Y - 8) return out;
     for (let cy = chunkOf(y0); cy <= chunkOf(y1); cy++) for (let cx = chunkOf(x0); cx <= chunkOf(x1); cx++) {
       const e = w.edits[chunkKey(cx, cy)];
-      for (const p of this.chunks.get(cx, cy).props) if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) out.push(e && e.gone[p.id] ? { ...p, gone: true } : p);
+      for (const p of this.chunks.get(cx, cy).props) if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) !this.blocked(p) && out.push(e && e.gone[p.id] ? { ...p, gone: true } : p);
       if (e) for (const id in e.cairns) { const c = e.cairns[id]; if (c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1) out.push(c); }
     }
     return out;
   }
+  /** Nothing grows in front of a dungeon. */
+  blocked(p) { for (const m of this.mouths) if (p.x > m.x0 - .8 && p.x < m.x1 + .8 && p.y > m.y0 - .8 && p.y < m.y1 + 2) return true; return false; }
   /** Can a body of radius r stand here? Water, bridge rails and solid props all block. */
   free(x, y, r = .22) {
     if (y > ROOM_Y - 8) return this.roomFree(x, y, r);
+    for (const h of this.mouths) if (x > h.x0 - r && x < h.x1 + r && y > h.y0 - r && y < h.y1 + r) return false;
     for (const h of this.houses) if (x > h.x0 - r && x < h.x1 + r && y > h.y0 - r && y < h.y1 + r) return false;
     const { seed } = this.world, b = nearestBridge(seed, x, y), onSpan = y > b.y0 - r && y < b.y1 + r;
     if (onSpan && (Math.abs(x - b.x0) < r || Math.abs(x - b.x1) < r)) return false;         // rails
@@ -54,7 +60,7 @@ export class Land {
     return true;
   }
   roomFree(x, y, r) {
-    const h = this.inside(x, y); if (!h) return false; const lx = x - h.ox, ly = y - h.oy, [W, D] = h.kind.room, door = Math.abs(lx - h.kind.door) < .6 - r; if (lx < r || lx > W - r || ly < r || ly > (door ? D - .02 : D - r)) return false;
+    const h = this.inside(x, y); if (!h) return false; const lx = x - h.ox, ly = y - h.oy, [W, D] = h.kind.room, door = Math.abs(lx - h.kind.door) < .6 - r; if (lx < r || lx > W - r || ly < (h.cave && h.kind.gate !== null && Math.abs(lx - h.kind.gate) < .6 - r ? .05 : r) || ly > (door ? D - .02 : D - r)) return false;
     for (const [k, fx, fy] of h.kind.furniture) { const f = FURNITURE[k]; if (f.solid && lx > fx - r && lx < fx + f.w + r && ly > fy - r && ly < fy + f.d + r) return false; } return true;
   }
   lineFree(ax, ay, bx, by, r = .24) {

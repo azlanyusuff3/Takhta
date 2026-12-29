@@ -101,6 +101,12 @@ DRAW.slate = g => { for (const x of [-.7, .7]) block(g, x - .05, -.05, x + .05, 
   ICON.ribbon = g => shape(g, [[-18, -26], [18, -26], [13, -18], [18, -10], [-18, -10], [-13, -18]], '#1f6f73'); ICON.seal = g => { oval(g, 0, -16, 13, 13, '#b23a26'); shape(g, ring(5, 8, .5), '#e8b06a', 0); }; }
 for (const k in ICON) DRAW['icon/' + k] = ICON[k];
 
+/* ---- dungeons (batch 06) ---- */
+DRAW.pillar = g => { block(g, -.5, -.5, .5, .5, 0, 16, STONE); block(g, -.34, -.34, .34, .34, 16, 96, STONE); block(g, -.46, -.46, .46, .46, 96, 110, STONE); };
+DRAW.crystal = g => { for (const [x, h, w, c] of [[-16, 44, 8, '#5fb3b1'], [12, 56, 9, '#7fd0cf'], [-2, 78, 11, '#9be3e0']]) { shape(g, [[x - w, 4], [x - w, -h * .7], [x, -h], [x + w, -h * .7], [x + w, 4]], c, 2); shape(g, [[x, 4], [x, -h], [x + w, -h * .7], [x + w, 4]], '#ffffff44', 0); } };
+DRAW.chest_open = g => { block(g, -.45, -.3, .45, .3, 0, 26, ['#2b221e', '#a97a4c', '#8f6442']); face(g, [[-.45, -.3, 26], [.45, -.3, 26], [.45, -.42, 56], [-.45, -.42, 56]], '#6f4c33', 1.4); };
+DRAW.cave_mouth = g => { block(g, -1.5, -1, 1.5, 1, 0, 70, ['#8d9a6a', '#8f8a86', '#76716e']); block(g, -1.1, -.8, 1.1, .7, 70, 128, ['#7f9c4a', '#a39c93', '#827c76']); face(g, [[-.6, 1, 0], [.6, 1, 0], [.6, 1, 78], [.3, 1, 104], [-.3, 1, 104], [-.6, 1, 78]], '#1d1720', 4); for (const x of [-1, 1]) { const [a, b] = iso(x, 1, 62); oval(g, a, b, 7, 9, '#f1c765', 1.6); } };
+
 /* ---- creatures (batch 04) ---- */
 const eyes = (g, x, y, gap, r = 3.4) => { for (const s of [-1, 1]) { oval(g, x + s * gap, y, r, r * 1.25, '#fff', 1); oval(g, x + s * gap - 1, y + 1, r * .5, r * .7, '#2b221e', 0); } };
 const POSE = [0, 1, 2]; for (const back of [false, true]) for (const n of POSE) {

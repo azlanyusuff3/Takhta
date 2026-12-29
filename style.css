@@ -148,3 +148,8 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0}dd{margin:0
 .noticebody{display:grid;gap:8px;padding:2px 12px 12px}.noticebody p{margin:0}.words{margin:0;font:500 18px/1.4 "Alegreya",serif;padding-left:12px;border-left:3px solid var(--gold)}
 .questline{display:flex;justify-content:space-between;align-items:center;gap:10px}.questline>div{display:grid;line-height:1.25}.card .questline button{min-height:44px;flex:none}.goods .sponsor{grid-template-columns:minmax(0,1fr) auto}.goods .beast{grid-template-columns:60px minmax(0,1fr)}.beast .dim{filter:brightness(0);opacity:.35}
 .level b{white-space:nowrap}
+
+/* party */
+.mate{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 12px}.mate>div{display:grid;gap:3px}.mate nav{grid-column:1/-1}.mate small,.noticebody small{color:var(--soft)}.notice.noticebody{padding-top:10px}
+.life{height:9px;border-radius:5px;background:#3a2c2226;overflow:hidden}.life i{display:block;height:100%;background:#3f9a5a}.life.press i{background:var(--gold)}.life.press.hot i{background:#c23a28}
+.mate .chips{flex-wrap:wrap;overflow:visible}

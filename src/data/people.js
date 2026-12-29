@@ -18,7 +18,7 @@ export const CLASSES = {
 };
 export const TRAITS = { brawny: 'str', nimble: 'agi', hardy: 'vit', curious: 'mind', steady: 'will', charming: 'cha' };
 /** live: does something now. The others are chosen now and start working in the batch named. */
-export const TALENTS = { appraisal: { live: true }, storage: { live: true, room: 10 }, whisperer: { batch: 7 }, absorption: { batch: 4, live: true }, crafting: { batch: 7 }, merchant: { live: true }, authority: { batch: 8 }, fusion: { batch: 7 }, language: { batch: 6 }, evolution: { batch: 4, live: true } };
+export const TALENTS = { appraisal: { live: true }, storage: { live: true, room: 10 }, whisperer: { batch: 7 }, absorption: { batch: 4, live: true }, crafting: { batch: 7 }, merchant: { live: true }, authority: { batch: 8 }, fusion: { batch: 7 }, language: { live: true }, evolution: { batch: 4, live: true } };
 
 export const SKINS = ['#f8c9a0', '#eebb93', '#dda37a', '#c68c63', '#a56d48', '#7f5136', '#5b3a29', '#a9b7a0'];
 export const HAIRS = ['#4b4042', '#5b3b28', '#8a5a34', '#c08a48', '#e3c57c', '#a8432c', '#d9d5d2', '#8f98ad', '#5c7a4a', '#7a5a96'];

@@ -12,6 +12,9 @@ import { WALK, facing, finishOrder, moveBody } from './movement.js';
 import { body, evolved, gripOf, levelOfActor, skillsOf, vitals } from './body.js';
 import { spotOf, take } from './places.js';
 import { onKill } from './quests.js';
+import { carriedOut, lostMate, onFall, quarry } from './dungeon.js';
+import { bond, follows } from './bond.js';
+import { BOND } from '../data/dungeon.js';
 import { TITLES } from '../data/guild.js';
 
 const no = why => ({ ok: false, why }), yes = (more = {}) => ({ ok: true, ...more }), T = s => Math.round(s * TPS), AIM = { SW: [0, 1], SE: [1, 0], NE: [0, -1], NW: [-1, 0] }, UP = 34, GONE = 50, LEASH = 15;
@@ -30,7 +33,7 @@ const rOf = a => a.beast ? BEASTS[a.beast].r : .28;
 
 /* ---- harm and help ---- */
 function power(w, sim, a, A) {
-  const v = vitals(w, sim, a); let n; if (a.beast) n = (A.base || 5) * (1 + .14 * (a.lv - 1)); else { const W = WEAPONS[gripOf(w, a)], base = A.base ?? 8 + W.base * .15; n = (base + v.at[A.stat] * .8 + v.lv * 1.1) * (A.mul ?? 1); }
+  const v = vitals(w, sim, a); let n; if (a.beast) n = (A.base || 5) * (1 + .14 * (a.lv - 1)) * (a.boss ? 1.2 : 1); else { const W = WEAPONS[gripOf(w, a)], base = A.base ?? 8 + W.base * .15; n = (base + v.at[A.stat] * .8 + v.lv * 1.1) * (A.mul ?? 1); }
   n *= .9 + .2 * roll(w, 'combat'); if (has(w, a, 'might')) n *= 1.3; if (a.move?.plus) n *= EVOLVE.power;
   const sly = has(w, a, 'hidden'), crit = !a.beast && (sly || roll(w, 'combat') < .03 + v.at.agi * .008); return { n: crit ? n * 1.7 : n, crit };
 }
@@ -51,10 +54,10 @@ function give(w, a, k, s, from) { const until = w.clock.tick + T(s); a.fx[k] = {
 /* ---- falling ---- */
 function fall(w, sim, b) {
   b.move = b.next = null; b.foe = null; b.auto = false; b.via = null; b.fx = {}; finishOrder(w, b); delete sim.steer[b.id];
-  if (!b.beast) { b.hp = 0; b.moving = false; b.pose = { act: 'down', x: b.x, y: b.y, until: w.clock.tick + T(3) }; if (b.id === w.player.actor) sim.news.push({ key: 'down' }); return; }
+  if (!b.beast) { b.hp = 0; b.moving = false; b.pose = { act: 'down', x: b.x, y: b.y, until: w.clock.tick + T(follows(w, b.person) ? 18 : 3) }; if (b.id === w.player.actor) sim.news.push({ key: 'down' }); return; }
   spark(sim, { t: 'fall', x: b.x, y: b.y, beast: b.beast, dir: b.dir }); delete w.actors[b.id]; delete sim.vital[b.id]; if (b.owner) return;
-  const L = w.lairs[b.lair]; if (L) { L.out = L.out.filter(i => i !== b.id); L.left--; L.back = w.clock.tick + Math.round(DAY_TICKS * (1 + roll(w, 'lairs'))); if (yard(b)) return; onKill(w, b, L); }
-  const K = BEASTS[b.beast], xp = Math.round(K.xp * (1 + .3 * (b.lv - 1))); for (const id in b.tally) if (w.people[id]) reward(w, sim, w.people[id], xp, b, L);
+  const L = w.lairs[b.lair]; if (L) { L.out = L.out.filter(i => i !== b.id); L.left--; L.back = w.clock.tick + Math.round(DAY_TICKS * (1 + roll(w, 'lairs'))); if (yard(b)) return; onKill(w, b, L); onFall(w, sim, b, L); }
+  const K = BEASTS[b.beast], xp = Math.round((K.xp || 40) * (b.boss ? 3 : 1) * (1 + .3 * (b.lv - 1))); for (const id in b.tally) if (w.people[id]) reward(w, sim, w.people[id], xp, b, L);
   K.drops.forEach(([kind, chance, most], i) => { if (roll(w, 'loot') < chance) { const n = 1 + Math.floor(roll(w, 'loot') * most), [ox, oy] = [[0, 0], [.4, 0], [0, .4]][i], ok = sim.land.free(b.x + ox, b.y + oy, .1); addItem(w, kind, { x: b.x + (ok ? ox : 0), y: b.y + (ok ? oy : 0) }, ITEMS[kind].stack ? n : 1); } });
 }
 function reward(w, sim, p, xp, b, L) {
@@ -65,6 +68,7 @@ function reward(w, sim, p, xp, b, L) {
 export function deed(w, sim, k) { const p = w.people[w.player.person]; if (!DEEDS.includes(k) || p.deeds[k]) return; p.deeds[k] = w.clock.tick; sim.changed(p.id); sim.news.push({ key: 'deed', deed: k }); }
 /** After lying down for a moment: the player is carried to the inn, a resident goes home. Nothing is lost except a few coins for the bed. */
 export function carry(w, sim, a) {
+  if (a.id === w.player.actor) { if (carriedOut(w, sim, a)) return; } else lostMate(w, sim, a.person);
   const me = a.id === w.player.actor, p = w.people[a.person], h = sim.land.houses.find(q => me ? q.place.kind === 'inn' : q.id === p.home), v = vitals(w, sim, a); a.hp = Math.ceil(v.hp * .5); a.sp = v.sp; a.fx = {}; a.move = null; if (!h) { a.pose = null; return; }
   for (const id in w.actors) { const o = w.actors[id]; if (o.foe === a.id) o.foe = null; if (o.owner === a.person) delete w.actors[id]; }
   const s = spotOf(sim.land, h, 'bed' + (me ? h.kind.bed : p.bed)); a.x = s.x; a.y = s.y; take(a, s, { until: w.clock.tick + Math.round(DAY_TICKS / 12) }); if (me) { const fee = Math.min(3, p.gold); p.gold -= fee; h.place.gold += fee; p.touched = false; sim.news.push({ key: 'carried', n: fee }); }
@@ -75,7 +79,7 @@ export function startDuel(w, sim, a, b) { w.duel = { a: a.id, b: b.id, hpa: a.hp
 export function endDuel(w, sim, loser) {
   const d = w.duel; w.duel = null; const a = w.actors[d.a], b = w.actors[d.b]; for (const [c, hp] of [[a, d.hpa], [b, d.hpb]]) if (c) { c.hp = Math.max(1, Math.min(hp, vitals(w, sim, c).hp)); c.fx = {}; c.move = null; c.foe = null; c.auto = false; c.via = null; }
   for (const id in w.shots) if ([d.a, d.b].includes(w.shots[id].by)) delete w.shots[id]; for (const id in w.actors) if (w.actors[id].owner) w.actors[id].foe = null; if (!a || !b || !loser) { sim.news.push({ key: 'spar_draw' }); return; }
-  const p = w.people[a.person], won = loser === d.b, first = p.spar[b.person] !== Math.floor(w.clock.tick / DAY_TICKS); p.spar[b.person] = Math.floor(w.clock.tick / DAY_TICKS); const xp = first ? (won ? 12 : 6) : 0; if (xp) { const was = levelOf(p.xp); p.xp += xp; if (levelOf(p.xp) > was) { sim.changed(p.id); sim.news.push({ key: 'level', n: levelOf(p.xp) }); } } if (won) deed(w, sim, 'sparring'); sim.news.push({ key: won ? 'spar_won' : 'spar_lost', n: xp });
+  const p = w.people[a.person], won = loser === d.b, first = p.spar[b.person] !== Math.floor(w.clock.tick / DAY_TICKS); p.spar[b.person] = Math.floor(w.clock.tick / DAY_TICKS); const xp = first ? (won ? 12 : 6) : 0; if (first) bond(w, b.person, BOND.spar); if (xp) { const was = levelOf(p.xp); p.xp += xp; if (levelOf(p.xp) > was) { sim.changed(p.id); sim.news.push({ key: 'level', n: levelOf(p.xp) }); } } if (won) deed(w, sim, 'sparring'); sim.news.push({ key: won ? 'spar_won' : 'spar_lost', n: xp });
 }
 
 /* ---- acting ---- */
@@ -112,6 +116,7 @@ function moveBodyKeep(sim, b, dx, dy) { const d = b.dir; moveBody(sim.land, b, d
 
 const speedOf = (w, a) => (has(w, a, 'stun') || has(w, a, 'root') ? 0 : 1) * (has(w, a, 'chill') ? .55 : 1) * (has(w, a, 'haste') ? 1.3 : 1);
 export const slowed = speedOf;
+export { step };
 /** Steps towards a point, around obstacles. Returns the distance covered. */
 function step(w, sim, a, x, y, v) {
   v *= DT * speedOf(w, a); if (v <= 0) { a.moving = false; return 0; } if ((w.clock.tick + +a.id.slice(1)) % 10 === 0) { a.via = null; if (!sim.land.lineFree(a.x, a.y, x, y, .2)) { const p = findPath(sim.land, a.x, a.y, x, y, 700); if (p.length) a.via = p[0]; } }
@@ -132,6 +137,10 @@ function wild(w, sim, a) {
   if (a.owner) { if (off > 1.8) step(w, sim, a, home.x, home.y, Math.max(B.speed, 2.7)); else a.moving = false; return; }
   // idle: a few steps now and then, never far from home
   const t = Math.floor(w.clock.tick / 60) * 13 + +a.id.slice(1) * 7, go = t % 5; if (go > 1) { a.moving = false; a.step = 0; return; } const [ux, uy] = [[1, 0], [0, 1], [-1, 0], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]][t % 8]; if (off > 3) step(w, sim, a, home.x, home.y, B.speed * .4); else { const g = moveBody(sim.land, a, ux * B.speed * .4 * DT, uy * B.speed * .4 * DT); a.moving = g > .004; a.step += g; }
+}
+/** Puts the creatures of a den that are still alive around its middle. who(i): { beast, lv }. */
+export function fill(w, sim, key, L, who, [rx, ry]) {
+  const me = playerActor(w); for (let i = 0; i < L.left; i++) { let x = L.x, y = L.y; for (let t = 0; t < 16; t++) { const u = L.x + (roll(w, 'lairs') - .5) * 2 * rx, q = L.y + (roll(w, 'lairs') - .5) * 2 * ry; if (sim.land.free(u, q, .45) && dist(u, q, me.x, me.y) > 3) { x = u; y = q; break; } } const id = newId(w, 'a'), b = w.actors[id] = body(x, y, { id, ...who(i), lair: key, tally: {} }); b.hp = vitals(w, sim, b).hp; b.sp = b.mp = 100; L.out.push(id); }
 }
 function lairs(w, sim) {
   const me = playerActor(w); if (me.y > ROOM_Y - 8) return;
@@ -168,7 +177,7 @@ export function battle(w, sim) {
     if (a.next) { const n = a.next; a.next = null; if (n.until > now && COMBAT.cast(sim, { actor: id, skill: n.k }).ok) continue; }
     const f = w.actors[a.foe]; if (a.foe && (!f || !hostile(w, a, f) || dist(a.x, a.y, f.x, f.y) > 13 || !same(a, f))) { const was = a.auto; a.foe = null; a.auto = false; a.via = null; if (me && !f) { const n = nearestFoe(w, a, 5); if (n && n.foe === a.id) { a.foe = n.id; a.auto = was; } } continue; }
     if (me) { if (sim.steer[id] || a.order) { a.auto = false; a.via = null; } if (a.foe && a.auto) fight(w, sim, a, [], WALK * (sim.pace[a.person] || 1), true); continue; }
-    if (!a.foe && a.pose?.act !== 'sleep' && now % 10 === 0) { const n = nearestFoe(w, a, 5.5); if (n) a.foe = n.id; } if (a.foe) { if (a.pose) a.pose = null; finishOrder(w, a); fight(w, sim, a, skillsOf(w.people[a.person]), WALK, true); }
+    if (!a.foe && a.pose?.act !== 'sleep' && now % 10 === 0) { const n = follows(w, a.person) ? quarry(w, a) : nearestFoe(w, a, 5.5); if (n) a.foe = n.id; } if (a.foe) { if (a.pose) a.pose = null; finishOrder(w, a); fight(w, sim, a, skillsOf(w.people[a.person]), WALK, true); }
   }
   shots(w, sim);
 }

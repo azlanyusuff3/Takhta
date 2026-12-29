@@ -10,6 +10,9 @@ import { firstLair, lairsNear } from '../world/lairs.js';
 import { ROOM_Y, Land } from '../world/land.js';
 import { stockUp } from '../world/settle.js';
 import { addItem, newId, playerActor } from '../world/world.js';
+import { dungeonsOf } from '../world/dungeons.js';
+import { bond, follows } from './bond.js';
+import { BOND } from '../data/dungeon.js';
 import { schedule } from './events.js';
 import { finishOrder } from './movement.js';
 
@@ -26,6 +29,7 @@ export function openGuild(w) {
   for (const P of PARTIES) { const id = newId(w, 'f'), members = P.members.map(k => byKey(w, k).id); w.factions[id] = { id, kind: 'party', key: P.key, leader: members[0], members, quest: null, loyal: P.loyal }; for (const m of members) { const p = w.people[m]; enrol(p, w); p.rank = P.rank; const last = RANK_UP[P.rank]; Object.assign(p.guild, { rep: last.rep + 5 + p.bed, jobs: last.jobs, kinds: { hunt: last.jobs } }); } }
   post(w, new Land(w)); schedule(w, until(w, 7), 'board', {}); schedule(w, until(w, 10), 'rivals', {});
 }
+export function openDungeons(w) { for (const D of dungeonsOf(w.seed)) w.dungeons[D.key] ||= { found: false, pressure: 0, warned: 0, clear: {}, open: {}, back: 0 }; if (!w.events.some(e => e.type === 'pressure')) schedule(w, until(w, 6.5), 'pressure', {}); }
 /** Ticks until this hour comes next. */
 export const until = (w, h) => ((h / 24 - w.clock.tick % DAY_TICKS / DAY_TICKS + 1) % 1 || 1) * DAY_TICKS;
 
@@ -57,6 +61,7 @@ export function post(w, land) {
     const l = S.kind === 'hunt' || S.kind === 'scout' ? dens(w, ix(S.rank), S.what)[0] || S.kind === 'scout' && dens(w, ix(S.rank) + 1, S.what)[0] : null; if (l === undefined || l === false) continue; pin(w, { ...S, giver: byKey(w, T.giver).id, tale: T.id, step, ...(l ? spot(l) : {}) });
   }
   const plain = () => quests().filter(q => !q.tale), about = (kind, what) => plain().some(q => q.kind === kind && q.what === what), ask = key => byKey(w, ASKS[key][Math.floor(roll(w, 'guild') * ASKS[key].length)]).id;
+  for (const D of dungeonsOf(w.seed)) { const r = Math.min(6, bandOf(D.lv)), d = w.dungeons?.[D.key]; if (d && r <= own + 1 && !d.back && (d.pressure >= 35 || !D.rate) && !about('delve')) pin(w, { kind: 'delve', lair: D.key, x: D.x, y: D.y + 1.5, lv: D.lv, what: D.boss, rank: RANKS[r], giver: byKey(w, 'maelis').id }); }
   if (plain().length < 6 && !about('clear') && thickets(w, land) >= 4) pin(w, { kind: 'clear', n: 3, rank: 'F', giver: ask('clear') });
   for (const what in MAKES) if (plain().length < 6 && !about('gather', what) && short(w, MAKES[what])) pin(w, { kind: 'gather', what, n: 2, rank: what === 'gel' ? 'F' : 'E', giver: ask('gather_' + what) });
   for (const r of [own, own + 1, own, Math.max(0, own - 1), own]) { if (plain().length >= 6 || r > 6) continue; const list = dens(w, r); if (!list.length) continue; const l = list[Math.floor(roll(w, 'guild') * Math.min(4, list.length))], kind = roll(w, 'guild') < .7 ? 'hunt' : 'scout'; pin(w, { kind, ...spot(l), rank: RANKS[r], giver: ask(kind === 'scout' ? 'scout' : r > 1 ? 'hunt_far' : 'hunt_' + l.kind), ...(r > 1 && kind === 'hunt' ? { far: true } : {}) }); }
@@ -71,7 +76,7 @@ export function onKill(w, b, L) { for (const q of Object.values(w.quests)) if (q
 export function onCleared(w, person) { for (const q of mine(w, person)) if (q.kind === 'clear' && q.taken[person].n < q.n) { q.taken[person].n++; return; } }
 const carried = (w, person, kind) => Object.values(w.items).filter(i => i.at.person === person && !i.at.slot && i.kind === kind);
 /** How far somebody is: [done, needed]. */
-export function progress(w, q, who) { const T = q.taken[who]; if (!T) return [0, q.n]; return q.kind === 'hunt' ? [q.over && q.hit[who] ? 1 : 0, 1] : q.kind === 'gather' ? [Math.min(q.n, carried(w, who, q.what).reduce((n, i) => n + i.n, 0)), q.n] : [T.n, q.n]; }
+export function progress(w, q, who) { const T = q.taken[who]; if (!T) return [0, q.n]; return q.kind === 'hunt' || q.kind === 'delve' ? [q.over && q.hit[who] ? 1 : 0, 1] : q.kind === 'gather' ? [Math.min(q.n, carried(w, who, q.what).reduce((n, i) => n + i.n, 0)), q.n] : [T.n, q.n]; }
 export const ready = (w, q, who) => { const [a, b] = progress(w, q, who); return !!q.taken[who] && a >= b; };
 /** Too late: somebody else has emptied the den. */
 export const spoiled = (q, who) => q.kind === 'hunt' && q.over && !q.hit[who];
@@ -83,7 +88,7 @@ export function settleQuest(w, sim, id, people) {
   if (q.kind === 'gather') { const left = { n: q.n }; for (const person of people) for (const i of carried(w, person, q.what)) { const k = Math.min(left.n, i.n); left.n -= k; i.n -= k; if (!i.n) delete w.items[i.id]; } const M = MAKES[q.what]; if (M && !q.tale) stockUp(w, Object.values(w.places).find(p => p.key === M[0]), M[1], 1); }
   let xp = 0, rep = 0; for (const person of people) {
     const p = w.people[person], g = p.guild; rep = Math.max(1, REP[r] >> Math.max(0, ix(p.rank) - r)); xp = Math.round(JOB_XP[r] * (g.sponsor === 'edric' ? 1.25 : 1)); p.gold += share; p.xp += xp; g.rep += rep; g.jobs++; g.kinds[q.kind] = (g.kinds[q.kind] || 0) + 1; g.last = dayOf(w);
-    g.log.push({ d: dayOf(w), k: q.kind, w: q.what || '', r: q.rank }); if (g.log.length > 8) g.log.shift(); if (q.tale) g.tales[q.tale] = q.step + 1; sim.changed(person);
+    g.log.push({ d: dayOf(w), k: q.kind, w: q.what || '', r: q.rank }); if (g.log.length > 8) g.log.shift(); if (q.tale) { g.tales[q.tale] = q.step + 1; bond(w, q.giver, BOND.tale); } sim.changed(person);
   }
   return { pay: share, xp, rep, quest: q };
 }
@@ -98,7 +103,7 @@ export function consequence(w, q) {
 export function promotion(p) { const to = RANKS[ix(p.rank) + 1], need = RANK_UP[to], g = p.guild; if (!need || !g) return null; const now = { rep: g.rep, jobs: g.jobs, kinds: KINDS.filter(k => g.kinds[k]).length, lv: levelOf(p.xp), stage: p.stage }; return { to, need, now, ok: Object.keys(need).every(k => now[k] >= need[k]) }; }
 export const ranking = w => Object.values(w.people).filter(p => p.guild).sort((a, b) => ix(b.rank) - ix(a.rank) || b.guild.rep - a.guild.rep || (a.id < b.id ? -1 : 1));
 export function earned(w, p) {
-  const b = k => p.beaten[k] || 0, full = TALES.filter(T => (p.guild?.tales[T.id] || 0) >= T.steps.length).length, now = { friend: full, sweeper: b('slime'), wolfward: b('wolf'), goblinbane: b('goblin') + b('slinger'), scholar: p.lessons || 0 };
+  const b = k => p.beaten[k] || 0, full = TALES.filter(T => (p.guild?.tales[T.id] || 0) >= T.steps.length).length, now = { friend: full, sweeper: b('slime'), wolfward: b('wolf'), goblinbane: b('goblin') + b('slinger'), scholar: p.lessons || 0, delver: p.guild?.kinds.delve || 0 };
   return Object.keys(TITLES).filter(k => k === 'first' ? p.guild && ranking(w)[0].id === p.id : now[k] >= NEED[k]);
 }
 
@@ -106,7 +111,7 @@ export function earned(w, p) {
 export const level = (w, f) => f.members.reduce((n, m) => n + levelOf(w.people[m].xp), 0) / f.members.length;
 /** Each party without work picks a notice it can handle, sometimes one that somebody else is already after. */
 export function choose(w, sim, f) {
-  const own = Math.max(...f.members.map(m => ix(w.people[m].rank))), list = Object.values(w.quests).filter(q => !q.tale && !q.over && q.lair !== 'first' && ix(q.rank) <= own && !Object.keys(q.taken).some(k => k !== w.player.person)); if (!list.length) return null;
+  if (f.members.some(m => follows(w, m))) return null; const own = Math.max(...f.members.map(m => ix(w.people[m].rank))), list = Object.values(w.quests).filter(q => !q.tale && !q.over && q.kind !== 'delve' && q.lair !== 'first' && ix(q.rank) <= own && !Object.keys(q.taken).some(k => k !== w.player.person)); if (!list.length) return null;
   const q = list[Math.floor(roll(w, 'rivals') * list.length)]; q.taken[f.id] = { n: 0 }; f.quest = q.id; schedule(w, DAY_TICKS * (.4 + .12 * ix(q.rank) + .25 * roll(w, 'rivals')), 'rivalback', { party: f.id, quest: q.id }); if (q.taken[w.player.person]) sim.news.push({ key: 'rival_on', party: f.key }); return q;
 }
 /** The party comes home. If the work was still there to be done, it is done and paid; otherwise they come too late. */

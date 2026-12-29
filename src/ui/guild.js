@@ -18,7 +18,7 @@ const thing = q => q.kind === 'gather' ? t('it_' + q.what) : q.what ? t('be_' + 
 export const questTitle = q => q.tale ? t('tl_' + q.tale) : t('qt_' + q.kind, { i: thing(q), n: q.n });
 const task = q => t('qt_' + q.kind, { i: thing(q), n: q.n });
 /** The words that go with a notice: 'a' when it is asked, 'e' when it has ended. */
-export const story = (w, q, part) => t(q.tale ? `qs_${q.tale}${q.step}_${part}` : `qg_${q.far ? 'hunt_far' : q.kind === 'scout' || q.kind === 'clear' ? q.kind : q.kind + '_' + q.what}_${w.people[q.giver].who}_${part}`, { i: thing(q).toLowerCase() });
+export const story = (w, q, part) => t(q.tale ? `qs_${q.tale}${q.step}_${part}` : `qg_${q.far ? 'hunt_far' : ['scout', 'clear', 'delve'].includes(q.kind) ? q.kind : q.kind + '_' + q.what}_${w.people[q.giver].who}_${part}`, { i: thing(q).toLowerCase() });
 export const rewardText = r => t('questEarned', { n: r.pay, r: r.rep, x: r.xp }) + (r.gift ? ' ' + t('questGift') : '');
 const badge = r => h('span', { className: 'rankmark', role: 'img', 'aria-label': t('rank', { r }) }, icon('badge_' + r.toLowerCase(), 40));
 const state = (w, q, me) => spoiled(q, me) ? t('questSpoiled') : ready(w, q, me) ? q.tale ? t('questDoneTale', { i: w.people[q.giver].name }) : t('questDone') : t('questProgress', { a: progress(w, q, me)[0], b: progress(w, q, me)[1] });

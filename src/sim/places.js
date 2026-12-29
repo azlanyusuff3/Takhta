@@ -9,6 +9,7 @@ export const hourOf = w => readClock(w.clock.tick).t * 24;
 /** Through a door. The body keeps its identity; only its position changes, and leaving always leads to the same building's own doorstep. */
 export function cross(w, a, h, into) {
   finishOrder(w, a); a.pose = null; a.moving = false; a.step = 0;
+  if (!into && h.prev) { Object.assign(a, { x: h.prev.ox + h.prev.kind.gate, y: h.prev.oy + .9, dir: 'SW' }); return; }   // back up through the dungeon
   if (into) Object.assign(a, { x: h.ox + h.kind.door, y: h.oy + h.kind.room[1] - .9, dir: 'NE' }); else Object.assign(a, { x: h.door[0], y: h.door[1], dir: 'SW' });
 }
 /** Standing on the threshold of a room, going out? */
@@ -23,7 +24,7 @@ export const bedsOf = h => h.kind.furniture.filter(f => f[0] === 'bed');
 export const take = (a, s, more) => { a.dir = s.dir; a.pose = s.act ? { act: s.act, x: s.sx ?? s.x, y: s.sy ?? s.y, ...more } : null; };
 /** '' if this person may walk in now, otherwise the reason. */
 export function shut(w, h, person) {
-  const p = w.people[person], t = hourOf(w), [from, to] = h.kind.hours; if (p.home === h.id || p.lodge?.place === h.id && p.lodge.until > w.clock.tick) return ''; return t >= from && t < to || h.place.kind === 'guild' && p.guild?.title ? '' : 'shut';
+  const p = w.people[person], t = hourOf(w), [from, to] = h.kind.hours; if (h.place.wreck) return 'wrecked'; if (w.breakout && ['shop', 'smith'].includes(h.place.kind)) return 'barred'; if (p.home === h.id || p.lodge?.place === h.id && p.lodge.until > w.clock.tick) return ''; return t >= from && t < to || h.place.kind === 'guild' && p.guild?.title ? '' : 'shut';
 }
 /** Which bed this person may use here: their own, or a rented one. */
 export function bedFor(w, h, person) { const p = w.people[person]; return p.home === h.id ? p.bed : p.lodge?.place === h.id && p.lodge.until > w.clock.tick ? p.lodge.bed : -1; }

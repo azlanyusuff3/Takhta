@@ -12,6 +12,8 @@ import { actorOf, bedFor, cross, hourOf, near, serving, shut, spotOf, take } fro
 import { buyPrice, sellPrice, wants } from './trade.js';
 import { load } from './person.js';
 import { carry } from './battle.js';
+import { bond } from './bond.js';
+import { BOND } from '../data/dungeon.js';
 import { learned } from './guild.js';
 import { onCleared } from './quests.js';
 
@@ -45,7 +47,7 @@ export const VILLAGE = {
   },
   leave(sim, { actor }) { const a = sim.world.actors[actor], h = a && sim.land.inside(a.x, a.y); if (!h) return no('nothing'); cross(sim.world, a, h, false); return yes(); },
   /** The first words with somebody are remembered. */
-  talk(sim, { actor, who }) { const w = sim.world, a = w.actors[actor], b = a && close(w, a, who); if (!b) return no('far'); if (!awake(b)) return no('asleep'); const p = w.people[a.person], first = !p.known[who]; p.known[who] = true; return yes({ first }); },
+  talk(sim, { actor, who }) { const w = sim.world, a = w.actors[actor], b = a && close(w, a, who); if (!b) return no('far'); if (!awake(b)) return no('asleep'); const p = w.people[a.person], first = !p.known[who]; p.known[who] = true; if (w.people[who].bondDay !== today(w)) { w.people[who].bondDay = today(w); bond(w, who, BOND.talk); } return yes({ first }); },
   buy(sim, { actor, who, item }) {
     const w = sim.world, a = w.actors[actor], h = a && close(w, a, who) && counterOf(sim, who), i = held(w, item), p = a && w.people[a.person]; if (!h) return no('nobody'); if (!i || i.at.place !== h.id) return no('gone');
     const cost = buyPrice(p, i); if (p.gold < cost) return no('poor'); if (!fits(w, a.person, i)) return no('full'); p.gold -= cost; h.place.gold += cost; moveSome(w, i, 1, { person: a.person }); sim.changed(a.person); return yes({ cost });

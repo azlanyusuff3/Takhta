@@ -4,10 +4,10 @@ import { spawnPoint } from './gen.js';
 import { Land } from './land.js';
 import { CLASSES, DEFAULT_HERO, ORIGINS } from '../data/people.js';
 import { settle } from './settle.js';
-import { openGuild } from '../sim/quests.js';
+import { openDungeons, openGuild } from '../sim/quests.js';
 import { body, novice, rested } from '../sim/body.js';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** The one authoritative world. Plain JSON only: no classes, functions, DOM or
  *  images, and nothing here depends on which view is open. Adventure and
@@ -28,6 +28,8 @@ export function createWorld({ name = 'Takhta', seed = 'takhta', hero = {}, id = 
     tasks: {},                 // paid work somebody has agreed to do, with the pay set aside
     quests: {},                // work on the guild's board, with the pay set aside, and who has taken it
     trial: null,               // a promotion trial under way
+    dungeons: {},              // pressure, cleared rooms and opened chests of each dungeon
+    breakout: null,            // creatures that have come out and stand at the hamlet
     lairs: {},                 // creatures' dens near which somebody has been: how many are left, when they return
     shots: {},                 // arrows, spells and marked ground still on their way
     duel: null,                // a friendly bout under way
@@ -48,7 +50,7 @@ export function createWorld({ name = 'Takhta', seed = 'takhta', hero = {}, id = 
   if (common) { const p = w.people[person]; p.home = at.cottage_3; p.bed = 2; }
   if (common || student) { const h = w.places[common ? at.cottage_3 : at.academy]; Object.assign(w.actors[actor], { x: h.x + h.w / 2, y: h.y + h.d + .7, dir: 'SW' }); Object.assign(w.views.bookmarks.adventure, { x: h.x + h.w / 2, y: h.y + h.d + .7 }); }
   for (const [kind, slot, dye] of [[common || student ? 'shirt_linen' : 'tunic_worn', 'torso', o.look.dye], ['trousers_patched', 'legs'], ['boots_worn', 'boots'], ...(common ? [] : [[kit.main, 'main'], ...(kit.off ? [[kit.off, 'off']] : [])])]) addItem(w, kind, { person, slot }, 1, dye);
-  addItem(w, 'bread', { person }, 2); scatter(w, s, FINDS); openGuild(w); rested(w, w.actors[actor]); return w;
+  addItem(w, 'bread', { person }, 2); scatter(w, s, FINDS); openGuild(w); openDungeons(w); rested(w, w.actors[actor]); return w;
 }
 /** Lost belongings along the first stretch of road. */
 const FINDS = ['boots_travel', 'cloak_moss', 'pack_canvas', 'buckler', 'hood_leaf', 'gloves_hide', 'cloak_teal', 'ring_brass', 'potion_red', 'coins'];
