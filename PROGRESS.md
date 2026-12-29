@@ -4,20 +4,26 @@ Save version: 8. Versions 1 to 7 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
-## Painted interface · Phase 1 of 5 (0.12.0)
+## Painted interface · complete (0.13.0)
 
-ChatGPT designs the interface and paints it ([art/ui/README.md](art/ui/README.md)); Claude builds it. All four boards and all twelve pieces of the kit were looked at first.
+ChatGPT designs the interface and paints it ([art/ui/README.md](art/ui/README.md)); Claude builds it. On 29 December 2026 Azlan asked for all phases in one go.
 
-- Done: loading with real progress, title, menu, save slots, settings, confirmations, and naming a village.
-- Look only. No rule, number or save changed; the character creator is as it was.
-- Buttons wear the painted skins, cut in three. Art in use lies in `assets/ui`, works offline, and the boards are not shipped. Styles are in `ui.css`.
-- Focus returns to the control that opened a panel. The battery saver, language and other options are the same ones as before; the sliders on the board are not in the game.
-- Frames and heads of panels are plain CSS until their paintings arrive: [art/ui/ART_REQUESTS.md](art/ui/ART_REQUESTS.md).
-- Checked at 360 x 800, 390 x 844, 844 x 390 and 1366 x 768, in Malay and English, by touch and keyboard. Emulated; not on a real phone.
-- 125 unit tests and 65 browser checks passed, 29 December 2026.
-- Next: Phase 2, exploration and fighting, once Azlan has seen this one.
+| Phase | State |
+|---|---|
+| 1 Loading, title, menu, saves, settings, questions | Done (0.12.0) |
+| 2 On the road and fighting: clock, shield and three bars with numbers, round brass buttons, dials that run down, bars over heads | Done |
+| 3 Bag with wells and shapes for empty places, one-result work bench, creatures, party, land | Done |
+| 4 Map in parchment colours, guild board, shop with one chosen thing, talk | Done |
+| 5 Four screen sizes, both languages, touch and keyboard | Done, emulated |
 
-## Batch 08 · Land and Kingdom Mode · playable, art pending
+- Look only. Prices, recipes, fights and saves are untouched. At the bench and in the shop one now chooses first and then presses the button.
+- The character creator wears the same frame because Azlan asked for the whole interface; its pages and choices are as they were.
+- Not in the game although on the boards: sound, music and brightness sliders, a mini-map, amounts in the shop, pictures of saves, filters in the bag.
+- Frame, heads, wood and leather are plain CSS. Paintings for some of them are described in [art/ui/ART_REQUESTS.md](art/ui/ART_REQUESTS.md); **on hold, nobody needs to make them now**.
+- All game art asked for so far is in: dungeon entrance, fields, goods, four wolves, five buildings, road, banner signs. Looked at one by one and in the game.
+- 125 unit tests and 65 browser checks passed, 29 December 2026. Not tested: a real phone.
+
+## Batch 08 · Land and Kingdom Mode · complete
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -30,7 +36,7 @@ ChatGPT designs the interface and paints it ([art/ui/README.md](art/ui/README.md
 | Zoomed-out controls, one selection for both views | Done | By touch: slide, place, choose, order |
 | Steward with standing orders | Done | Eight days far away: reserve kept, work given, cottages built |
 | Older saves | Done | A real version 7 save opens and gains Embun |
-| Art | 6 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+| Art | Done (0.13.0) | All images in, viewed in the game |
 
 ### Decisions
 
@@ -53,7 +59,7 @@ New world, "Ketua kampung": the crown button is there at once. "Bina", "Bengkel 
 - Checked with 125 unit tests and 64 browser checks (emulated phone with touch, and desktop), 29 December 2026
 - A real phone; costs, building times and deed prices by hand; a village grown to palace by play alone
 
-## Batch 07 · Crafting and familiars · playable, art pending
+## Batch 07 · Crafting and familiars · complete
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -64,7 +70,7 @@ New world, "Ketua kampung": the crown button is there at once. "Bina", "Bengkel 
 | Raise a wolf to one exclusive evolution | Done | Four forms, one choice, for good; the same creature after riding, travel and a reload |
 | Bestiary through data | Partly | Wolf, slime and bubbleback families can be tamed; only the wolf evolves so far. More are entries in `src/data/craft.js` |
 | Older saves | Done | A real version 6 save opens |
-| Art | 9 images requested | [ART_REQUESTS.md](ART_REQUESTS.md) |
+| Art | Done (0.13.0) | All images in, viewed in the game |
 
 ### Decisions
 
@@ -83,7 +89,7 @@ Buy a pickaxe at the smithy, dig ore from speckled rocks, use the forge inside. 
 - Checked with 113 unit tests and 58 browser checks (emulated phone with touch, and desktop), 29 December 2026
 - A real phone; balance of prices, growth times and evolved wolves by hand
 
-## Batch 06 · Party and dungeons · complete, one image pending
+## Batch 06 · Party and dungeons · complete
 
 | Criterion | State | Checked by |
 |---|---|---|
@@ -96,7 +102,7 @@ Buy a pickaxe at the smithy, dig ore from speckled rocks, use the forge inside. 
 | Sent alone | Done | Comes back with a share, turns back early, or is trapped |
 | Rescue and failed expeditions | Done | Help a fallen friend; friends carry the player out; dropped coins wait below; trapped bands are found or limp home |
 | Guild work: beat the guardian | Done | `npm test` |
-| Art | 2 of 3 in | `cave_mouth.png` arrived damaged (unreadable after 360 kB) and is refused; see [ART_REQUESTS.md](ART_REQUESTS.md) |
+| Art | Done (0.13.0) | All 3 images in |
 
 ### Decisions
 

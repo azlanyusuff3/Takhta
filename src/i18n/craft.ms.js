@@ -1,4 +1,5 @@
 export default {
+  needsNow: "Bahan diperlukan",
   it_pick: "Beliung",
   it_pick_d: "Untuk batu berbijih. Bukan untuk pintu.",
   it_hatchet: "Kapak kecil",

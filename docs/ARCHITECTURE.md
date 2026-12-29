@@ -48,7 +48,7 @@ A person is one jointed 3D model, built in code by [model.js](../src/render/mode
 
 The ground is painted once into 512 px squares at a few detail levels and then copied. Objects and actors are sorted by depth each frame; long thin objects (rails now, walls later) are cut into one-tile slices. Art and placeholders go through the same `sprite()` call with bounds from [manifest.js](../src/data/manifest.js). The loop runs at full rate only while something moves, slowly for idle water, and not at all when paused or hidden.
 
-The painted interface is `ui.css` over the plain `style.css`: panels opened with kind `sys` get the frame, `#backdrop` holds the painting behind loading and title, and pieces of art lie in `assets/ui`, copied unchanged from `art/ui/kit`.
+The painted interface is `ui.css` over the plain `style.css`: every panel except the title gets the frame (`framed`) and one scrolling body (`.sysbody`), `#backdrop` holds the painting behind loading and title, and pieces of art lie in `assets/ui`, copied unchanged from `art/ui/kit`.
 
 ## Saves
 

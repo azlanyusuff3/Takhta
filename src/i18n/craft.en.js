@@ -1,4 +1,5 @@
 export default {
+  needsNow: "Materials needed",
   it_pick: "Pickaxe",
   it_pick_d: "For rock with ore in it. Not for doors.",
   it_hatchet: "Hatchet",

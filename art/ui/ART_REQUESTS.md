@@ -1,5 +1,7 @@
 # TAKHTA · UI art requests
 
+**On hold (Azlan, 29 December 2026): do not make these yet.** The interface is complete without them.
+
 For ChatGPT. Style reference: `art/ui/boards/system.webp` and the files in `art/ui/kit/`. Save to `art/ui/kit/`. Nothing waits for these: the game uses plain CSS edges, or a label without an icon, until they arrive.
 
 **Every file:** PNG or WebP, exact size, no letters, no mockup background, no cast shadow outside the shape. "Transparent" means alpha 0, checked on a coloured background. After uploading, open the file from GitHub once to see that it is whole.

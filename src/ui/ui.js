@@ -48,8 +48,8 @@ export class UI {
   open(draw, { closable = true, title = false, kind = '', live = false } = {}) { const from = document.activeElement, at = [...$('panel').querySelectorAll(FIELDS)].indexOf(from); this.stack.push({ draw, closable, title, kind, live, from, at, keys: !!from?.matches?.(':focus-visible') }); return this.paint(); }
   async paint() {
     const top = this.stack.at(-1), box = $('panel'); $('hud').inert = !!top; $('hud').classList.toggle('away', !!this.stack.find(s => s.title)); $('backdrop').hidden = !this.stack.some(s => s.title) && !$('loading'); if (!top) { box.hidden = true; box.replaceChildren(); return; }
-    const kids = await top.draw(); if (this.stack.at(-1) !== top) return; $('loading')?.remove(); const parts = top.kind.startsWith('sys') ? [kids[0], h('div', { className: 'sysbody' }, kids.slice(1))] : kids;
-    box.className = top.title ? 'title' : top.kind; box.replaceChildren(h('div', { className: 'card', role: 'dialog', 'aria-modal': 'true', tabIndex: -1 }, parts)); box.hidden = false; box.firstElementChild.focus({ preventScroll: true });
+    const kids = await top.draw(); if (this.stack.at(-1) !== top) return; $('loading')?.remove(); const parts = top.title ? kids : [kids[0], h('div', { className: 'sysbody' }, kids.slice(1))];
+    box.className = top.title ? 'title' : 'framed ' + top.kind; box.replaceChildren(h('div', { className: 'card', role: 'dialog', 'aria-modal': 'true', tabIndex: -1 }, parts)); box.hidden = false; box.firstElementChild.focus({ preventScroll: true });
   }
   back() { const top = this.stack.at(-1); if (!top || !top.closable) return false; this.stack.pop(); top.onback?.(); this.paint().then(() => this.refocus(top)); if (!this.stack.length) this.game.closed(); return true; }
   /** Focus goes back to the control that opened a panel. On the road only for keyboard users, so Space keeps its meaning. */

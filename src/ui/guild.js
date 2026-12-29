@@ -34,7 +34,7 @@ export function openGuild(ui) {
     const left = q => { const n = Math.floor((q.until - w.clock.tick) / DAY_TICKS); return n < 1 ? t('questLast') : t('questDays', { n }); };
     const card = q => {
       const by = w.people[q.giver], have = !!q.taken[p.id], low = ix(q.rank) > ix(p.rank) + 1, rivals = Object.values(w.factions).filter(f => q.taken[f.id]).map(f => t('pa_' + f.key)).join(', '), on = open === q.id, done = ready(w, q, p.id);
-      return h('li', { className: 'notice' + (q.tale ? ' tale' : '') }, h('button', { type: 'button', className: 'noticehead', 'data-k': 'q' + q.id, 'aria-expanded': String(on), onclick: () => { open = on ? null : q.id; show(); } }, badge(q.rank), h('span', {}, h('b', {}, questTitle(q)), h('small', {}, [q.tale ? t('storyOf', { i: by.name }) : t('questBy', { i: by.name }), have ? state(w, q, p.id) : t('questPay', { n: q.pay, r: Math.max(1, REP[ix(q.rank)] >> Math.max(0, ix(p.rank) - ix(q.rank))) })].join(' · ')))),
+      return h('li', { className: 'notice' + (q.tale ? ' tale' : '') + (on ? ' open' : '') }, h('button', { type: 'button', className: 'noticehead', 'data-k': 'q' + q.id, 'aria-expanded': String(on), onclick: () => { open = on ? null : q.id; show(); } }, badge(q.rank), h('span', {}, h('b', {}, questTitle(q)), h('small', {}, [q.tale ? t('storyOf', { i: by.name }) : t('questBy', { i: by.name }), have ? state(w, q, p.id) : t('questPay', { n: q.pay, r: Math.max(1, REP[ix(q.rank)] >> Math.max(0, ix(p.rank) - ix(q.rank))) })].join(' · ')))),
         on && h('div', { className: 'noticebody' }, h('p', { className: 'words' }, story(w, q, 'a')), h('p', { className: 'meta' }, [task(q), t('questPay', { n: q.pay, r: Math.max(1, REP[ix(q.rank)] >> Math.max(0, ix(p.rank) - ix(q.rank))) }), left(q)].join(' · ')), rivals && h('p', { className: 'bad' }, t('questRivals', { i: rivals })), low && h('p', { className: 'bad' }, t('questNeedsRank', { r: RANKS[ix(q.rank) - 1] })),
           have ? h('div', { className: 'two' }, done && canReport(g.sim, a, q) ? h('button', { type: 'button', className: 'main', 'data-k': 'report', onclick: () => { const r = go('report', { quest: q.id }); if (r.ok) { note = `${by.name}: ${story(w, r.quest, 'e')}`; open = null; ui.toast(rewardText(r)); show(); } } }, t('questReport')) : q.x !== undefined && !done && lead(ui, q), h('button', { type: 'button', 'data-k': 'drop', onclick: () => { open = null; go('dropquest', { quest: q.id }); } }, t('questDrop')))
             : p.guild && !low && h('button', { type: 'button', className: 'main', 'data-k': 'take', onclick: () => go('takequest', { quest: q.id }) }, t('questTake'))));
@@ -42,7 +42,7 @@ export function openGuild(ui) {
     const pages = {
       board: () => {
         const own = mine(w, p.id), rest = Object.values(w.quests).filter(q => !q.taken[p.id] && !spoiled(q, p.id)).sort((x, y) => ix(x.rank) - ix(y.rank) || !!y.tale - !!x.tale || (x.id < y.id ? -1 : 1));
-        return [!p.guild && h('div', { className: 'step2' }, h('p', { className: 'ask' }, t('joinAsk')), btn(t('join'), () => { if (go('register').ok) { note = t('joined', { r: p.rank }); show(); } }, 'main')), note && h('p', { className: 'words', 'aria-live': 'polite' }, note), own.length && h('h3', {}, t('questYours')), own.length && h('ul', { className: 'notices' }, own.map(card)), h('h3', {}, t('questOpen')), rest.length ? h('ul', { className: 'notices' }, rest.map(card)) : h('p', { className: 'meta' }, t('questNone'))];
+        return [!p.guild && h('div', { className: 'step2' }, h('p', { className: 'ask' }, t('joinAsk')), btn(t('join'), () => { if (go('register').ok) { note = t('joined', { r: p.rank }); show(); } }, 'main')), note && h('p', { className: 'words', 'aria-live': 'polite' }, note), own.length && h('h3', {}, t('questYours')), own.length && h('ul', { className: 'notices journal' }, own.map(card)), h('h3', {}, t('questOpen')), rest.length ? h('ul', { className: 'notices pinned' }, rest.map(card)) : h('p', { className: 'meta' }, t('questNone'))];
       },
       mine: () => {
         if (!p.guild) return [h('p', { className: 'ask' }, t('joinAsk')), btn(t('join'), () => go('register'), 'main')]; const up = promotion(p), G = p.guild, T = up && TRIALS[up.to], got = earned(w, p), rest = G.retry > w.clock.tick;
@@ -60,5 +60,5 @@ export function openGuild(ui) {
     };
     const show = () => { refill(top, [h('span', {}, t('rank', { r: p.rank })), p.guild && h('span', {}, t('rep', { n: p.guild.rep })), h('span', {}, t('yourGold', { n: p.gold }))]); refill(tabs, Object.keys(pages).map(k => h('button', { type: 'button', 'data-k': 'g' + k, 'aria-current': k === page ? 'page' : undefined, onclick: () => { page = k; open = null; note = ''; show(); } }, t('gd_' + k)))); refill(box, pages[page]()); };
     show(); return [ui.head(t('guildName')), top, tabs, box];
-  }, { kind: 'sheet' });
+  }, { kind: 'sheet broad guild' });
 }
