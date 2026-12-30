@@ -4,6 +4,15 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## Full screen (0.24.0)
+
+Azlan, 30 December 2026: the Menu button lay over B; he wants no joycon under the picture but to walk with a finger on a full screen.
+
+- Walking fills the whole screen. Drag anywhere to walk, further out to run; tap to go there, greet or look. The A button shows only when something lies in front. B is gone (Shift or X still runs on a keyboard).
+- The bar and Menu float on top; talk, choices and the menu rise from below. The camera shifts at map edges so nobody stands under them. Fights keep the picture above and the commands below.
+- The picture is held under about 1.75 million pixels, to spare the phone. More is drawn than before.
+- Checked: 10 rule tests, 20 browser checks (drag by real touch events, five screen sizes), and by eye in Chromium at 440 x 956. Not checked on a real iPhone: heat, and the area behind the clock (`black-translucent`; a home screen copy may need adding again).
+
 ## The painted look (0.23.0, branch gaya-lukisan)
 
 Azlan, 30 December 2026: too blocky; wants it to look like ChatGPT's pictures. The delivered files hold no finer detail (every 4 x 4 or 8 x 8 block is one flat colour, as REQUESTS.md asked), so the smooth version is drawn from them.

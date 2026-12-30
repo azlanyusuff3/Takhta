@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#24301f">
 <meta name="description" content="TAKHTA: pengembaraan fantasi di Kampung Seri. Main offline.">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Takhta">
 <title>TAKHTA</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +21,7 @@ setTimeout(function () { oops({ message: 'terlalu lama. Semak internet' }); }, 4
 </head>
 <body>
 <div id="app">
-  <div id="view"><canvas id="world" role="img" aria-label="Dunia permainan"></canvas><div id="tags"></div><div id="line" hidden></div><div id="place" hidden></div><div id="fade"></div></div>
+  <div id="view"><canvas id="world" role="img" aria-label="Dunia permainan"></canvas><div id="stick" hidden><i></i></div><div id="tags"></div><div id="line" hidden></div><div id="place" hidden></div><div id="fade"></div></div>
   <div id="strip"></div>
   <section id="panel" aria-live="polite"></section>
 </div>
