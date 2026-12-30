@@ -1,0 +1,16 @@
+// Step 1 of the painted look: writes every small picture the game can draw to a folder, named by its key. node tools/lukisan/1-ambil.mjs <folder>
+import fs from 'node:fs/promises'; import path from 'node:path'; import { chromium } from '../pw.mjs'; import { serve } from '../serve.mjs';
+const out = path.resolve(process.argv[2]); await fs.rm(out, { recursive: true, force: true }); await fs.mkdir(out, { recursive: true });
+const s = await serve(), b = await chromium.launch(), p = await (await b.newContext({ serviceWorkers: 'block' })).newPage(); await p.goto(s.url); await p.getByRole('button', { name: 'Mula main' }).waitFor();
+const l = await p.evaluate(async () => {
+  const A = await import('/src/nds/art.js'), { MAPS, PEOPLE, tile } = await import('/src/nds/maps.js'), { SHEETS } = await import('/src/nds/manifest.js'), R = await import('/src/nds/rules.js'), o = {}; A.look(false);
+  const add = (v, kind) => { const c = Array.isArray(v) ? v[0] : v?.c || v; if (c?.key && !o[c.key]) o[c.key] = { kind, w: c.width, h: c.height, url: c.toDataURL() }; };
+  const all = ['kau', ...Object.keys(PEOPLE), ...Object.keys(R.HERO)]; for (const id of new Set(all)) { for (const d of ['down', 'left', 'right', 'up']) for (let f = 0; f < 4; f++) add(A.person(id, d, f), 'orang'); add(A.portrait(id), 'muka'); }
+  const poses = new Set(['idle1', 'idle2', 'guard', 'hurt', 'weak', 'down', 'win1', 'win2']); for (const S of Object.values(SHEETS)) if (S.kind === 'battle') for (const r of S.rows) for (const n of S.cells[r]) poses.add(n); for (const k of [...Object.keys(R.HERO), ...Object.keys(R.FOES)]) { for (const w of poses) add(A.inFight(k, w), k in R.HERO ? 'orang' : 'raksasa'); add(A.badge(k), 'lencana'); }
+  for (const d of ['down', 'left', 'right', 'up']) for (const w of ['idle1', 'idle2', 'air', 'land']) add(A.onMap(w, d), 'raksasa'); add(A.guardian('sit'), 'benda');
+  for (const m in MAPS) { const M = MAPS[m]; add(A.ground(m), 'tanah'); M.rows.forEach((r, y) => [...r].forEach((t, x) => { if (t !== '~' && t !== '"') add(A.thing(m, t, x, y), 'benda'); })); for (const h of M.houses || []) for (const lit of [false, true]) add(A.house(h, lit), 'rumah'); }
+  for (const i of [0, 1, 2]) for (const l of [-1, 0, 1, 2]) add(A.blades(i, l), 'rumput'); add(A.well(), 'benda'); add(A.cart(), 'benda'); add(A.chest(false), 'benda'); add(A.chest(true), 'benda'); for (const d of ['left', 'right']) for (const f of [0, 1]) for (const c of [0, 1]) for (const k of [false, true]) add(A.hen(d, f, c, k), 'haiwan'); add(A.cat(0), 'haiwan'); add(A.cat(1), 'haiwan');
+  for (const n of [0, 1]) { const c = A.field0(420, 420, !!n); o['padang' + n] = { kind: 'tanah', w: 420, h: 420, url: c.toDataURL() }; } for (const k in R.THINGS) add(A.goods(k), 'benda'); return o;
+});
+const list = {}; let n = 0; for (const [k, v] of Object.entries(l)) { const f = `${String(n++).padStart(3, '0')}.png`; await fs.writeFile(path.join(out, f), Buffer.from(v.url.split(',')[1], 'base64')); list[k] = { f, kind: v.kind, w: v.w, h: v.h }; }
+await fs.writeFile(path.join(out, 'senarai.json'), JSON.stringify(list, null, 1)); const c = {}; for (const v of Object.values(list)) { c[v.kind] ||= [0, 0]; c[v.kind][0]++; c[v.kind][1] += v.w * v.h; } console.log(c); await b.close(); s.close();

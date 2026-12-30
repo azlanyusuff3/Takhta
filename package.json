@@ -1,6 +1,6 @@
 {
   "name": "takhta",
-  "version": "0.21.1",
+  "version": "0.23.0",
   "private": true,
   "type": "module",
   "description": "TAKHTA: offline fantasy life, adventure and kingdom simulation",

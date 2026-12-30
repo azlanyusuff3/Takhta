@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "82f99ab7366b",
+ "version": "457ddc5b657b",
  "files": [
   "./",
   "assets/art/goblin.webp",
@@ -18,6 +18,17 @@ self.TAKHTA_PRECACHE = {
   "assets/fonts/alegreya-latin-700-normal.woff2",
   "assets/fonts/alegreya-sans-latin-500-normal.woff2",
   "assets/fonts/alegreya-sans-latin-700-normal.woff2",
+  "assets/halus/lukisan-0.webp",
+  "assets/halus/lukisan-1.webp",
+  "assets/halus/lukisan-2.webp",
+  "assets/halus/lukisan-3.webp",
+  "assets/halus/lukisan-4.webp",
+  "assets/halus/tanah-guild.webp",
+  "assets/halus/tanah-inn.webp",
+  "assets/halus/tanah-jambatan.webp",
+  "assets/halus/tanah-kedai.webp",
+  "assets/halus/tanah-padang.webp",
+  "assets/halus/tanah-seri.webp",
   "assets/icons/icon-180.png",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
@@ -83,6 +94,7 @@ self.TAKHTA_PRECACHE = {
   "src/i18n/wild.en.js",
   "src/i18n/wild.ms.js",
   "src/nds/art.js",
+  "src/nds/fine.js",
   "src/nds/main.js",
   "src/nds/manifest.js",
   "src/nds/maps.js",

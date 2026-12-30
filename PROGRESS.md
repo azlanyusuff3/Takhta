@@ -4,6 +4,16 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## The painted look (0.23.0, branch gaya-lukisan)
+
+Azlan, 30 December 2026: too blocky; wants it to look like ChatGPT's pictures. The delivered files hold no finer detail (every 4 x 4 or 8 x 8 block is one flat colour, as REQUESTS.md asked), so the smooth version is drawn from them.
+
+- 457 pictures and 6 grounds at three times the size in `assets/halus` (3 MB), made by [tools/lukisan](tools/lukisan/README.md). Eyes and small smiles are drawn anew on every face, tall grass too. Small sheets stay the source and the fallback.
+- `src/nds/art.js`: every small picture has a key; `draw()` uses its painted form where there is one. The canvas holds up to 3 real pixels for one small one; movement glides in finer steps.
+- Tetapan > **Gaya pixel lama** goes back. *Jimat bateri* also draws at 2 instead of 3.
+- Main thread in Chromium without a graphics chip, 390 x 844 x 3, standing and walking: pixel 7% and 14%, painted 20% and 35%, painted at night 45% and 78%, painted with Jimat bateri 19% and 19%. **Not tried on a real phone: watch the heat on Azlan's iPhone, above all at night.**
+- Still plain: goblins, Salma and the guardian (N08), crops, fence, hens and cat (N07b).
+
 ## Chapter two: Jambatan Batu (0.21.0)
 
 Starts once chapter one is done and the hero has slept until morning at Rosa's.

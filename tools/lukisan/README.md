@@ -1,0 +1,9 @@
+# The painted look
+
+Run again whenever a sheet in `assets/nds` or a drawing in `src/nds/art.js` changes. `npm test` says when the sheets changed.
+
+1. `node tools/lukisan/1-ambil.mjs /tmp/kecil` writes every small picture of the game.
+2. `python tools/lukisan/2-lukis.py /tmp/kecil RealESRGAN_x4plus_anime_6B.pth` draws them smoothly (about 8 minutes without a graphics card) into `assets/halus` and `src/nds/fine.js`. A third argument (a pattern) draws only some, for looking; it leaves fine.js alone but overwrites the sheets, so finish with a full run.
+3. `npm run build`
+
+Needs Python with torch, spandrel, scipy, pillow, numpy. The model is Real-ESRGAN's (BSD-3-Clause), from its GitHub release v0.2.2.4. It is not shipped with the game.
