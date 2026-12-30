@@ -7,9 +7,10 @@ ChatGPT paints, Claude cuts and places. Work through the requests **in order**. 
 | N01 | Hero in the green hood, walking | `N01-hero-walk.png` | done, **style approved by Azlan** |
 | N02 | Teo, Liora, Nessa, Pip, walking | `N02-<name>-walk.png`, 4 files | done, in the game |
 | N03 | Maelis, Rosa, Mira, Oswin, Hilda, Borin, Bront, Edric, walking | `N03-<name>-walk.png`, 8 files | done, in the game |
-| N04 | Hero and Teo in battle | `N04-hero-battle.png`, `N04-teo-battle.png` | **OPEN, first** |
-| N05 | The slimes: battle and field | `N05-slime-battle.png`, `N05-anak-battle.png`, `N05-slime-map.png` | **OPEN, after N04** |
-| N06 | Houses, trees and village props | later | waits |
+| N04 | Hero and Teo in battle | `N04-hero-battle.png`, `N04-teo-battle.png` | done, in the game |
+| N05 | The slimes: battle and field | `N05-slime-battle.png`, `N05-anak-battle.png`, `N05-slime-map.png` | done, in the game |
+| N06 | Five houses, trees, well, cart, village things | `N06-house-inn.png`, `-guild`, `-shop`, `-smith`, `-cottage`, `N06-big.png`, `N06-props.png` | **OPEN** |
+| N07 | Furniture indoors, ground | later | waits |
 
 All files go to `art/nds/source/`. Names in small letters.
 
@@ -129,5 +130,49 @@ Friendly jelly with a face, frightened rather than evil: blue-green, see-through
 **N05-slime-map** has the rows down, left, right, up like the people (from behind no face) and the columns **idle1**, **idle2** (lower and wider), **air** (stretched), **land** (flat).
 
 Commit each group on its own: `Add N04 battle sheets`, `Add N05 slime sheets`. Do not begin N06.
+
+## N06 · Houses, trees and things of the village
+
+One art pixel is a flat **4 x 4** block in every sheet. Same outline, light from the upper left and three tones as the people, who must stand out in front: **houses and trees a little calmer in colour than the clothes.** Seen from the front and slightly from above, like the temporary pictures. Everybody is 40 art pixels tall, so a door is about 26 x 37.
+
+No ground, grass, path or shadow under anything. No people, animals or readable letters.
+
+### Houses: five files, 1536 x 1024, one house in each
+
+Guide: `N06-house-<name>-guide.png`. The house fills the dashed box and never leaves it; its lowest row (doorstep) stands on the red line. **Keep the door and the chimney exactly where the pale house has them**: people walk in there and smoke rises there. Everything else may become richer: roof shape, beams, ivy, flower boxes, stones, patches.
+
+**Window glass has only these two colours, and nothing else in the picture uses them:** `#8ec7cc` glass and `#d4eeea` shine. The game turns them into warm light at night. Up to 60 colours in a house.
+
+| File | Box | House |
+|---|---|---|
+| N06-house-inn | 240 x 168 | Rosa's inn: two floors, warm red tiles, two dormer windows, hanging sign with a mug, flowers. The cosiest house in Seri |
+| N06-house-guild | 272 x 172 | the guild: proud, teal slates, big gable with a gold compass star, small bell tower, two teal banners beside the door |
+| N06-house-shop | 176 x 146 | Mira's shop: honey-coloured roof, red and cream awning, a stand of fruit and goods right of the door |
+| N06-house-smith | 208 x 150 | Borin's smithy: dark slate, thick stone chimney, open forge glowing right of the door |
+| N06-house-cottage | 176 x 144 | Oswin's cottage: old green mossy roof, small, crooked, loved |
+
+### N06-big: 1536 x 1024, 3 columns x 2 rows, cells 512 x 512 (128 x 128 art pixels)
+
+Feet line: last filled row 119, middle x = 64.
+
+| Row | 1 | 2 | 3 |
+|---|---|---|---|
+| 1 | **oak1** wide leaning oak, about 82 x 74 | **oak2** round oak, about 74 x 78 | **oak3** wide oak leaning the other way, about 88 x 80 |
+| 2 | **oak4** the biggest round oak, about 80 x 84 | **well** stone ring, red tile roof, dark water, about 66 x 74 | **cart** broken: one wheel lies flat, bed tilted, two boxes, about 94 x 52 |
+
+Trees are the most repeated picture in the game: calm crowns in big leaf clumps, no single striking leaf or fruit.
+
+### N06-props: 1024 x 1024, 4 columns x 4 rows, cells 256 x 256 (64 x 64 art pixels)
+
+Feet line: last filled row 60, middle x = 32. Sizes are width x height in art pixels.
+
+| Row | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 1 | **barrel** 22 x 27 | **crate** 26 x 27 | **sign** wooden, scratches instead of letters 26 x 28 | **lamp** post with a lit oil lamp in the top 14 rows 18 x 46 |
+| 2 | **bench** 32 x 20 | **hay** bale 30 x 26 | **rock1** 20 x 16 | **rock2** mossy 32 x 27 |
+| 3 | **bush1** 38 x 27 | **bush2** another, a few berries 38 x 27 | **log** mossy 44 x 20 | **chest** closed 26 x 23 |
+| 4 | **chestOpen** the same, open and empty 28 x 30 | **sacks** two flour sacks 30 x 24 | **pot** clay pot with flowers 20 x 26 | **bucket** wooden, with water 18 x 18 |
+
+Deliver in this order and look at each beside the hero: inn, N06-props, N06-big, guild, shop, smith, cottage. Commit: `Add N06 village sheets`.
 
 **Afterwards Claude** runs `npm run nds:art`. It checks size, damage, transparency, flat blocks, colours, feet and sides, shrinks the sheet and puts it in the game. A person without a sheet keeps the temporary picture, so sheets may come a few at a time. The original stays as it is.

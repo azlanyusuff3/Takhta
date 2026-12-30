@@ -6,13 +6,14 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 ## Handheld game · pending list
 
-- Battle pictures of the hero, Teo and the slimes are temporary; five sheets are asked for (N04, N05 in [REQUESTS](art/nds/REQUESTS.md)). The game already plays every pose (guard, hurt, weak, win, spit, slam, shiver) and takes each sheet as soon as it is imported.
-- Houses, trees and props (N06) after that.
+- Houses, trees and village things are still temporary; seven sheets asked for (N06 in [REQUESTS](art/nds/REQUESTS.md)). The game takes each as soon as it is imported and lights painted windows at night. `sacks`, `pot` and `bucket` still need places on the map.
+- Furniture and ground (N07) after that.
 
 ## Handheld game, M1 · played by Azlan (0.17.1)
 
 Azlan, 30 December 2026: walking is fine though it feels like an NDS game, keep it so for now; fighting is fine; the village feels alive..
 
+- 0.19.0: battle sheets of the hero, Teo and both slimes, and the slime in the field (N04, N05), all checks passed.
 - 0.18.0: all twelve villagers by ChatGPT (N02, N03) passed every check and are in the game; portraits in talk are cut from the same sheets. Every line of talk, sign and journal rewritten as spoken Malay (house style on top of `SAY` in `src/nds/text.js`).
 - Style approved by Azlan the same day.
 - 0.17.1: ChatGPT's hero sheet N01 passed every check in `npm run nds:art` and walks in the game.
