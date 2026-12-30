@@ -1,25 +1,8 @@
 <!doctype html>
 <html lang="ms">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#24301f">
-<title>TAKHTA: Petang di Kampung Seri</title>
-<link rel="icon" href="assets/icons/icon-192.png">
-<link rel="stylesheet" href="nds.css">
-<script>
-function oops(e) { var w = document.getElementById('wait'); if (window.started || !w) return; w.className = 'bad'; w.querySelector('p').textContent = 'Tak dapat mula: ' + ((e.reason && e.reason.message) || e.message || 'fail tak sampai'); w.querySelector('button').hidden = false; }
-setTimeout(function () { oops({ message: 'terlalu lama. Semak internet' }); }, 45000); addEventListener('error', oops); addEventListener('unhandledrejection', oops);
-</script>
-<script type="module" src="src/nds/main.js" onerror="oops({})"></script>
-</head>
-<body>
-<div id="app">
-  <div id="view"><canvas id="world" role="img" aria-label="Dunia permainan"></canvas><div id="tags"></div><div id="line" hidden></div><div id="place" hidden></div><div id="fade"></div></div>
-  <div id="strip"></div>
-  <section id="panel" aria-live="polite"></section>
-</div>
-<div id="wait"><img src="assets/ui/logo.webp" alt="TAKHTA" width="720" height="387"><i><b></b></i><p>Sedang memuatkan…</p><button type="button" hidden onclick="location.reload()">Cuba lagi</button></div>
-<noscript>TAKHTA perlukan JavaScript.</noscript>
-</body>
+<title>TAKHTA</title>
+<meta http-equiv="refresh" content="0;url=./">
+<script>location.replace("./");</script>
+<a href="./">TAKHTA</a>
 </html>

@@ -2,7 +2,7 @@
 import { MAPS, PEOPLE, free } from './maps.js';
 
 export const VERSION = 1, KEY = 'takhta.nds';
-export const START = () => ({ v: VERSION, seed: 20261229, map: 'seri', x: 7, y: 9, dir: 'down', minute: 16 * 60 + 40, day: 1, gold: 12, bag: { ubat: 2 }, hp: { kau: 34, teo: 26 }, sp: { kau: 8, teo: 8 }, flags: {}, took: {}, log: ['arrive'], calm: 0, steps: 0, options: { sound: true, fast: false } });
+export const START = () => ({ v: VERSION, seed: 20261229, map: 'seri', x: 7, y: 9, dir: 'down', minute: 16 * 60 + 40, day: 1, gold: 12, bag: { ubat: 2 }, hp: { kau: 34, teo: 26 }, sp: { kau: 8, teo: 8 }, flags: {}, took: {}, log: ['arrive'], calm: 0, steps: 0, options: { sound: true, fast: false, saver: false } });
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 /** Why a save cannot be used, or '' when it can. */
 export function problem(s) { if (!obj(s)) return 'shape'; if (s.v !== VERSION) return 'version'; if (!MAPS[s.map] || !int(s.x, 0, 99) || !int(s.y, 0, 99) || !free(s.map, s.x, s.y)) return 'place'; if (!['up', 'down', 'left', 'right'].includes(s.dir)) return 'dir'; if (!int(s.minute, 0, 1439) || !int(s.day, 1, 9999) || !int(s.gold, 0, 1e7) || !int(s.seed, 0, 0x7fffffff) || !int(s.steps, 0, 1e9) || !int(s.calm, 0, 1e9)) return 'number'; for (const k of ['bag', 'hp', 'sp', 'flags', 'took', 'options']) if (!obj(s[k])) return k; for (const k in HERO) if (!int(s.hp[k], 0, HERO[k].hp) || !int(s.sp[k], 0, HERO[k].sp)) return 'hp'; if (!Object.values(s.bag).every(n => int(n, 0, 999)) || !Array.isArray(s.log) || !s.log.every(k => typeof k === 'string')) return 'bag'; return ''; }

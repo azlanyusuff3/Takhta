@@ -4,6 +4,16 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## One game, and a cooler phone (0.20.0)
+
+Azlan, 30 December 2026: the handheld game is the game now; take the first game and the 2D trial out of sight, but delete nothing. And his iPhone gets warm.
+
+- `index.html` is the handheld game; `nds.html` leads to it. The first game, `cuba` and `petak` rest in `arkib/` with their styles, code stays in `src/`, art and tests stay. Nothing links to them. Their saves on players' phones are not touched.
+- Offline copy: only what the game uses, 89 files and 2.9 MB instead of 226 and 9.6 MB. New versions are taken up on the title screen, or in Tetapan with *Semak versi baharu*.
+- Heat. Found: every picture was drawn on a canvas of full screen resolution, as often as the screen allowed; sound never went to rest; the whole art of the first game was loaded. Now the canvas holds only the small pixels and the browser enlarges it; 60 pictures a second while something moves, 30 standing, 12 in the menu; sound sleeps after four seconds; *Jimat bateri* in Tetapan caps all at 30.
+- Measured in Chromium at 390 x 844 x 3: main thread busy 27% to 6% standing, 22% to 8% walking by day, 26% to 9% at night. **The heat itself can only be judged on Azlan's iPhone.**
+- Tests: `npm test` and `npm run test:browser` (14 checks) are the game's; `npm run test:arkib` and `test:arkib:browser` the first game's. The latter stops at its offline check, which belonged to the old front page.
+
 ## Handheld game · pending list
 
 - Houses, trees and village things are still temporary; seven sheets asked for (N06 in [REQUESTS](art/nds/REQUESTS.md)). The game takes each as soon as it is imported and lights painted windows at night. `sacks`, `pot` and `bucket` still need places on the map.

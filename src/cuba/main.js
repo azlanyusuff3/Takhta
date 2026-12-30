@@ -53,7 +53,7 @@ const sheet = (...kids) => { $('sheet').hidden = false; $('sheet').replaceChildr
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) shut(); }); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 const heading = t => h('div', { className: 'row' }, h('h1', {}, t), h('button', { type: 'button', className: 'x', 'aria-label': 'Tutup', onclick: shut }, '×'));
 const life = (q, max) => h('div', { className: 'bar' }, h('i', { style: `transform:scaleX(${q / max})` }), h('span', {}, `${q}/${max}`));
-function crew() { sheet(heading('Geng kau'), h('div', { className: 'team' }, s.party.map(k => h('div', { className: 'mate' }, HEROES[k].name, life(s.hp[k], G.maxHp(k))))), h('p', { className: 'soft', style: 'margin-top:12px' }, `Bekal ${s.food}: satu dimakan setiap malam. Ubat ${s.potion}. Pedang tahap ${s.sword + 1}. Nama baik ${s.name}: ${G.rankOf(s)}.`), h('div', { className: 'picks' }, pick('Ke skrin utama', '', () => { shut(); title(); }), pick('Buka TAKHTA versi biasa', '', () => { location.href = './'; }))); }
+function crew() { sheet(heading('Geng kau'), h('div', { className: 'team' }, s.party.map(k => h('div', { className: 'mate' }, HEROES[k].name, life(s.hp[k], G.maxHp(k))))), h('p', { className: 'soft', style: 'margin-top:12px' }, `Bekal ${s.food}: satu dimakan setiap malam. Ubat ${s.potion}. Pedang tahap ${s.sword + 1}. Nama baik ${s.name}: ${G.rankOf(s)}.`), h('div', { className: 'picks' }, pick('Ke skrin utama', '', () => { shut(); title(); }), pick('Buka TAKHTA versi biasa', '', () => { location.href = 'arkib/'; }))); }
 
 // ---------- map
 function map() {

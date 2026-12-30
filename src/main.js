@@ -174,7 +174,7 @@ class Game {
   applyOptions() { const o = this.options; Object.assign(this.view.opt, { labels: o.labels, debug: o.debug, dpr: o.saver ? 1.25 : 2 }); this.view.resize(); this.wakeIfReady(); }
   wakeIfReady() { if (this.sim) this.wake(); }
   async serviceWorker() {
-    const sw = navigator.serviceWorker; if (!sw) return; const had = !!sw.controller; let reloading = false;
+    const sw = navigator.serviceWorker; if (!sw || location.pathname.includes('/arkib/')) return; const had = !!sw.controller; let reloading = false;
     const ask = () => { if (!sw.controller) return; const c = new MessageChannel(); c.port1.onmessage = e => { this.build = e.data; }; sw.controller.postMessage('version', [c.port2]); };
     sw.addEventListener('controllerchange', () => { if ((had || this.updating) && !reloading) { reloading = true; location.reload(); } else ask(); });
     try {

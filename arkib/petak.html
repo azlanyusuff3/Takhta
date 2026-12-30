@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a2f33">
+<title>TAKHTA petak (cubaan)</title>
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="arkib/cuba.css">
+<link rel="stylesheet" href="arkib/petak.css">
+<script>
+function oops(e) { var w = document.getElementById('wait'); if (window.started || !w) return; w.className = 'bad'; w.querySelector('p').textContent = 'Tak dapat mula: ' + ((e.reason && e.reason.message) || e.message || 'fail tak sampai'); w.querySelector('button').hidden = false; }
+setTimeout(function () { oops({ message: 'terlalu lama. Semak internet' }); }, 45000); addEventListener('error', oops); addEventListener('unhandledrejection', oops);
+</script>
+<script type="module" src="src/petak/main.js" onerror="oops({})"></script>
+</head>
+<body>
+<canvas id="stage" aria-label="Dunia permainan" role="img"></canvas>
+<div id="place" hidden></div>
+<div id="war" hidden></div>
+<div id="keys" hidden><div id="pad"><button data-d="up" aria-label="Atas">▲</button><button data-d="left" aria-label="Kiri">◀</button><button data-d="right" aria-label="Kanan">▶</button><button data-d="down" aria-label="Bawah">▼</button></div><div id="ab"><button id="menu" aria-label="Menu">☰</button><button id="b">B<small>lari</small></button><button id="a">A<small>tegur</small></button></div></div>
+<div id="talk" hidden aria-live="polite"></div>
+<main id="panel"></main>
+<div id="sheet" hidden></div>
+<div id="fade"></div>
+<div id="wait"><img src="assets/ui/logo.webp" alt="TAKHTA" width="720" height="387"><i><b></b></i><p>Sedang memuatkan gambar…</p><button type="button" hidden onclick="location.reload()">Cuba lagi</button></div>
+<noscript>TAKHTA perlukan JavaScript.</noscript>
+</body>
+</html>

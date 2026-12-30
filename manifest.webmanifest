@@ -1,7 +1,7 @@
 {
-  "id": "./", "name": "TAKHTA", "short_name": "Takhta", "description": "Offline fantasy life, adventure and kingdom simulation",
+  "id": "./", "name": "TAKHTA", "short_name": "Takhta", "description": "Pengembaraan fantasi di Kampung Seri. Main offline.",
   "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any",
-  "background_color": "#2f3157", "theme_color": "#3a2c22", "lang": "ms", "categories": ["games"],
+  "background_color": "#24301f", "theme_color": "#24301f", "lang": "ms", "categories": ["games"],
   "icons": [
     { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

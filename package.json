@@ -1,12 +1,14 @@
 {
   "name": "takhta",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "type": "module",
   "description": "TAKHTA: offline fantasy life, adventure and kingdom simulation",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node tools/build.mjs --check && node --test tests/*.test.js",
+    "test": "node tools/build.mjs --check && node --test tests/nds.test.js",
+    "test:arkib": "node --test tests/*.test.js",
+    "test:arkib:browser": "node tests/browser-arkib.mjs",
     "test:browser": "node tests/browser.mjs",
     "art": "node tools/art.mjs",
     "templates": "node tools/templates.mjs",

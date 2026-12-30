@@ -22,3 +22,5 @@ export const SHEETS = {
   'N06-big': { size: [1536, 1024], k: 4, cell: [128, 128], cols: 3, rows: ['one', 'two'], frames: [0, 1, 2], cells: { one: ['oak1', 'oak2', 'oak3'], two: ['oak4', 'well', 'cart'] }, feet: [64, 119], who: 'big', kind: 'things', min: 1500, colours: 90, status: 'requested' },
   'N06-props': { ...acts('props', 'things', 64, 4, [32, 60], { one: ['barrel', 'crate', 'sign', 'lamp'], two: ['bench', 'hay', 'rock1', 'rock2'], three: ['bush1', 'bush2', 'log', 'chest'], four: ['chestOpen', 'sacks', 'pot', 'bucket'] }), min: 120, colours: 110, status: 'requested' },
 };
+/** Pictures of the first game that are still in use here. Only these are loaded and kept for offline play. */
+export const BORROWED = ['oak_a', 'oak_b', 'bramble', 'rock_large', 'rock_small', 'barrel', 'crate', 'log', 'chest', 'chest_open', 'icon/potion_red', 'icon/bread', 'icon/gel'];

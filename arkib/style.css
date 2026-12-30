@@ -1,7 +1,7 @@
-@font-face{font-family:"Alegreya";font-weight:500;src:url(assets/fonts/alegreya-latin-500-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Alegreya";font-weight:700;src:url(assets/fonts/alegreya-latin-700-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(assets/fonts/alegreya-sans-latin-500-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(assets/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya";font-weight:500;src:url(../assets/fonts/alegreya-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya";font-weight:700;src:url(../assets/fonts/alegreya-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(../assets/fonts/alegreya-sans-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(../assets/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");font-display:swap}
 :root{--ink:#3a2c22;--soft:#6d5847;--paper:#fbf4e3;--edge:#d6c19a;--teal:#1f6f73;--gold:#e0a63c;--night:#2f3157;
   --t:max(12px,env(safe-area-inset-top));--r:max(12px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));--l:max(12px,env(safe-area-inset-left))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
