@@ -33,7 +33,7 @@ Azlan, 30 December 2026: the handheld game is the game now; take the first game 
 
 ## Handheld game · pending list
 
-- Still drawn in code: rooms and furniture, fence, bridge, crops, tall grass, hens, cat, crack, land behind a fight; bag icons are from the first game. ChatGPT's first N07 set repeated our stand-ins, so it was turned down and is **not** in the game (sources kept). Rooms are asked for again first (N07a in [REQUESTS](art/nds/REQUESTS.md)).
+- Still drawn in code: fence, crops, tall grass, hens, cat, land behind a fight; bag icons are from the first game (N07b in [REQUESTS](art/nds/REQUESTS.md)). 0.21.1: rooms, furniture, rugs, hearth, wooden bridge and the crack are painted (N07a, second delivery).
 - Temporary in chapter two: goblins (first game's picture made small), Salma (a 3D figure made small), Nessa in a fight (her walking sheet), the guardian (built from N06 stones), stone bridge (code). To be asked for as N08.
 - Next in the story: Rimba Lama. Kampung Embun stays shut behind fallen trees and says so.
 
