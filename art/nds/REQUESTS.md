@@ -9,7 +9,7 @@ ChatGPT paints, Claude cuts and places. Work through the requests **in order**. 
 | N03 | Maelis, Rosa, Mira, Oswin, Hilda, Borin, Bront, Edric, walking | `N03-<name>-walk.png`, 8 files | done, in the game |
 | N04 | Hero and Teo in battle | `N04-hero-battle.png`, `N04-teo-battle.png` | done, in the game |
 | N05 | The slimes: battle and field | `N05-slime-battle.png`, `N05-anak-battle.png`, `N05-slime-map.png` | done, in the game |
-| N06 | Five houses, trees, well, cart, village things | `N06-house-inn.png`, `-guild`, `-shop`, `-smith`, `-cottage`, `N06-big.png`, `N06-props.png` | **OPEN** |
+| N06 | Five houses, trees, well, cart, village things | `N06-house-inn.png`, `-guild`, `-shop`, `-smith`, `-cottage`, `N06-big.png`, `N06-props.png` | done, in the game |
 | N07 | Furniture indoors, ground | later | waits |
 
 All files go to `art/nds/source/`. Names in small letters.

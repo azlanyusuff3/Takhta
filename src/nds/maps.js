@@ -1,7 +1,7 @@
 // Handheld trial: the places. Each map is drawn with a few brushes on a grid of letters, so nobody counts columns by hand.
 /* . grass  , flowers  " tall grass  # tree  p path  q cobbles  ~ water  = planks  f fence  r rock  b bush  v field  s sign  l lamp  o barrel  c crate  h hay
-   n bench  i roots  e earth crack   indoors: W wall  _ floor  R rug  T table  t stool  B bed  K counter  S shelf  H hearth  P plant  M way out  N notice board */
-export const SOLID = new Set('#~frbsloch nieWTtBKSHPN'.replace(' ', ''));
+   n bench  i roots  e earth crack   indoors: W wall  _ floor  R rug  T table  t stool  B bed  K counter  S shelf  H hearth  P plant  M way out  k sacks  j flower pot  u bucket  N notice board */
+export const SOLID = new Set('#~frbsloch nieWTtBKSHPNkju'.replace(' ', ''));
 const brush = (w, h, c) => { const g = Array.from({ length: h }, () => Array(w).fill(c)), M = { g, w, h, set: (x, y, c) => { if (g[y]?.[x] !== undefined) g[y][x] = c; return M; }, box: (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) M.set(i, j, c); return M; }, disc: (cx, cy, r, c, k = 1) => { for (let j = 0; j < M.h; j++) for (let i = 0; i < M.w; i++) if (Math.hypot((i + .5 - cx) / k, j + .5 - cy) < r) M.set(i, j, c); return M; }, put: (c, ...l) => { for (const [x, y] of l) M.set(x, y, c); return M; }, rows: () => g.map(r => r.join('')) }; return M; };
 /** Trees around the edge, thicker in places. */
 const wood = (M, seed, keep = () => false) => { for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) { const d = Math.min(x, y, M.w - 1 - x, M.h - 1 - y), n = Math.abs(Math.sin(x * 12.9 + y * 78.2 + seed) * 43758.5) % 1; if (!keep(x, y) && (d < 2 || d === 2 && n < .42)) M.set(x, y, '#'); } return M; };
@@ -10,7 +10,7 @@ function seri() {
   const M = wood(brush(30, 28, '.'), 3, (x, y) => x > 22 || y > 24 && (x === 14 || x === 15));
   M.box(25, 0, 3, 28, '~').put('~', [24, 0], [24, 1], [24, 2], [24, 8], [24, 9], [24, 19], [24, 20], [24, 21], [28, 5], [28, 6], [28, 22], [28, 23]).box(28, 0, 2, 5, '#').box(28, 7, 2, 5, '#').box(29, 5, 1, 2, '#').box(28, 15, 2, 7, '#').box(29, 22, 1, 2, '#').box(28, 24, 2, 4, '#');
   M.disc(14.5, 12.5, 4.1, 'q').box(14, 16, 2, 12, 'p').box(18, 13, 7, 2, 'p').box(25, 13, 3, 2, '=').box(28, 13, 2, 2, 'p').box(7, 8, 1, 4, 'p').box(7, 11, 5, 2, 'p').box(18, 7, 1, 4, 'p').box(16, 9, 3, 1, 'p').box(6, 17, 1, 2, 'p').box(6, 18, 8, 1, 'p').box(20, 22, 1, 2, 'p').box(16, 23, 5, 1, 'p').box(5, 24, 1, 1, 'p').box(5, 25, 9, 1, 'p');
-  M.put('s', [13, 25], [16, 8]).put('l', [10, 9], [19, 9], [10, 16], [19, 16], [13, 21]).put('n', [12, 9], [17, 15]).put('b', [3, 8], [11, 5], [12, 6], [13, 7], [22, 7], [9, 14], [21, 17], [10, 24], [22, 12]).put('o', [3, 7], [11, 7], [10, 17], [16, 21], [23, 22]).put('c', [3, 17], [23, 21], [22, 22]).put('h', [9, 21], [9, 22]);
+  M.put('s', [13, 25], [16, 8]).put('l', [10, 9], [19, 9], [10, 16], [19, 16], [13, 21]).put('n', [12, 9], [17, 15]).put('b', [3, 8], [11, 5], [12, 6], [13, 7], [22, 7], [9, 14], [21, 17], [10, 24], [22, 12]).put('o', [3, 7], [11, 7], [10, 17], [16, 21], [23, 22]).put('c', [3, 17], [23, 21], [22, 22]).put('h', [9, 21], [9, 22]).put('k', [9, 16]).put('j', [6, 8], [8, 8], [17, 7], [19, 7]).put('u', [16, 12]);
   M.box(10, 20, 3, 4, 'v').put('f', [9, 19], [10, 19], [11, 19], [12, 19], [13, 19]).put(',', [4, 9], [5, 9], [9, 9], [9, 8], [20, 8], [21, 8], [22, 9], [3, 12], [4, 12], [3, 13], [21, 15], [22, 16], [17, 20], [16, 18], [12, 17], [8, 15], [19, 11], [20, 11], [3, 22], [12, 7]).put('"', [22, 18], [23, 18], [23, 17], [22, 10], [23, 10], [23, 11], [3, 14], [17, 25], [18, 25], [18, 24], [22, 24], [23, 25]).put('r', [23, 15], [23, 12], [23, 5]).put('#', [12, 4], [22, 2], [22, 3], [10, 14]);
   return M.rows();
 }

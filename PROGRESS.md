@@ -6,6 +6,8 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 ## One game, and a cooler phone (0.20.0)
 
+0.20.1: ChatGPT's village (N06: five houses, trees, well, cart, sixteen things) passed every check and is in the game; painted windows light up at night; flower pots, flour sacks and a bucket placed in Seri.
+
 Azlan, 30 December 2026: the handheld game is the game now; take the first game and the 2D trial out of sight, but delete nothing. And his iPhone gets warm.
 
 - `index.html` is the handheld game; `nds.html` leads to it. The first game, `cuba` and `petak` rest in `arkib/` with their styles, code stays in `src/`, art and tests stay. Nothing links to them. Their saves on players' phones are not touched.
@@ -16,8 +18,7 @@ Azlan, 30 December 2026: the handheld game is the game now; take the first game 
 
 ## Handheld game · pending list
 
-- Houses, trees and village things are still temporary; seven sheets asked for (N06 in [REQUESTS](art/nds/REQUESTS.md)). The game takes each as soon as it is imported and lights painted windows at night. `sacks`, `pot` and `bucket` still need places on the map.
-- Furniture and ground (N07) after that.
+- Furniture indoors and the ground are still drawn in code (N07).
 
 ## Handheld game, M1 · played by Azlan (0.17.1)
 

@@ -57,7 +57,7 @@ async function through(e) { lock++; held = []; route = null; play('door'); $('fa
 async function scene(f, ...a) { if (lock) return; lock++; held = []; route = null; try { while (me?.go) await nap(16); await f(api, ...a); } finally { lock--; if (mode === 'walk') { travel(); write(); } } }
 
 // ---------- looking at things
-const FEEL = { S: 'shelf', H: 'hearth', o: 'barrel', c: 'barrel', n: 'bench', h: 'hay', l: 'lamp', P: 'plant', T: 'table', '~': 'water', v: 'field', i: 'roots' };
+const FEEL = { S: 'shelf', H: 'hearth', o: 'barrel', c: 'barrel', n: 'bench', h: 'hay', l: 'lamp', P: 'plant', T: 'table', '~': 'water', v: 'field', i: 'roots', k: 'sacks', j: 'pot', u: 'bucket' };
 /** What lies in front: a person, a thing with words, or nothing. */
 function ahead(x = me.x + D[me.dir][0], y = me.y + D[me.dir][1]) {
   const t = tile(s.map, x, y), far = t === 'K' ? who(x + D[me.dir][0], y + D[me.dir][1]) : null, p = who(x, y) || (far && PEOPLE[far.id].over ? far : null); if (p) return () => scene(async q => { const was = p.dir; p.dir = BACK[me.dir]; await (TALK[p.id] || TALK.other)(q, p.id); if (!p.gone) p.dir = was; }); if (mate && on(mate, x, y)) return () => scene(async q => { mate.dir = BACK[me.dir]; await TALK.mate(q); }); if (slime && slime.x === x && slime.y === y) return () => { s.calm = 0; meet(); };

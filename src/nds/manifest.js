@@ -6,7 +6,7 @@ const acts = (who, kind, side, k, feet, cells) => ({ size: [1024, 1024], k, cell
 const BLOB = { rest: ['idle1', 'idle2', 'hurt', 'calm'], leap: ['crouch', 'stretch', 'air', 'land'], shiver: ['shiver1', 'shiver2', 'lookBack', 'sink'] };
 const MAN = { rest: ['idle1', 'idle2', 'guard', 'hurt'], attack: ['attack1', 'attack2', 'attack3', 'attack4'], skill: ['skill1', 'skill2', 'skill3', 'skill4'], end: ['weak', 'down', 'win1', 'win2'] };
 /** One house, alone in the middle of its sheet, its lowest row on the feet line. box: width and height in art pixels; the picture must stay inside. */
-const home = (who, ...box) => ({ size: [1536, 1024], k: 4, cell: [384, 256], cols: 1, rows: ['house'], frames: [who], feet: [192, 239], who, kind: 'house', box, colours: 90, status: 'requested' });
+const home = (who, ...box) => ({ size: [1536, 1024], k: 4, cell: [384, 256], cols: 1, rows: ['house'], frames: [who], feet: [192, 239], who, kind: 'house', box, colours: 90, status: 'in game' });
 /** The colours that mean window glass: by day as they are, at night the game lights them. */
 export const GLASS = { '#8ec7cc': '#ffd76e', '#d4eeea': '#fff3bd' };
 export const SHEETS = {
@@ -19,8 +19,8 @@ export const SHEETS = {
   'N05-anak-battle': acts('anak', 'battle', 32, 8, [16, 29], { ...BLOB, spit: ['inhale', 'puff', 'spit', 'settle'] }),
   'N05-slime-map': acts('slime', 'map', 32, 8, [16, 29], Object.fromEntries(['down', 'left', 'right', 'up'].map(d => [d, ['idle1', 'idle2', 'air', 'land']]))),
   'N06-house-inn': home('inn', 240, 168), 'N06-house-guild': home('guild', 272, 172), 'N06-house-shop': home('shop', 176, 146), 'N06-house-smith': home('smith', 208, 150), 'N06-house-cottage': home('cottage', 176, 144),
-  'N06-big': { size: [1536, 1024], k: 4, cell: [128, 128], cols: 3, rows: ['one', 'two'], frames: [0, 1, 2], cells: { one: ['oak1', 'oak2', 'oak3'], two: ['oak4', 'well', 'cart'] }, feet: [64, 119], who: 'big', kind: 'things', min: 1500, colours: 90, status: 'requested' },
-  'N06-props': { ...acts('props', 'things', 64, 4, [32, 60], { one: ['barrel', 'crate', 'sign', 'lamp'], two: ['bench', 'hay', 'rock1', 'rock2'], three: ['bush1', 'bush2', 'log', 'chest'], four: ['chestOpen', 'sacks', 'pot', 'bucket'] }), min: 120, colours: 110, status: 'requested' },
+  'N06-big': { size: [1536, 1024], k: 4, cell: [128, 128], cols: 3, rows: ['one', 'two'], frames: [0, 1, 2], cells: { one: ['oak1', 'oak2', 'oak3'], two: ['oak4', 'well', 'cart'] }, feet: [64, 119], who: 'big', kind: 'things', min: 1500, colours: 90, status: 'in game' },
+  'N06-props': { ...acts('props', 'things', 64, 4, [32, 60], { one: ['barrel', 'crate', 'sign', 'lamp'], two: ['bench', 'hay', 'rock1', 'rock2'], three: ['bush1', 'bush2', 'log', 'chest'], four: ['chestOpen', 'sacks', 'pot', 'bucket'] }), min: 120, colours: 110, status: 'in game' },
 };
 /** Pictures of the first game that are still in use here. Only these are loaded and kept for offline play. */
 export const BORROWED = ['oak_a', 'oak_b', 'bramble', 'rock_large', 'rock_small', 'barrel', 'crate', 'log', 'chest', 'chest_open', 'icon/potion_red', 'icon/bread', 'icon/gel'];
