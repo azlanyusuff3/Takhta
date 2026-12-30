@@ -6,6 +6,8 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 ## One game, and a cooler phone (0.20.0)
 
+0.20.2: the trees behind a fight are the new oaks.
+
 0.20.1: ChatGPT's village (N06: five houses, trees, well, cart, sixteen things) passed every check and is in the game; painted windows light up at night; flower pots, flour sacks and a bucket placed in Seri.
 
 Azlan, 30 December 2026: the handheld game is the game now; take the first game and the 2D trial out of sight, but delete nothing. And his iPhone gets warm.
@@ -18,7 +20,8 @@ Azlan, 30 December 2026: the handheld game is the game now; take the first game 
 
 ## Handheld game · pending list
 
-- Furniture indoors and the ground are still drawn in code (N07).
+- Still drawn in code: rooms and furniture, fence, bridge, crops, tall grass, hens, cat, crack, land behind a fight; bag icons are from the first game. Six sheets are asked for (N07 in [REQUESTS](art/nds/REQUESTS.md)); the game takes each as soon as it is imported (tried with stand-ins). Ground, water and paths stay in code for now: they fit.
+- Then the story goes on to Jambatan Batu.
 
 ## Handheld game, M1 · played by Azlan (0.17.1)
 

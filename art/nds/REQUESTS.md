@@ -10,7 +10,7 @@ ChatGPT paints, Claude cuts and places. Work through the requests **in order**. 
 | N04 | Hero and Teo in battle | `N04-hero-battle.png`, `N04-teo-battle.png` | done, in the game |
 | N05 | The slimes: battle and field | `N05-slime-battle.png`, `N05-anak-battle.png`, `N05-slime-map.png` | done, in the game |
 | N06 | Five houses, trees, well, cart, village things | `N06-house-inn.png`, `-guild`, `-shop`, `-smith`, `-cottage`, `N06-big.png`, `N06-props.png` | done, in the game |
-| N07 | Furniture indoors, ground | later | waits |
+| N07 | Rooms, furniture, garden and animals, battle background, bag icons | `N07-tiles.png`, `-furniture`, `-big`, `-yard`, `-battle-field`, `-icons` | **OPEN** |
 
 All files go to `art/nds/source/`. Names in small letters.
 
@@ -174,5 +174,72 @@ Feet line: last filled row 60, middle x = 32. Sizes are width x height in art pi
 | 4 | **chestOpen** the same, open and empty 28 x 30 | **sacks** two flour sacks 30 x 24 | **pot** clay pot with flowers 20 x 26 | **bucket** wooden, with water 18 x 18 |
 
 Deliver in this order and look at each beside the hero: inn, N06-props, N06-big, guild, shop, smith, cottage. Commit: `Add N06 village sheets`.
+
+## N07 · Indoors, garden, fight and bag
+
+Whatever is still drawn in code. `N07-before.png` shows it in the game: next to the painted houses the rooms look poor. **Whoever steps through the inn's painted door should feel the same house inside**: dark timber, cream plaster, warm lamp light, much used wood. Same outline and light as N06, a little calmer than the people. Sizes are width x height in art pixels. Up to 100 colours in a sheet.
+
+### N07-tiles: 1024 x 1024, 4 x 4 cells of 256 x 256, one art pixel = 8 x 8, a cell = 32 x 32
+
+**No transparency: every cell is filled to its very edge.** The dashed box means nothing here. Tiles stand side by side, so left and right edges must join, floors also above and below, in any order.
+
+| Row | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 1 | **floor1** worn boards lying across | **floor2** other joints and nails | **floor3** a knot, a scratch | **mat** the same floor with a red door mat, small arrow down |
+| 2 | **guildWall** cream plaster above, teal wainscot in the lowest 11 rows, dark beam in the top 4 | **guildPost** the same with a timber post in the middle | **guildWindow** with a small window | **guildDecor** with a small crest or sword |
+| 3 | **innWall** the same build, brick red wainscot | **innPost** | **innWindow** | **innDecor** dried herbs or a pan |
+| 4 | **kedaiWall** the same build, plum wainscot | **kedaiPost** | **kedaiWindow** | **kedaiDecor** price board without letters, or hanging onions |
+
+Beam and wainscot sit at the same height in all twelve walls.
+
+### N07-furniture: 1024 x 1024, 4 x 4 cells of 256 x 256, one art pixel = 4 x 4, a cell = 64 x 64, transparent
+
+Lowest filled row 60, middle x = 32. The dashed box marks one floor tile (x 16 to 47).
+
+| Row | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 1 | **shelfBooks** 32 x 50 | **shelfGoods1** jars, cloth, bread 32 x 50 | **shelfGoods2** tools, bottles, baskets 32 x 50 | **cupboard** plates and mugs 32 x 50 |
+| 2 | **board** wide notice board on two posts, papers without letters 60 x 42 | **counterLeft** 32 x 38 | **counterMid** 32 x 38 | **counterRight** 32 x 38 |
+| 3 | **stool** 18 x 18 | **plant** leafy, clay pot 24 x 34 | **bedGreen** seen from the foot end, green blanket 28 x 52 | **bedRed** red blanket 28 x 52 |
+| 4 | **paper** with ink pot 14 x 9 | **cup** mug 8 x 10 | **books** two lying 14 x 9 | **bottle** 6 x 13 |
+
+The three counters fill x 16 to 47 **exactly**, without a gap, and join: left, any number of mid, right. Their top is 10 rows deep and empty; row 4 is put on it by the game.
+
+### N07-big: 1536 x 1024, 3 x 2 cells of 512 x 512, one art pixel = 4 x 4, a cell = 128 x 128, transparent
+
+Lowest filled row 119, middle x = 64.
+
+| Row | 1 | 2 | 3 |
+|---|---|---|---|
+| 1 | **rugGuild** lying flat, teal with a gold compass star **exactly 96 x 64** | **rugShop** plum with gold edge **exactly 64 x 32** | **bridge** seen from above, wooden, boards upright, path runs left to right, a rail with posts along the upper and the lower edge **96 wide exactly**, 76 high |
+| 2 | **hearth** stone fireplace with mantel, dark empty opening 34 x 22 in the middle that begins 5 rows above the bottom; no fire, the game lights it **64 wide exactly**, 58 high | **table** long, worn, a mug and a plate 60 x 34 | **crack** in the earth, the story begins here: jagged, black inside, embers glowing orange deep down, scorched broken edges, no grass 60 x 28 |
+
+### N07-yard: 1024 x 1024, like N07-furniture
+
+| Row | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 1 | **fenceLeft** post in the middle, two rails going to x = 47 exactly | **fenceMid** post, rails from x 16 to 47 exactly | **fenceRight** post, rails from x 16 to the post. All 24 high, rails at the same height | **crop1** two small carrot plants, no soil 26 x 14 |
+| 2 | **crop2** two bigger plants, orange showing 26 x 18 | **crop3** two different ones 26 x 18 | **grass1** a row of tall grass, uneven tips, base unbroken 36 x 19 | **grass2** another, with seed heads 36 x 19 |
+| 3 | **henWhite1** facing right, 18 x 17 | **henWhite2** the other foot forward | **henBrown1** | **henBrown2** |
+| 4 | **cat1** grey, sitting, facing right 24 x 18 | **cat2** the same, tail up | **henWhitePeck** beak to the ground | **henBrownPeck** |
+
+### N07-battle-field: 1024 x 1536, one whole picture, one art pixel = 4 x 4 (256 x 384), no transparency
+
+- Horizon on row 160 (dashed line): above it late afternoon sky, soft clouds, far hills, **the oaks of N06 as a calm row of trees**; below it 224 rows of meadow.
+- The very top row is one flat colour, because the game carries the sky on. The lowest 48 rows are plain grass that may repeat downwards.
+- Fighters stand between rows 190 and 330 on the left and right. Keep that part quiet: short grass, a few pale tufts, no stones, flowers only at the edges. A phone shows only the middle 195 columns.
+
+### N07-icons: 1024 x 1024, 4 x 4 cells of 256 x 256, one art pixel = 8 x 8, a cell = 32 x 32, transparent
+
+Each thing alone, about 24 x 24, centred, 2 pixels free on every side; no feet line needed.
+
+| Row | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 1 | **ubat** red potion | **roti** loaf | **gel** blue-green slime jelly | **coin** bronze and gold |
+| 2 | **bell** the hero's small old bronze bell | **splinter** of dark bronze, faint glow | **key** old iron | **letter** sealed with wax |
+| 3 | **herb** bundle | **fish** | **torch** unlit | **rope** coil |
+| 4 | **ore** lump | **badge** of the guild, teal and gold star | **map** rolled out | **blueUbat** blue potion |
+
+Order: tiles, furniture, big, battle-field, yard, icons. After the first three put them together once as a room with the hero in it and look whether it is one house. Commit: `Add N07 rooms and field sheets`.
 
 **Afterwards Claude** runs `npm run nds:art`. It checks size, damage, transparency, flat blocks, colours, feet and sides, shrinks the sheet and puts it in the game. A person without a sheet keeps the temporary picture, so sheets may come a few at a time. The original stays as it is.

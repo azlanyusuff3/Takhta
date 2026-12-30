@@ -22,5 +22,16 @@ export const SHEETS = {
   'N06-big': { size: [1536, 1024], k: 4, cell: [128, 128], cols: 3, rows: ['one', 'two'], frames: [0, 1, 2], cells: { one: ['oak1', 'oak2', 'oak3'], two: ['oak4', 'well', 'cart'] }, feet: [64, 119], who: 'big', kind: 'things', min: 1500, colours: 90, status: 'in game' },
   'N06-props': { ...acts('props', 'things', 64, 4, [32, 60], { one: ['barrel', 'crate', 'sign', 'lamp'], two: ['bench', 'hay', 'rock1', 'rock2'], three: ['bush1', 'bush2', 'log', 'chest'], four: ['chestOpen', 'sacks', 'pot', 'bucket'] }), min: 120, colours: 110, status: 'in game' },
 };
+const cells4 = (who, side, k, feet, cells, more) => ({ ...acts(who, 'things', side, k, feet, cells), min: 40, colours: 130, status: 'requested', ...more });
+Object.assign(SHEETS, {
+  // whole tiles without any transparency
+  'N07-tiles': cells4('tiles', 32, 8, [16, 31], { floor: ['floor1', 'floor2', 'floor3', 'mat'], guild: ['guildWall', 'guildPost', 'guildWindow', 'guildDecor'], inn: ['innWall', 'innPost', 'innWindow', 'innDecor'], shop: ['kedaiWall', 'kedaiPost', 'kedaiWindow', 'kedaiDecor'] }, { opaque: true }),
+  'N07-furniture': cells4('furniture', 64, 4, [32, 60], { one: ['shelfBooks', 'shelfGoods1', 'shelfGoods2', 'cupboard'], two: ['board', 'counterLeft', 'counterMid', 'counterRight'], three: ['stool', 'plant', 'bedGreen', 'bedRed'], four: ['paper', 'cup', 'books', 'bottle'] }, { box: [32, 60] }),
+  'N07-big': { size: [1536, 1024], k: 4, cell: [128, 128], cols: 3, rows: ['one', 'two'], frames: [0, 1, 2], cells: { one: ['rugGuild', 'rugShop', 'bridge'], two: ['hearth', 'table', 'crack'] }, feet: [64, 119], who: 'big7', kind: 'things', min: 600, colours: 130, status: 'requested' },
+  'N07-yard': cells4('yard', 64, 4, [32, 60], { one: ['fenceLeft', 'fenceMid', 'fenceRight', 'crop1'], two: ['crop2', 'crop3', 'grass1', 'grass2'], three: ['henWhite1', 'henWhite2', 'henBrown1', 'henBrown2'], four: ['cat1', 'cat2', 'henWhitePeck', 'henBrownPeck'] }, { box: [32, 60] }),
+  // the land behind a fight: horizon is the first row of ground
+  'N07-battle-field': { size: [1024, 1536], k: 4, cell: [256, 384], cols: 1, rows: ['field'], frames: ['field'], feet: [128, 383], horizon: 160, who: 'field', kind: 'scene', opaque: true, colours: 130, status: 'requested' },
+  'N07-icons': cells4('icons', 32, 8, [16, 29], { one: ['ubat', 'roti', 'gel', 'coin'], two: ['bell', 'splinter', 'key', 'letter'], three: ['herb', 'fish', 'torch', 'rope'], four: ['ore', 'badge', 'map', 'blueUbat'] }, { free: true }),
+});
 /** Pictures of the first game that are still in use here. Only these are loaded and kept for offline play. */
 export const BORROWED = ['oak_a', 'oak_b', 'bramble', 'rock_large', 'rock_small', 'barrel', 'crate', 'log', 'chest', 'chest_open', 'icon/potion_red', 'icon/bread', 'icon/gel'];
