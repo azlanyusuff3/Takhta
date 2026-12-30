@@ -33,5 +33,8 @@ Object.assign(SHEETS, {
   'N07-battle-field': { size: [1024, 1536], k: 4, cell: [256, 384], cols: 1, rows: ['field'], frames: ['field'], feet: [128, 383], horizon: 160, who: 'field', kind: 'scene', opaque: true, colours: 130, status: 'requested' },
   'N07-icons': cells4('icons', 32, 8, [16, 29], { one: ['ubat', 'roti', 'gel', 'coin'], two: ['bell', 'splinter', 'key', 'letter'], three: ['herb', 'fish', 'torch', 'rope'], four: ['ore', 'badge', 'map', 'blueUbat'] }, { free: true }),
 });
+for (const k in SHEETS) if (k.startsWith('N07')) SHEETS[k].blank = true; // guides show only place and size, so nobody paints over our stand-ins
+/** Bag pictures from the first game, until N07-icons is painted. */
+export const BAG_ICON = { ubat: 'icon/potion_red', roti: 'icon/bread', gel: 'icon/gel', madu: 'icon/tonic', bijih: 'icon/iron_ore', serpih: 'icon/shard' };
 /** Pictures of the first game that are still in use here. Only these are loaded and kept for offline play. */
-export const BORROWED = ['oak_a', 'oak_b', 'bramble', 'rock_large', 'rock_small', 'barrel', 'crate', 'log', 'chest', 'chest_open', 'icon/potion_red', 'icon/bread', 'icon/gel'];
+export const BORROWED = ['oak_a', 'oak_b', 'bramble', 'rock_large', 'rock_small', 'barrel', 'crate', 'log', 'chest', 'chest_open', 'icon/potion_red', 'icon/bread', 'icon/gel', 'goblin_f0', 'goblin_f1', 'goblin_f2', 'goblin_b0', ...Object.values(BAG_ICON)];

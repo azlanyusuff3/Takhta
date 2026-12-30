@@ -4,6 +4,19 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## Chapter two: Jambatan Batu (0.21.0)
+
+Starts once chapter one is done and the hero has slept until morning at Rosa's.
+
+- Nessa joins: heals everybody in a fight. Two friends now walk behind the hero. Older saves gain her by themselves.
+- New place east of Seri: river, stone bridge, tracks into the thicket, broken wall, stranded cart. Before the chapter Bront sends you back.
+- The stone on the bridge shakes the party back; tracks lead to two hungry goblins. **Bread** (one loaf, from Mira) makes friends and brings a present; **a fight** also gets the wheel back; or leave and return. Either way they tell how to stand up to the guardian.
+- Penjaga Batu shows a blow on everybody one turn ahead: guard then. He is put to sleep, not killed, and leaves a bronze splinter.
+- Reasons to return: hidden ore, with which Borin sharpens the sword (+2); Salma's honey in Mira's shop; new words from nearly everybody. The guild pays once and raises the rank to E. The splinter points to Rimba Lama.
+- Checked: 600 played fights (careful party wins all), saves, story places, six browser checks by touch, no real phone.
+
+Azlan, 30 December 2026: the iPhone no longer gets warm.
+
 ## One game, and a cooler phone (0.20.0)
 
 0.20.2: the trees behind a fight are the new oaks.
@@ -20,8 +33,9 @@ Azlan, 30 December 2026: the handheld game is the game now; take the first game 
 
 ## Handheld game · pending list
 
-- Still drawn in code: rooms and furniture, fence, bridge, crops, tall grass, hens, cat, crack, land behind a fight; bag icons are from the first game. Six sheets are asked for (N07 in [REQUESTS](art/nds/REQUESTS.md)); the game takes each as soon as it is imported (tried with stand-ins). Ground, water and paths stay in code for now: they fit.
-- Then the story goes on to Jambatan Batu.
+- Still drawn in code: rooms and furniture, fence, bridge, crops, tall grass, hens, cat, crack, land behind a fight; bag icons are from the first game. ChatGPT's first N07 set repeated our stand-ins, so it was turned down and is **not** in the game (sources kept). Rooms are asked for again first (N07a in [REQUESTS](art/nds/REQUESTS.md)).
+- Temporary in chapter two: goblins (first game's picture made small), Salma (a 3D figure made small), Nessa in a fight (her walking sheet), the guardian (built from N06 stones), stone bridge (code). To be asked for as N08.
+- Next in the story: Rimba Lama. Kampung Embun stays shut behind fallen trees and says so.
 
 ## Handheld game, M1 · played by Azlan (0.17.1)
 

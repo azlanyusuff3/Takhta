@@ -10,7 +10,9 @@ ChatGPT paints, Claude cuts and places. Work through the requests **in order**. 
 | N04 | Hero and Teo in battle | `N04-hero-battle.png`, `N04-teo-battle.png` | done, in the game |
 | N05 | The slimes: battle and field | `N05-slime-battle.png`, `N05-anak-battle.png`, `N05-slime-map.png` | done, in the game |
 | N06 | Five houses, trees, well, cart, village things | `N06-house-inn.png`, `-guild`, `-shop`, `-smith`, `-cottage`, `N06-big.png`, `N06-props.png` | done, in the game |
-| N07 | Rooms, furniture, garden and animals, battle background, bag icons | `N07-tiles.png`, `-furniture`, `-big`, `-yard`, `-battle-field`, `-icons` | **OPEN** |
+| N07a | Rooms: furniture, big things, tiles | `N07-furniture.png`, `N07-big.png`, `N07-tiles.png` | **OPEN, paint again** |
+| N07b | Garden and animals, land behind a fight, bag icons | `N07-yard.png`, `N07-battle-field.png`, `N07-icons.png` | turned down, waits for N07a |
+| N08 | Nessa in battle, goblins, Salma, the guardian of the bridge | later | waits for N07 |
 
 All files go to `art/nds/source/`. Names in small letters.
 
@@ -178,6 +180,12 @@ Deliver in this order and look at each beside the hero: inn, N06-props, N06-big,
 ## N07 · Indoors, garden, fight and bag
 
 Whatever is still drawn in code. `N07-before.png` shows it in the game: next to the painted houses the rooms look poor. **Whoever steps through the inn's painted door should feel the same house inside**: dark timber, cream plaster, warm lamp light, much used wood. Same outline and light as N06, a little calmer than the people. Sizes are width x height in art pixels. Up to 100 colours in a sheet.
+
+**The first delivery was turned down (30 December 2026).** Furniture, garden and big things were 97 to 100% our own temporary pictures from the old guides, with rectangles laid over them; the icons were plain squares. That is not painting. What is wanted is work of the standard of **N06-house-inn and N06-props**: every plank, jar, stone and blanket drawn with grain, wear, three tones, light from the upper left.
+
+- The guides now hold only frames and lines. Start from an empty canvas. Never paste, trace or recolour anything out of `templates/`.
+- Paint **one file, compare it with N06-props.png side by side, improve it, then go on**. Three files in this round, not six.
+- A shelf that is only rows of coloured rectangles, a flat rug or a wall in plain bands will be turned down again.
 
 ### N07-tiles: 1024 x 1024, 4 x 4 cells of 256 x 256, one art pixel = 8 x 8, a cell = 32 x 32
 
