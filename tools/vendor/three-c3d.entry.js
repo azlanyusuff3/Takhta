@@ -1,0 +1,3 @@
+export { WebGLRenderer, Scene, OrthographicCamera, PerspectiveCamera, Group, Object3D, Bone, Skeleton, Mesh, SkinnedMesh, BufferGeometry, BoxGeometry, CylinderGeometry, CircleGeometry, BufferAttribute, Float32BufferAttribute, MeshBasicMaterial, MeshLambertMaterial, CanvasTexture, HemisphereLight, DirectionalLight, AnimationMixer, AnimationClip, LoopOnce, LoopRepeat, Vector3, Quaternion, Matrix4, Box3, Color, DoubleSide, SRGBColorSpace, NoToneMapping, LinearMipmapLinearFilter, REVISION } from 'three';
+export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';

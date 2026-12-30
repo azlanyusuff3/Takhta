@@ -4,6 +4,10 @@ Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `test
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
 
+## Prototype: 3D hero (0.22.0, branch prototype-3d-character, not merged)
+
+Azlan's ComfyUI hero in place of the painted one, off by default (Tetapan > Watak hero), with a test page `uji3d.html`. World, people, fights and saves unchanged. Everything in [docs/PROTOTYPE_3D.md](docs/PROTOTYPE_3D.md). To decide: does he suit the village, and does the iPhone stay cool.
+
 ## Chapter two: Jambatan Batu (0.21.0)
 
 Starts once chapter one is done and the hero has slept until morning at Rosa's.
