@@ -15,10 +15,12 @@ const kept = new Map(), keep = (k, f) => { let v = kept.get(k); if (!v) { v = ta
 /** The painted look: the same pictures drawn smoothly at three times the size (tools/lukisan), found by the name of the small one. Whatever has none is shown as it is. */
 const fine = { on: true, at: {}, big: {} };
 export async function loadFine() { try { const { FINE } = await import('./fine.js'), own = await Promise.all(FINE.files.map(async f => { const i = new Image(); i.src = new URL(`../../assets/halus/${f}`, import.meta.url).href; await i.decode(); return i; })); for (const k in FINE.at) { const [n, x, y, w, h] = FINE.at[k]; fine.at[k] = [own[n], x, y, w, h]; } fine.lands = FINE.lands; } catch (e) { fine.at = {}; console.warn('Painted look not loaded', e); } }
+/** Another picture in place of a kept one: [image, x, y, w, h]. */
+export const paint = (key, q) => { over[key] = q; }, over = {};
 export const look = on => { fine.on = on; }, isFine = () => fine.on && !!fine.lands;
 /** Whole grounds are large, so only the one in use is kept open. */
 async function land(key) { if (fine.big.key === key || !fine.lands?.includes(key)) return; fine.big = { key }; const i = new Image(); i.src = new URL(`../../assets/halus/${key}.webp`, import.meta.url).href; try { await i.decode(); if (fine.big.key === key) fine.big.i = i; } catch { } }
-const fineOf = c => !fine.on || !c.key ? null : fine.big.i && fine.big.key === c.key ? [fine.big.i, 0, 0, fine.big.i.naturalWidth, fine.big.i.naturalHeight] : fine.at[c.key] || null;
+const fineOf = c => c.key && over[c.key] ? over[c.key] : !fine.on || !c.key ? null : fine.big.i && fine.big.key === c.key ? [fine.big.i, 0, 0, fine.big.i.naturalWidth, fine.big.i.naturalHeight] : fine.at[c.key] || null;
 /** Draws a small picture at x, y, in its painted form where there is one. */
 export const draw = (g, c, x, y) => { const q = fineOf(c); if (q) g.drawImage(q[0], q[1], q[2], q[3], q[4], x, y, c.width, c.height); else g.drawImage(c, x, y); };
 /** A copy for the page, sharp on a phone. */

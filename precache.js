@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "1302665a9bb9",
+ "version": "5605492283f4",
  "files": [
   "./",
   "assets/art/goblin.webp",
@@ -24,16 +24,11 @@ self.TAKHTA_PRECACHE = {
   "assets/halus/lukisan-3.webp",
   "assets/halus/lukisan-4.webp",
   "assets/halus/penjaga.webp",
-  "assets/halus/tanah-guild.webp",
-  "assets/halus/tanah-inn.webp",
-  "assets/halus/tanah-jambatan.webp",
-  "assets/halus/tanah-kedai.webp",
-  "assets/halus/tanah-padang.webp",
-  "assets/halus/tanah-seri.webp",
   "assets/icons/icon-180.png",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
   "assets/iso/benda.webp",
+  "assets/iso/lawan.webp",
   "assets/iso/orang-borin.webp",
   "assets/iso/orang-bront.webp",
   "assets/iso/orang-edric.webp",

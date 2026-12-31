@@ -1,5 +1,7 @@
 # Art requests · handheld game (`nds.html`)
 
+> **Closed on 31 December 2026.** Azlan chose the painted isometric look. Do not paint anything from this file; new requests are in [art/lukis/PERMINTAAN.md](../lukis/PERMINTAAN.md).
+
 ChatGPT paints, Claude cuts and places. Work through the requests **in order**. Only a request marked **OPEN** should be painted now. Azlan approved the hero's style on 30 December 2026: **`art/nds/source/N01-hero-walk.png` is now the model for everybody.**
 
 | ID | What | File to deliver | Status |

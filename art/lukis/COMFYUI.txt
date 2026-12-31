@@ -1,0 +1,14 @@
+nama batch: gaya-baru        jenis: watak        Run: 16 (8 gambar x 2 versi)
+
+GAYA (ganti isi kotak gaya):
+soft gouache anime RPG character art, thin dark brown outline, muted warm colors, painted cloth details, seen from slightly above, three-quarter view, full body, plain background
+
+SENARAI:
+rosa | watak | plump innkeeper woman, 45, brown skin, dark ponytail, teal dress, cream apron, standing
+nenek | watak | small stooped grandmother, 78, grey bun, knitted shawl, walking stick, standing
+bapa_gemuk | watak | big fat proud man, 50, bald, grey beard, wine-red waistcoat, standing
+budak | watak | skinny village boy, 8, black curly hair, mustard shirt, sandals, standing
+remaja | watak | sturdy teenage girl, 15, short dark hair, orange tunic, trousers, basket on back, standing
+rumah_nelayan | benda | isometric fisherman cottage, blue-grey wooden boards, fishing nets, oars, barrel, lit windows
+gerai | benda | isometric market stall, red striped cloth roof, crates of fruit
+padang | latar | open meadow with a dirt path, old gnarled trees behind, late afternoon light

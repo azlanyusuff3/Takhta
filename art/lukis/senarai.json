@@ -1,0 +1,9 @@
+{
+ "orang": {
+  "W01": ["rosa", "mira"], "W02": ["liora", "nessa"], "W03": ["teo", "pip"], "W04": ["maelis", "oswin"],
+  "W05": ["hilda", "borin"], "W06": ["bront", "edric"], "W07": ["salma", "pengawal"], "W08": ["krik", "kok"],
+  "W09": ["budak_lelaki", "budak_perempuan"], "W10": ["budak_gemuk", "budak_kecil"], "W11": ["remaja_lelaki", "remaja_perempuan"], "W12": ["ibu_gemuk", "bapa_gemuk"],
+  "W13": ["petani_kurus", "penjahit_kurus"], "W14": ["nenek", "datuk"], "W15": ["nelayan", "ibu_bayi"], "W16": ["pedagang", "pemuzik"]
+ },
+ "tinggi": { "pip": 46, "borin": 49, "hilda": 48, "bront": 50, "krik": 46, "kok": 40, "oswin": 57, "maelis": 61, "pengawal": 64, "budak_lelaki": 43, "budak_perempuan": 45, "budak_gemuk": 42, "budak_kecil": 34, "remaja_lelaki": 57, "remaja_perempuan": 55, "ibu_gemuk": 57, "bapa_gemuk": 61, "petani_kurus": 64, "penjahit_kurus": 60, "nenek": 50, "datuk": 54, "nelayan": 62, "ibu_bayi": 57, "pedagang": 58, "pemuzik": 61 }
+}

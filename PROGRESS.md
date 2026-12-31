@@ -1,6 +1,6 @@
 # TAKHTA | Progress
 
-> **Trial on branch `uji-isometrik` (0.28.0, 31 December 2026).** The same game seen from the corner, with the first game's paintings (hero, houses, trees, rooms). `src/nds/iso.js` draws it, `tools/iso/bake.py` prepares the art. Rules, story and maps are unchanged. Not yet in this style: portraits, fights, pots, sacks, cart, guardian; villagers are the hero in other colours. Not merged until Azlan decides.
+> **The painted isometric look (0.29.0, Azlan, 31 December 2026).** The same game seen from the corner, with the first game's paintings (hero, houses, trees, rooms, slime, goblin). He agreed to change to it and wants fights in the same figures and many kinds of villagers. `src/nds/iso.js` draws world and fights, `tools/iso/bake.py` prepares the art (`cepat`: all but the grounds). Rules, story and maps are unchanged. **Waiting for ChatGPT:** 34 pictures in `art/lukis/PERMINTAAN.md`; a finished `W..` sheet is taken up by the next bake, the other kinds still need their importer. Until then villagers are the hero in other colours, and guardian, pots, cart and the land behind a fight are the older pictures. To do: place the new villagers (W09 to W16) with words of their own; heat on a real iPhone.
 
 Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `tests/fixtures`). Next: the polish checkpoint. Batch 09 waits until the adventuring part feels right.
 
