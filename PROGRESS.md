@@ -13,6 +13,10 @@ Azlan, 30 December 2026: the Menu button lay over B; he wants no joycon under th
 - The picture is held under about 1.75 million pixels, to spare the phone. More is drawn than before.
 - Checked: 10 rule tests, 20 browser checks (drag by real touch events, five screen sizes), and by eye in Chromium at 440 x 956. Not checked on a real iPhone: heat, and the area behind the clock (`black-translucent`; a home screen copy may need adding again).
 
+## Azlan's own pictures (0.25.0)
+
+Azlan made the N07 set himself in ComfyUI (SDXL, no ChatGPT): 16 icons, fence, crops, tall grass, hen, cat and the place to fight in. All three waiting sheets (N07-icons, N07-yard, N07-battle-field) are now in the game, fine and small. Six icons are in use (bag); coin, bell, key, letter, herb, fish, torch, rope, badge and blueUbat wait for things that need them. Still stand-ins: Nessa in fights, goblins, Salma, guardian (N08).
+
 ## The painted look (0.23.0, branch gaya-lukisan)
 
 Azlan, 30 December 2026: too blocky; wants it to look like ChatGPT's pictures. The delivered files hold no finer detail (every 4 x 4 or 8 x 8 block is one flat colour, as REQUESTS.md asked), so the smooth version is drawn from them.

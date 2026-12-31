@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "983f7e78cd23",
+ "version": "d0d726c487dd",
  "files": [
   "./",
   "assets/art/goblin.webp",
@@ -57,9 +57,12 @@ self.TAKHTA_PRECACHE = {
   "assets/nds/N06-house-shop.png",
   "assets/nds/N06-house-smith.png",
   "assets/nds/N06-props.png",
+  "assets/nds/N07-battle-field.png",
   "assets/nds/N07-big.png",
   "assets/nds/N07-furniture.png",
+  "assets/nds/N07-icons.png",
   "assets/nds/N07-tiles.png",
+  "assets/nds/N07-yard.png",
   "assets/ui/kingdom.webp",
   "assets/ui/logo.webp",
   "index.html",

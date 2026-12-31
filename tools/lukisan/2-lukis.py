@@ -7,6 +7,7 @@ import numpy as np, torch
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 from spandrel import ModelLoader
+sys.path.insert(0, str(Path(__file__).parent)); import sel
 IN, ROOT = Path(sys.argv[1]), Path(__file__).resolve().parents[2]; OUT = ROOT / 'assets/halus'; Z = 3; L = json.loads((IN / 'senarai.json').read_text()); NET = ModelLoader().load_from_file(sys.argv[2]).eval().model
 torch.set_grad_enabled(False)
 
@@ -89,12 +90,28 @@ def portrait(key):
     a = load(p); big = person(a, 6); ys = np.where((a[..., 3] > 127).any(1))[0]; top = max(0, ys[0] - 2); small = load(key); up, low = small[0, 0, :3], small[-1, 0, :3]; bg = np.linspace(up, low, 180).astype(np.uint8); o = Image.fromarray(np.repeat(bg[:, None], 180, 1)).convert('RGBA'); f = big.crop((6, top * 6, 186, top * 6 + 180)); o.alpha_composite(f); return o
 
 def load(k): return np.asarray(Image.open(IN / L[k]['f']).convert('RGBA'))
+def own(k):
+    """Azlan's own picture for this key, cut exactly as the game cuts the small one."""
+    v = L[k]; fit = lambda c, box, kk, z: c.crop(tuple(round(b * kk) for b in box)).resize((v['w'] * z, v['h'] * z), Image.Resampling.LANCZOS)
+    if m := re.fullmatch(r'athings icons(\d)(\d)', k): return fit(sel.cell(sel.ICONS[int(m[1])][int(m[2])]), (0, 0, 32, 32), sel.IK, 6)
+    if m := re.fullmatch(r'hen(left|right)(\d)(\d)(true|false)', k): name, flip = 'hen' + ('Brown' if m[3] == '1' else 'White') + ('Peck' if m[4] == 'true' else str(int(m[2]) + 1)), m[1] == 'left'
+    elif m := re.fullmatch(r'cat(\d)', k): name, flip = f'cat{int(m[1]) + 1}', False
+    elif k[0] == 't' and k[1:] in sel.ALL:  # the game trims these to what is visible
+        i = [(r, c) for r in range(4) for c in range(4) if sel.YARD[r][c] == k[1:]][0]; s = np.asarray(Image.open(ROOT / 'assets/nds/N07-yard.png').convert('RGBA').crop((i[1] * 64, i[0] * 64, i[1] * 64 + 64, i[0] * 64 + 64))); ys, xs = np.where(s[..., 3] > 0); return fit(sel.cell(k[1:]), (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1), sel.YK, Z)
+    else: return None
+    o = fit(sel.cell(name), (17, 37, 47, 63), sel.YK, Z); return o.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if flip else o
+
 done, lands = {}, []; only = sys.argv[3] if len(sys.argv) > 3 else ''
 OUT.mkdir(parents=True, exist_ok=True)
 for k, v in L.items():
     if only and not re.search(only, k): continue
     a = load(k); kind = v['kind']
-    if k.startswith('tanah-'): Image.fromarray(net(a[..., :3])).resize((v['w'] * Z, v['h'] * Z), Image.Resampling.LANCZOS).save(OUT / f'{k}.webp', quality=82, method=6); lands.append(k); print(k, flush=True); continue
+    if k.startswith('tanah-'): 
+        g = Image.fromarray(net(a[..., :3])).resize((v['w'] * Z, v['h'] * Z), Image.Resampling.LANCZOS).convert('RGBA')
+        for n, x, y in v.get('crops') or []: c = sel.cell(n).resize((64 * Z, 64 * Z), Image.Resampling.LANCZOS); g.alpha_composite(c, ((x - 32) * Z, (y - 60) * Z))
+        g.convert('RGB').save(OUT / f'{k}.webp', quality=82, method=6); lands.append(k); print(k, flush=True); continue
+    if k in ('padang0', 'padang1'): f = sel.field(); done[k] = (sel.night(f) if k[-1] == '1' else f).convert('RGBA'); continue
+    if mine := own(k): done[k] = mine; continue
     if k.startswith('abattle slime'):  # a stray light bar at the foot of the sheet's slime
         a = a.copy(); c = a[..., :3].astype(int).sum(-1) / 3
         for y in range(46, 62):
