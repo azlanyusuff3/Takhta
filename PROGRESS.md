@@ -21,6 +21,10 @@ Azlan's own picture (ComfyUI, 31 December 2026) replaces the pile of village sto
 - Checked: 11 rule tests, 23 browser checks, every pose by eye in Chromium at 440 x 956. Not tried on a real phone.
 - Still stand-ins: Nessa in fights, goblins, Salma.
 
+## New versions from the title screen (0.26.1)
+
+Azlan, 31 December 2026: wants to update from the main menu as in Gempur, not only in Tetapan. The version line under the title buttons is now a button: it checks, fetches and opens the new version, and says so when there is none or no connection. Tetapan keeps its own. Checked in Chromium, not on a real phone.
+
 ## Nobody in the way (0.25.1)
 
 Azlan, 31 December 2026: at night Nessa stood in the only way into the inn.

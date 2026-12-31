@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "8b91b5db1e6f",
+ "version": "890e15658f6d",
  "files": [
   "./",
   "assets/art/goblin.webp",
