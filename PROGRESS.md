@@ -13,6 +13,15 @@ Azlan, 30 December 2026: the Menu button lay over B; he wants no joycon under th
 - The picture is held under about 1.75 million pixels, to spare the phone. More is drawn than before.
 - Checked: 10 rule tests, 20 browser checks (drag by real touch events, five screen sizes), and by eye in Chromium at 440 x 956. Not checked on a real iPhone: heat, and the area behind the clock (`black-translucent`; a home screen copy may need adding again).
 
+## Nobody in the way (0.25.1)
+
+Azlan, 31 December 2026: at night Nessa stood in the only way into the inn.
+
+- Moved: Nessa and Borin at the inn, Maelis (she closed the way to the notice board in the guild), Salma in Mira's shop after chapter two.
+- Whoever still stands in the way gives way after a third of a second of walking into them: aside, or by changing places; they go back afterwards. Tapping behind somebody works too. Staff behind counters stay.
+- People leaving a house look for another way when somebody blocks them.
+- A rule test checks every map, day and night, in six chapters; a browser check pushes past people. Not tried on a real phone.
+
 ## Azlan's own pictures (0.25.0)
 
 Azlan made the N07 set himself in ComfyUI (SDXL, no ChatGPT): 16 icons, fence, crops, tall grass, hen, cat and the place to fight in. All three waiting sheets (N07-icons, N07-yard, N07-battle-field) are now in the game, fine and small. Six icons are in use (bag); coin, bell, key, letter, herb, fish, torch, rope, badge and blueUbat wait for things that need them. Still stand-ins: Nessa in fights, goblins, Salma, guardian (N08).

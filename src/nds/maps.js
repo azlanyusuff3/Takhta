@@ -39,11 +39,11 @@ export const MAPS = {
   kedai: { name: 'Kedai Mira', in: 'seri', rows: ['WWWWWWWW', 'WSSSSSoW', 'W______W', 'WKKKK__W', 'W_____cW', 'WP_RR_cW', 'WWWMWWWW'] },
 };
 /** at(flags): a place the story gives them, before day and night count. */
-/** Where people are in the morning and evening (day) and after dark (night). in: another map. fixed: story needs them there. */
+/** Nobody may stand where they close a way (tests/nds.test.js looks at every place, hour and chapter). Where people are in the morning and evening (day) and after dark (night). in: another map. fixed: story needs them there. */
 export const PEOPLE = {
-  teo: { day: ['seri', 17, 10, 'left'], night: ['seri', 17, 10, 'left'], unless: 'teo' }, liora: { day: ['guild', 3, 2, 'down'], over: true }, maelis: { day: ['guild', 6, 2, 'down'] }, rosa: { day: ['inn', 2, 2, 'down'], over: true },
-  nessa: { day: ['seri', 13, 13, 'right'], night: ['inn', 4, 5, 'down'], unless: 'nes' }, pip: { day: ['seri', 11, 13, 'right'], night: ['inn', 7, 2, 'down'], roam: 2 }, mira: { day: ['kedai', 2, 2, 'down'], over: true }, oswin: { day: ['seri', 13, 22, 'left'], night: ['seri', 6, 24, 'down'] }, hilda: { day: ['seri', 9, 10, 'down'], night: ['guild', 9, 3, 'left'] }, borin: { day: ['seri', 19, 23, 'down'], night: ['inn', 6, 6, 'left'] }, bront: { day: ['seri', 23, 13, 'left'], night: ['seri', 23, 13, 'left'], at: f => f.ch2 && !f.end2 ? ['jambatan', 12, 11, 'down'] : null }, edric: { day: ['seri', 16, 16, 'up'], night: ['guild', 7, 5, 'right'] },
-  krik: { day: ['jambatan', 9, 5, 'left'] }, kok: { day: ['jambatan', 11, 5, 'left'] }, salma: { day: ['jambatan', 23, 13, 'left'], at: f => f.end2 ? ['kedai', 5, 3, 'left'] : null },
+  teo: { day: ['seri', 17, 10, 'left'], night: ['seri', 17, 10, 'left'], unless: 'teo' }, liora: { day: ['guild', 3, 2, 'down'], over: true }, maelis: { day: ['guild', 5, 1, 'down'] }, rosa: { day: ['inn', 2, 2, 'down'], over: true },
+  nessa: { day: ['seri', 13, 13, 'right'], night: ['inn', 1, 4, 'right'], unless: 'nes' }, pip: { day: ['seri', 11, 13, 'right'], night: ['inn', 7, 2, 'down'], roam: 2 }, mira: { day: ['kedai', 2, 2, 'down'], over: true }, oswin: { day: ['seri', 13, 22, 'left'], night: ['seri', 6, 24, 'down'] }, hilda: { day: ['seri', 9, 10, 'down'], night: ['guild', 9, 3, 'left'] }, borin: { day: ['seri', 19, 23, 'down'], night: ['inn', 9, 5, 'down'] }, bront: { day: ['seri', 23, 13, 'left'], night: ['seri', 23, 13, 'left'], at: f => f.ch2 && !f.end2 ? ['jambatan', 12, 11, 'down'] : null }, edric: { day: ['seri', 16, 16, 'up'], night: ['guild', 7, 5, 'right'] },
+  krik: { day: ['jambatan', 9, 5, 'left'] }, kok: { day: ['jambatan', 11, 5, 'left'] }, salma: { day: ['jambatan', 23, 13, 'left'], at: f => f.end2 ? ['kedai', 1, 4, 'right'] : null },
 };
 export const tile = (map, x, y) => MAPS[map].rows[y]?.[x] ?? '#';
 export const houseAt = (map, x, y) => (MAPS[map].houses || []).find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h);
