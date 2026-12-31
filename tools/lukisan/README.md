@@ -15,3 +15,4 @@ Needs Python with torch, spandrel, scipy, pillow, numpy. The model is Real-ESRGA
 - New or better picture: replace the cut-out, then `python tools/lukisan/0-susun.py`, `npm run nds:art`, and steps 1 to 3 above.
 - The second hen step, brown hens, the pecking hen and the cat's swinging tail are made in `sel.py` from one picture each. Fence ends come from the middle piece.
 - Carrots are set into the fine ground afterwards, from the places `crops()` in art.js reports.
+- The guardian: replace `penjaga.png`, then `0-susun.py`, `npm run nds:art`, `python tools/lukisan/3-penjaga.py`, `npm run build`. No model needed. Eyes and arms are placed by hand in `penjaga.py`.

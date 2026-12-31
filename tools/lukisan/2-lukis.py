@@ -7,7 +7,7 @@ import numpy as np, torch
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 from spandrel import ModelLoader
-sys.path.insert(0, str(Path(__file__).parent)); import sel
+sys.path.insert(0, str(Path(__file__).parent)); import sel, penjaga
 IN, ROOT = Path(sys.argv[1]), Path(__file__).resolve().parents[2]; OUT = ROOT / 'assets/halus'; Z = 3; L = json.loads((IN / 'senarai.json').read_text()); NET = ModelLoader().load_from_file(sys.argv[2]).eval().model
 torch.set_grad_enabled(False)
 
@@ -93,6 +93,8 @@ def load(k): return np.asarray(Image.open(IN / L[k]['f']).convert('RGBA'))
 def own(k):
     """Azlan's own picture for this key, cut exactly as the game cuts the small one."""
     v = L[k]; fit = lambda c, box, kk, z: c.crop(tuple(round(b * kk) for b in box)).resize((v['w'] * z, v['h'] * z), Image.Resampling.LANCZOS)
+    if k == 'bpenjaga': return penjaga.badge(Z)
+    if m := re.fullmatch(r'athings guardian(\d)(\d)', k): return penjaga.fine(penjaga.ROWS[int(m[1])][int(m[2])], Z)
     if m := re.fullmatch(r'athings icons(\d)(\d)', k): return fit(sel.cell(sel.ICONS[int(m[1])][int(m[2])]), (0, 0, 32, 32), sel.IK, 6)
     if m := re.fullmatch(r'hen(left|right)(\d)(\d)(true|false)', k): name, flip = 'hen' + ('Brown' if m[3] == '1' else 'White') + ('Peck' if m[4] == 'true' else str(int(m[2]) + 1)), m[1] == 'left'
     elif m := re.fullmatch(r'cat(\d)', k): name, flip = f'cat{int(m[1]) + 1}', False

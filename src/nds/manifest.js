@@ -33,6 +33,8 @@ Object.assign(SHEETS, {
   'N07-battle-field': { size: [1024, 1536], k: 4, cell: [256, 384], cols: 1, rows: ['field'], frames: ['field'], feet: [128, 383], horizon: 160, who: 'field', kind: 'scene', opaque: true, colours: 130, status: 'requested' },
   'N07-icons': cells4('icons', 32, 8, [16, 29], { one: ['ubat', 'roti', 'gel', 'coin'], two: ['bell', 'serpih', 'key', 'letter'], three: ['herb', 'fish', 'torch', 'rope'], four: ['bijih', 'badge', 'madu', 'blueUbat'] }, { free: true }),
 });
+// Azlan's own (ComfyUI); the poses are made from one picture in tools/lukisan/penjaga.py
+SHEETS['N08-guardian'] = { size: [1536, 1024], k: 4, cell: [128, 128], cols: 3, rows: ['one', 'two'], frames: [0, 1, 2], cells: { one: ['idle1', 'idle2', 'hurt'], two: ['high', 'strike', 'sit'] }, feet: [64, 119], who: 'guardian', kind: 'things', min: 1500, colours: 170, status: 'in game' };
 for (const k in SHEETS) if (k.startsWith('N07')) { SHEETS[k].blank = true; if (/tiles|furniture|big/.test(k)) SHEETS[k].status = 'in game'; } // guides show only place and size, so nobody paints over our stand-ins
 /** Bag pictures from the first game, until N07-icons is painted. */
 export const BAG_ICON = { ubat: 'icon/potion_red', roti: 'icon/bread', gel: 'icon/gel', madu: 'icon/tonic', bijih: 'icon/iron_ore', serpih: 'icon/shard' };

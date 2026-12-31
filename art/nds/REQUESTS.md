@@ -12,7 +12,7 @@ ChatGPT paints, Claude cuts and places. Work through the requests **in order**. 
 | N06 | Five houses, trees, well, cart, village things | `N06-house-inn.png`, `-guild`, `-shop`, `-smith`, `-cottage`, `N06-big.png`, `N06-props.png` | done, in the game |
 | N07a | Rooms: furniture, big things, tiles | `N07-furniture.png`, `N07-big.png`, `N07-tiles.png` | done, in the game: **this is the standard** |
 | N07b | Garden and animals, land behind a fight, bag icons | `N07-yard.png`, `N07-battle-field.png`, `N07-icons.png` | **OPEN, paint again** |
-| N08 | Nessa in battle, goblins, Salma, the guardian of the bridge | later | waits for N07 |
+| N08 | Nessa in battle, goblins, Salma (the guardian is done, Azlan's own) | later | waits for N07 |
 
 All files go to `art/nds/source/`. Names in small letters.
 

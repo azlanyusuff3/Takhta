@@ -13,6 +13,14 @@ Azlan, 30 December 2026: the Menu button lay over B; he wants no joycon under th
 - The picture is held under about 1.75 million pixels, to spare the phone. More is drawn than before.
 - Checked: 10 rule tests, 20 browser checks (drag by real touch events, five screen sizes), and by eye in Chromium at 440 x 956. Not checked on a real iPhone: heat, and the area behind the clock (`black-translucent`; a home screen copy may need adding again).
 
+## The guardian of the bridge (0.26.0)
+
+Azlan's own picture (ComfyUI, 31 December 2026) replaces the pile of village stones, in the fight, on the bridge and in the order of turns.
+
+- Six poses from one picture (`tools/lukisan/penjaga.py`): two for breathing, arms up with glowing eyes before the great blow, leaning into it, hurt, asleep. Small sheet `N08-guardian`, fine sheet `penjaga.webp`. The stones remain as the fallback.
+- Checked: 11 rule tests, 23 browser checks, every pose by eye in Chromium at 440 x 956. Not tried on a real phone.
+- Still stand-ins: Nessa in fights, goblins, Salma.
+
 ## Nobody in the way (0.25.1)
 
 Azlan, 31 December 2026: at night Nessa stood in the only way into the inn.
@@ -24,7 +32,7 @@ Azlan, 31 December 2026: at night Nessa stood in the only way into the inn.
 
 ## Azlan's own pictures (0.25.0)
 
-Azlan made the N07 set himself in ComfyUI (SDXL, no ChatGPT): 16 icons, fence, crops, tall grass, hen, cat and the place to fight in. All three waiting sheets (N07-icons, N07-yard, N07-battle-field) are now in the game, fine and small. Six icons are in use (bag); coin, bell, key, letter, herb, fish, torch, rope, badge and blueUbat wait for things that need them. Still stand-ins: Nessa in fights, goblins, Salma, guardian (N08).
+Azlan made the N07 set himself in ComfyUI (SDXL, no ChatGPT): 16 icons, fence, crops, tall grass, hen, cat and the place to fight in. All three waiting sheets (N07-icons, N07-yard, N07-battle-field) are now in the game, fine and small. Six icons are in use (bag); coin, bell, key, letter, herb, fish, torch, rope, badge and blueUbat wait for things that need them. 
 
 ## The painted look (0.23.0, branch gaya-lukisan)
 
