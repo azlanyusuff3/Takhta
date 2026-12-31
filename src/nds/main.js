@@ -24,7 +24,7 @@ function size() {
   const d = Math.min(3, devicePixelRatio || 1), b = $('view').getBoundingClientRect(); if (!b.width) return; const W = Math.round(b.width * d), H = Math.round(b.height * d); n = war ? Math.max(1, Math.round(Math.min(W / 212, H / 176))) : Math.max(1, Math.round(Math.min(W / (9.2 * P), H / (7.6 * P)))); vw = Math.ceil(W / n); vh = Math.ceil(H / n); Q = A.isFine() ? Math.max(1, Math.min(n, s?.options.saver ? 2 : 3, Math.floor(Math.sqrt(1750000 / (vw * vh)) * 8) / 8)) : 1;
   const cw = Math.round(vw * Q), ch = Math.round(vh * Q); if (cv.width !== cw || cv.height !== ch || !light) { cv.width = cw; cv.height = ch; [light, lg] = A.make(vw, vh); } g.imageSmoothingEnabled = Q > 1; g.imageSmoothingQuality = 'high'; cv.style.imageRendering = Q > 1 ? 'auto' : ''; cv.style.width = vw * n / d + 'px'; cv.style.height = vh * n / d + 'px'; lastDraw = 0;
 }
-new ResizeObserver(() => { size(); if (war) tags(); }).observe($('view'));
+$('place').addEventListener('animationend', e => { e.target.hidden = true; }); new ResizeObserver(() => { size(); if (war) tags(); }).observe($('view'));
 
 // ---------- who is where
 const walker = (id, x, y, dir) => ({ id, x, y, dir, go: null, foot: 0, plan: null, wait: 0 }), seat = b => b.go || b, on = (b, x, y) => b.x === x && b.y === y || b.go && b.go.x === x && b.go.y === y;

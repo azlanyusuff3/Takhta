@@ -13,6 +13,13 @@ Azlan, 30 December 2026: the Menu button lay over B; he wants no joycon under th
 - The picture is held under about 1.75 million pixels, to spare the phone. More is drawn than before.
 - Checked: 10 rule tests, 20 browser checks (drag by real touch events, five screen sizes), and by eye in Chromium at 440 x 956. Not checked on a real iPhone: heat, and the area behind the clock (`black-translucent`; a home screen copy may need adding again).
 
+## A new guardian (0.27.1)
+
+Azlan, 31 December 2026: the painted guardian of 0.26.0 did not sit well beside the villagers. He made new ones in ComfyUI with flat colours and a dark outline; `penjaga_06` is in the game, six poses from the one picture as before, with a heavier line. Asleep he sits on the bridge, eyes shut.
+
+- What works for new pictures: one prompt on ONE line (the node makes one picture a line), with "thick dark brown outline, flat cel shading, simple shapes".
+- Next pictures: goblins (Krik, Kok), then Salma, then Nessa in fights. No change of weapons or clothes in the handheld game yet; only Borin's sharpening.
+
 ## A map (0.27.0)
 
 Azlan, 31 December 2026: hard to know where one is; wants a map as in Gempur.
