@@ -1,5 +1,7 @@
 # TAKHTA | Progress
 
+> **Trial on branch `uji-isometrik` (0.28.0, 31 December 2026).** The same game seen from the corner, with the first game's paintings (hero, houses, trees, rooms). `src/nds/iso.js` draws it, `tools/iso/bake.py` prepares the art. Rules, story and maps are unchanged. Not yet in this style: portraits, fights, pots, sacks, cart, guardian; villagers are the hero in other colours. Not merged until Azlan decides.
+
 Save version: 9. Versions 1 to 8 open automatically (real ones are kept in `tests/fixtures`). Next: the polish checkpoint. Batch 09 waits until the adventuring part feels right.
 
 **Plan (Azlan, 29 December 2026):** build up to Batch 08, then stop and polish the game. Batch 09 onwards only once the adventuring part feels right.
