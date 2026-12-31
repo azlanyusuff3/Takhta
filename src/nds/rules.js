@@ -19,6 +19,8 @@ export function rest(s, until) { const to = until === 'pagi' ? 7 * 60 : 19 * 60 
 /** Where somebody is now, or null when the story has them elsewhere. */
 export function placeOf(s, id) { const P = PEOPLE[id]; if (P.unless && s.flags[P.unless]) return null; const [map, x, y, dir] = P.at?.(s.flags) || dark(s) && P.night || P.day; return { map, x, y, dir }; }
 export const goalOf = s => { const f = s.flags; return f.end2 ? 'goalEnd2' : f.guard ? 'goalReport2' : f.krik ? 'goalGuard' : f.seen ? 'goalTracks' : f.ch2 ? 'goalBridge' : f.done ? 'goalRest' : f.won ? 'goalReport' : f.job ? 'goalSlime' : 'goalGuild'; };
+/** Where that goal is: [map, x, y], or null. */
+export const goalAt = s => ({ goalGuild: ['guild', 3, 4], goalSlime: ['padang', 13, 17], goalReport: ['guild', 3, 4], goalRest: ['inn', 2, 4], goalBridge: ['jambatan', 15, 12], goalTracks: ['jambatan', 9, 5], goalGuard: ['jambatan', 17, 12], goalReport2: ['guild', 3, 4] })[goalOf(s)] || null;
 /** Who walks and fights with the hero. */
 export const party = s => ['kau', ...(s.flags.teo ? ['teo'] : []), ...(s.flags.nes ? ['nessa'] : [])];
 export const power = (s, k) => HERO[k].attack + (k === 'kau' && s.flags.sharp ? 2 : 0);

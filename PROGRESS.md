@@ -13,6 +13,15 @@ Azlan, 30 December 2026: the Menu button lay over B; he wants no joycon under th
 - The picture is held under about 1.75 million pixels, to spare the phone. More is drawn than before.
 - Checked: 10 rule tests, 20 browser checks (drag by real touch events, five screen sizes), and by eye in Chromium at 440 x 956. Not checked on a real iPhone: heat, and the area behind the clock (`black-translucent`; a home screen copy may need adding again).
 
+## A map (0.27.0)
+
+Azlan, 31 December 2026: hard to know where one is; wants a map as in Gempur.
+
+- A small map under Menu outdoors: red arrow the player, yellow diamond the goal (or the door or edge that leads there), pale dots people. A press opens the large one.
+- Menu > Peta: names of places, all three outdoor places to look at (the bridge once chapter two begins). Pressing a spot walks there. Indoors it shows the village and the house one is in. Hidden chests are not shown.
+- Pictures are drawn once from the game's own ground, trees and houses (`src/nds/peta.js`); no new art. The small one is redrawn only when somebody moves.
+- Checked in Chromium by rules, touch and eye on five sizes, not on a real phone.
+
 ## The guardian of the bridge (0.26.0)
 
 Azlan's own picture (ComfyUI, 31 December 2026) replaces the pile of village stones, in the fight, on the bridge and in the order of turns.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, PEOPLE, doorOf, exitAt, free, tile, way } from '../src/nds/maps.js';
+import { LABELS, MAPS, PEOPLE, doorOf, exitAt, free, outside, tile, toward, way } from '../src/nds/maps.js';
 import * as R from '../src/nds/rules.js';
 import { NAMES, SAY, T } from '../src/nds/text.js';
 
@@ -18,6 +18,10 @@ test('nobody closes a way: every place, hour and chapter', () => {
   for (const m in MAPS) for (let y = 0; y < MAPS[m].rows.length; y++) for (let x = 0; x < MAPS[m].rows[0].length; x++) { const e = exitAt(m, x, y); if (e) (ways[e.to] ??= []).push([e.tx, e.ty]); }
   const flags = {}; for (const f of [{}, { job: 1, teo: 1 }, { won: 1, done: 1 }, { ch2: 1, nes: 1 }, { krik: 1 }, { end2: 1 }]) { Object.assign(flags, f); for (const minute of [600, 1300]) { const l = Object.keys(PEOPLE).map(id => ({ id, p: R.placeOf({ ...R.START(), flags, minute }, id) })).filter(q => q.p);
     for (const m in MAPS) { const here = l.filter(q => q.p.map === m), staff = here.filter(q => PEOPLE[q.id].over).map(q => q.p.x + ',' + q.p.y), rest = here.filter(q => !PEOPLE[q.id].over).map(q => q.p.x + ',' + q.p.y); for (const e of ways[m]) { const at = `${m} ${minute} ${Object.keys(flags)} from ${e}`; assert.ok(!staff.includes(e.join()) && !rest.includes(e.join()), at + ': somebody on the mat'); const all = flood(m, e, k => staff.includes(k)), got = flood(m, e, k => staff.includes(k) || rest.includes(k)); for (const k of all) assert.ok(got.has(k) || rest.includes(k), `${at}: ${k} is cut off`); } } } }
+});
+test('the map leads to every goal from every place, and every name on it exists', () => {
+  const s = R.START(), out = Object.keys(MAPS).filter(m => !MAPS[m].in); let n = 0; for (const f of [{}, { job: 1, teo: 1 }, { won: 1 }, { done: 1 }, { ch2: 1 }, { seen: 1 }, { krik: 1 }, { guard: 1 }, { end2: 1 }]) { Object.assign(s.flags, f); const to = R.goalAt(s); if (f.end2) { assert.equal(to, null); continue; } n++; assert.ok(free(...to), to.join()); for (const m of out) { const p = toward(m, to); assert.ok(p && free(m, ...p), m + to); if (outside(...to)[0] !== m) assert.ok(exitAt(m, ...p)); } } assert.equal(n, 8);
+  assert.deepEqual(toward('padang', ['jambatan', 9, 5]), [13, 0]); assert.deepEqual(outside('inn', 4, 6), ['seri', ...doorOf(MAPS.seri.houses[0])]); for (const m of out) for (const [k, x, y] of LABELS[m]) assert.ok(T[k] && x < MAPS[m].rows[0].length && y < MAPS[m].rows.length, k);
 });
 test('defending halves harm; impossible actions cost nothing; escape gives a safe stretch', () => {
   const s = R.START(), F = R.begin(s, ['slime'], ['kau']); assert.equal(R.actor(F).id, 'kau'); const keep = JSON.stringify([s, F]); assert.equal(R.act(s, F, { do: 'attack', on: 'f9' }), null); assert.equal(R.act(s, F, { do: 'item', k: 'ubat', on: 'kau' }), null, 'nobody is hurt'); assert.equal(R.act(s, F, { do: 'item', k: 'gel', on: 'kau' }), null); F.mates[0].sp = 2; assert.equal(R.act(s, F, { do: 'skill', on: 'f0' }), null); F.mates[0].sp = 8; assert.equal(JSON.stringify([s, F]), keep);

@@ -1,6 +1,6 @@
 // Written by npm run build. Do not edit.
 self.TAKHTA_PRECACHE = {
- "version": "890e15658f6d",
+ "version": "b4ab42062ac2",
  "files": [
   "./",
   "assets/art/goblin.webp",
@@ -103,6 +103,7 @@ self.TAKHTA_PRECACHE = {
   "src/nds/main.js",
   "src/nds/manifest.js",
   "src/nds/maps.js",
+  "src/nds/peta.js",
   "src/nds/ready.js",
   "src/nds/rules.js",
   "src/nds/sound.js",

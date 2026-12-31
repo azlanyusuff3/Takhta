@@ -91,6 +91,7 @@ const RGB = { g0: [126, 172, 78], g1: [111, 157, 69], g2: [146, 189, 92], g3: [9
 /** Tiles as one soft shape: above .5 is inside. */
 const shape = (map, set, seed) => { const on = (x, y) => { const M = MAPS[map].rows; return set.includes(tile(map, Math.max(0, Math.min(M[0].length - 1, x)), Math.max(0, Math.min(M.length - 1, y)))) ? 1 : 0; }; return (X, Y) => { const u = X / P - .5, v = Y / P - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, s = t => t * t * (3 - 2 * t); return (on(i, j) * (1 - s(a)) + on(i + 1, j) * s(a)) * (1 - s(b)) + (on(i, j + 1) * (1 - s(a)) + on(i + 1, j + 1) * s(a)) * s(b) + (noise2(seed, X / 7, Y / 7, 5) - .5) * .17; }; };
 export function ground(map) { const c = soil0(map); c.key = 'tanah-' + map; land(c.key); return c; }
+export const soil = map => soil0(map);
 /** Where the crops stand on each ground, for tools/lukisan. */
 export const crops = map => soil0.crops[map] || [];
 soil0.crops = {};
