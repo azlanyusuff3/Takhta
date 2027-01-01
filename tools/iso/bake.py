@@ -64,25 +64,15 @@ def recolour(im, lab, pal):
 # fights and faces, larger. Until the battle sheets are painted (art/lukis) the walking ones serve.
 BIG = 252   # height of a man in the fight sheet
 def fights():
-    walk, stand = [(Image.open(f'art/lukis/hero/{n}.webp').convert('RGBA'), np.array(Image.open(f'art/lukis/hero/{n}.labels.png').convert('RGB'))[..., 0]) for n in ('traveller_walk', 'traveller_walk_02')]
-    spot, items, faces = {}, [], []
-    for who in WHO:
-        s = recolour(*stand, WHO[who]); q = s.crop((130, 46, 256, 172)).resize((160, 160), Image.LANCZOS); faces.append(q)
-        if who not in ('kau', 'teo', 'nessa'): continue
-        w = recolour(*walk, WHO[who])
-        for i, (im, box, k) in enumerate([(s, (384, 0, 768, 384), BIG / 306)] + [(w, (f * 256, 256, f * 256 + 256, 512), BIG / 206) for f in range(4)]):
-            q = im.crop(box); q = q.resize((round(q.width * k), round(q.height * k)), Image.LANCZOS); bb = q.getchannel('A').point(lambda v: 255 * (v > 90)).getbbox(); top = np.array(q)[bb[1]:bb[1] + 60, :, 3] > 90; mid = np.where(top.any(0))[0].mean(); q = q.crop(bb); items.append((f'{who}{i}', q, mid - bb[0]))
-    for n, f, i, w in (('goblin0', 'goblin', 0, 190), ('goblin1', 'goblin', 1, 190), ('goblin2', 'goblin', 2, 230), ('slime0', 'slime', 0, 200), ('slime1', 'slime', 1, 224), ('slime2', 'slime', 2, 236)):
+    spot, items = {}, []
+    for n, f, i, w in (('slime0', 'slime', 0, 200), ('slime1', 'slime', 1, 224), ('slime2', 'slime', 2, 236)):
         q = cell('04/' + f, 3, 2, i); q = q.resize((w, round(q.height * w / q.width)), Image.LANCZOS); items.append((n, q, w / 2))
-    for n, i, h in (('sword', 0, 150), ('staff', 4, 170), ('bow', 5, 150)):
-        q = cell('02/starter_gear', 3, 2, i); q = q.resize((round(q.width * h / q.height), h), Image.LANCZOS); items.append((n, q, q.width / 2))
     x = y = row = 0
     for n, q, mid in items:
         if x + q.width > 1800: x, y, row = 0, y + row + 3, 0
         spot[n] = [x, y, q.width, q.height, round(float(mid))]; x += q.width + 3; row = max(row, q.height)
-    y += row + 3; W = 1800; per = W // 163; sheet = Image.new('RGBA', (W, y + -(-len(faces) // per) * 163))
+    sheet = Image.new('RGBA', (max(a[0] + a[2] for a in spot.values()), y + row))
     for n, q, _ in items: sheet.paste(q, tuple(spot[n][:2]))
-    for i, q in enumerate(faces): spot['muka-' + list(WHO)[i]] = [i % per * 163, y + i // per * 163, 160, 160]; sheet.paste(q, tuple(spot['muka-' + list(WHO)[i]][:2]))
     sheet.save(OUT + 'lawan.webp', quality=90, method=6); return spot
 def paste(sheet, q, x, y):
     L = Image.new('RGBA', sheet.size); L.paste(q, (x, y)); sheet.alpha_composite(L)
@@ -169,6 +159,7 @@ def room(name, R, w, h, X, Y, u, v, pw, ph, look, raw):
 import sys
 if 'cepat' in sys.argv: # everything but the grounds
     old = json.loads(open('src/nds/isodata.js').read().split('ISO = ')[1].rstrip(';\n')); ground = lambda n: old['pad'][n]
-people(); fight = fights(); spot = things(); pads = {n: ground(n) for n in MAPS}
+# People come from tools/watak (cetak.mjs) since 1 January 2027; people() above is the older way and is not run.
+fight = fights(); spot = things(); pads = {n: ground(n) for n in MAPS}
 json_ = lambda o: json.dumps(o, separators=(',', ':'))
-open('src/nds/isodata.js', 'w').write(f"// Written by tools/iso/bake.py.\nexport const ISO = {json_(dict(fight=fight, q=Q, g=G, cell=[CW, CH, FOOT], who=list(WHO), at=spot, house={k: [round(a, 1) for a in v] for k, v in HOUSE.items()}, pad=pads))};\n"); print(HOUSE)
+open('src/nds/isodata.js', 'w').write(f"// Written by tools/iso/bake.py.\nexport const ISO = {json_(dict(fight=fight, q=Q, g=G, at=spot, house={k: [round(a, 1) for a in v] for k, v in HOUSE.items()}, pad=pads))};\n"); print(HOUSE)

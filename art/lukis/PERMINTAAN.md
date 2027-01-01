@@ -1,5 +1,7 @@
 # TAKHTA · painted art, the big request
 
+> **Changed on 1 January 2027: do NOT paint W01 to W16, F01, F02 or B01 to B06.** All people, faces and fighters are now made in code (`tools/watak`). Still open, but ask Azlan first: H, T, A and L.
+
 Azlan chose this look on 31 December 2026: gouache-like anime RPG figures seen from the corner. ChatGPT paints, Claude cuts, checks and places. **This file replaces `art/nds/REQUESTS.md`.**
 
 **Work through the whole table from top to bottom without stopping to ask.** One picture is one file. Commit each file (or small group) straight to `main` as soon as it is good, then go on with the next. If a session ends, continue with the first file that is not yet in `art/lukis/source/`. Never paint again what is already there, unless its row says **AGAIN**.

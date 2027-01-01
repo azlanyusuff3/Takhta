@@ -17,7 +17,7 @@ export function gloom(s) { const h = hour(s), up = (a, b) => Math.max(0, Math.mi
 /** Sleeps until morning or evening. */
 export function rest(s, until) { const to = until === 'pagi' ? 7 * 60 : 19 * 60 + 40; let n = to - s.minute; if (n <= 0) n += 1440; pass(s, n); for (const k in HERO) { s.hp[k] = HERO[k].hp; s.sp[k] = HERO[k].sp; } }
 /** Where somebody is now, or null when the story has them elsewhere. */
-export function placeOf(s, id) { const P = PEOPLE[id]; if (P.unless && s.flags[P.unless]) return null; const [map, x, y, dir] = P.at?.(s.flags) || dark(s) && P.night || P.day; return { map, x, y, dir }; }
+export function placeOf(s, id) { const P = PEOPLE[id]; if (P.unless && s.flags[P.unless] || P.night === null && dark(s)) return null; const [map, x, y, dir] = P.at?.(s.flags) || dark(s) && P.night || P.day; return { map, x, y, dir }; }
 export const goalOf = s => { const f = s.flags; return f.end2 ? 'goalEnd2' : f.guard ? 'goalReport2' : f.krik ? 'goalGuard' : f.seen ? 'goalTracks' : f.ch2 ? 'goalBridge' : f.done ? 'goalRest' : f.won ? 'goalReport' : f.job ? 'goalSlime' : 'goalGuild'; };
 /** Where that goal is: [map, x, y], or null. */
 export const goalAt = s => ({ goalGuild: ['guild', 3, 4], goalSlime: ['padang', 13, 17], goalReport: ['guild', 3, 4], goalRest: ['inn', 2, 4], goalBridge: ['jambatan', 15, 12], goalTracks: ['jambatan', 9, 5], goalGuard: ['jambatan', 17, 12], goalReport2: ['guild', 3, 4] })[goalOf(s)] || null;
