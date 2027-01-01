@@ -1,5 +1,14 @@
 # TAKHTA | Progress
 
+> **The world in three dimensions (0.31.0, Azlan, 1 January 2027).** He found the walking on tiles blocky, wants it smooth, a view that turns all the way round, and fights on the spot without another screen; the rest was left to Claude. The game is now `src/dunia/`:
+> - `alam.js` builds every place from the same letters in `src/nds/maps.js`: ground (painted meadow and roads, baked from above by `tools/dunia/tanah.py`), water, trees, grass, houses, rooms. `pentas.js`: camera, light, day and night, people, sparks. `badan.js`: the people of the Studio, written by `node tools/watak/ke-game.mjs` (never edit by hand). `makhluk.js`: slime, guardian, hens, cat. `lawan.js`: fights. `main.js`: hands, talk, menu.
+> - Rules, story, words and saves (`src/nds`) are as before; old saves go on. The turn fight in `rules.js` stays for its numbers and tests, but is not played.
+> - Hands: left thumb walks, right thumb turns the view, two fingers bring it nearer, a tap goes there or greets. Keyboard: WASD, Q and R turn, Space or J strike, K skill, L dodge, U medicine.
+> - Fights: real time. A red ring shows where a blow will land. Strike, skill, dodge, medicine; friends fight by themselves. Foes last 2 to 2.6 times as long as in turns (`KIND`).
+> - The flat isometric game is kept whole on branch `takhta-2d`; its code is still in `src/nds` (iso.js, art.js, main.js) but not offered. Download fell from 12.4 to 3.6 MB.
+> - Checked: 12 rule tests, 25 browser checks through both chapters, by eye in Chromium. About 300 000 triangles and 100 draws a picture in the village. **Not tried on a real iPhone: speed and heat.** A slow phone gets a softer picture by itself; *Jimat bateri* draws 30 a second.
+> - Known: buildings are now built in code, after the painted ones. Open: sound of the new fights, more foes, chapter three.
+
 > **People made in code (0.30.0, Azlan, 1 January 2027).** He approved the hero of the Character Studio and wants everybody made the same way, varied. 33 people are recipes (`ORANG`) in `tools/watak/studio.html`; open it in a browser to see and change them, then `node tools/watak/cetak.mjs [name ...]` prints them to `assets/iso` (walk, run for the party, fights, faces) and writes `src/nds/watak.js`. The game still draws flat pictures, so nothing 3D runs on the phone. 17 villagers are new, with a line or more each and places by day (most sleep at night: `night: null`). Goblins are new too. Slime and Penjaga Batu (Azlan's own picture) are as before. Sheets are opened per place and let go again. **Cancelled for ChatGPT: all W, F and B sheets.** Checked: 12 rule tests, 26 browser checks, by eye in Chromium. Not tried on a real iPhone: heat.
 > Houses were looked at next to the new people: they fit and stay. Weakest are the inner walls of the inn, the well, the cart and the pots; H01 to H03 would only add variety. Azlan decides.
 

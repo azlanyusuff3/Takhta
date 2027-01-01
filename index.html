@@ -17,7 +17,7 @@
 function oops(e) { var w = document.getElementById('wait'); if (window.started || !w) return; w.className = 'bad'; w.querySelector('p').textContent = 'Tak dapat mula: ' + ((e.reason && e.reason.message) || e.message || 'fail tak sampai'); w.querySelector('button').hidden = false; }
 setTimeout(function () { oops({ message: 'terlalu lama. Semak internet' }); }, 45000); addEventListener('error', oops); addEventListener('unhandledrejection', oops);
 </script>
-<script type="module" src="src/nds/main.js" onerror="oops({})"></script>
+<script type="module" src="src/dunia/main.js" onerror="oops({})"></script>
 </head>
 <body>
 <div id="app">
